@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML declaration: tells Android this file is XML and which encoding to use. -->
+<!-- Starts a FrameLayout container that stacks child views on top of each other. This same line also starts namespace declarations. -->
+    <!-- Assigns the view id 'wheelRoot' so Java code can find or update it. -->
+    <!-- Sets this view's width to 'match_parent'. -->
+    <!-- Sets this view's height to 'match_parent'. -->
+    <!-- Sets the background drawable/color to '#050712'. -->
+    <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+    <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wheelRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#050712"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <!-- Adds an ImageView that displays a drawable or image. -->
+        <!-- Assigns the view id 'imgWheelBackground' so Java code can find or update it. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Provides accessibility text: '@null'. -->
+        <!-- Controls how the image scales inside its bounds: 'centerCrop'. -->
+        <!-- Displays the drawable/image '@drawable/wheel_bcround2'. -->
+    <ImageView
+        android:id="@+id/imgWheelBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:src="@drawable/wheel_bcround2" />
+
+    <!-- Adds an ImageButton for an icon-based user action. -->
+        <!-- Assigns the view id 'btnWheelBack' so Java code can find or update it. -->
+        <!-- Sets this view's width to '44dp'. -->
+        <!-- Sets this view's height to '44dp'. -->
+        <!-- Adds '14dp' outside spacing at the start side. -->
+        <!-- Adds '18dp' outside spacing above this view. -->
+        <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+        <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+        <!-- Provides accessibility text: 'Back'. -->
+        <!-- Sets the minimum width to '0dp'. -->
+        <!-- Sets the minimum height to '0dp'. -->
+        <!-- Adds '2dp' padding inside all sides of the view. -->
+        <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+        <!-- Displays the drawable/image '@drawable/ic_left'. -->
+    <ImageButton
+        android:id="@+id/btnWheelBack"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="18dp"
+        android:adjustViewBounds="true"
+        android:background="@android:color/transparent"
+        android:contentDescription="Back"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:padding="2dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_left" />
+
+    <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Sets the child arrangement direction to 'vertical'. -->
+        <!-- Aligns this view's own content using 'center'. -->
+        <!-- Sets attribute android:paddingStart to '8dp'. -->
+        <!-- Adds '16dp' padding inside the top side. -->
+        <!-- Sets attribute android:paddingEnd to '8dp'. -->
+        <!-- Adds '16dp' padding inside the bottom side. -->
+        <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+        <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:paddingStart="8dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="16dp"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvWheelTitle' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'wrap_content'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Sets the visible text to 'Lucky Wheel'. -->
+            <!-- Sets the text color to '#FFFFFF'. -->
+            <!-- Sets the text size to '32sp'. -->
+            <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:id="@+id/tvWheelTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Lucky Wheel"
+            android:textColor="#FFFFFF"
+            android:textSize="32sp"
+            android:textStyle="bold" />
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvWheelSubtitle' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Adds '6dp' outside spacing above this view. -->
+            <!-- Aligns this view's own content using 'center'. -->
+            <!-- Sets the visible text to 'Spin and win'. -->
+            <!-- Sets the text color to '#D9D6E6'. -->
+            <!-- Sets the text size to '14sp'. -->
+        <TextView
+            android:id="@+id/tvWheelSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="Spin and win"
+            android:textColor="#D9D6E6"
+            android:textSize="14sp" />
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvWheelBalance' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'wrap_content'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Adds '18dp' outside spacing above this view. -->
+            <!-- Sets the visible text to '0.00 FUN'. -->
+            <!-- Sets the text color to '#FFD86B'. -->
+            <!-- Sets the text size to '24sp'. -->
+            <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:id="@+id/tvWheelBalance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="0.00 FUN"
+            android:textColor="#FFD86B"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <!-- Starts a FrameLayout container that stacks child views on top of each other. -->
+            <!-- Sets this view's width to '292dp'. -->
+            <!-- Sets this view's height to '292dp'. -->
+            <!-- Adds '28dp' outside spacing above this view. -->
+            <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+            <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+        <FrameLayout
+            android:layout_width="292dp"
+            android:layout_height="292dp"
+            android:layout_marginTop="28dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <!-- Adds the custom WheelView that draws the wheel segments and pointer target. -->
+                <!-- Assigns the view id 'wheelView' so Java code can find or update it. -->
+                <!-- Sets this view's width to 'match_parent'. -->
+                <!-- Sets this view's height to 'match_parent'. -->
+            <com.example.myfrouta.view.WheelView
+                android:id="@+id/wheelView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Sets this view's width to 'wrap_content'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Positions this view inside its parent using 'top|center_horizontal'. -->
+                <!-- Sets the visible text to '▼'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets the text size to '38sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+                <!-- Sets the initial visibility to 'gone'. -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:text="▼"
+                android:textColor="#FFFFFF"
+                android:textSize="38sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Sets this view's width to 'wrap_content'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Positions this view inside its parent using 'top|center_horizontal'. -->
+                <!-- Sets the visible text to '▼'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets the text size to '38sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+                <!-- Sets the initial visibility to 'gone'. -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:text="▼"
+                android:textColor="#FFFFFF"
+                android:textSize="38sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Sets this view's width to 'wrap_content'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Positions this view inside its parent using 'top|center_horizontal'. -->
+                <!-- Sets the visible text to 'V'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets the text size to '38sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:text="V"
+                android:textColor="#FFFFFF"
+                android:textSize="38sp"
+                android:textStyle="bold" />
+        <!-- Closes the FrameLayout container/element. -->
+        </FrameLayout>
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvWheelMessage' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Adds '8dp' outside spacing above this view. -->
+            <!-- Aligns this view's own content using 'center'. -->
+            <!-- Sets the visible text to 'Choose your bet and spin'. -->
+            <!-- Sets the text color to '#FFFFFF'. -->
+            <!-- Sets the text size to '18sp'. -->
+            <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:id="@+id/tvWheelMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="Choose your bet and spin"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Sets this view's width to 'wrap_content'. -->
+            <!-- Sets this view's height to '58dp'. -->
+            <!-- Adds '10dp' outside spacing above this view. -->
+            <!-- Aligns this view's own content using 'center'. -->
+            <!-- Sets the child arrangement direction to 'horizontal'. -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="58dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnWheelMinus' so Java code can find or update it. -->
+                <!-- Sets this view's width to '44dp'. -->
+                <!-- Sets this view's height to '44dp'. -->
+                <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+                <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+                <!-- Provides accessibility text: 'Decrease bet'. -->
+                <!-- Sets the minimum width to '0dp'. -->
+                <!-- Sets the minimum height to '0dp'. -->
+                <!-- Adds '2dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/ic_left'. -->
+            <ImageButton
+                android:id="@+id/btnWheelMinus"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:contentDescription="Decrease bet"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="2dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_left" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Assigns the view id 'tvWheelBetAmount' so Java code can find or update it. -->
+                <!-- Sets this view's width to '120dp'. -->
+                <!-- Sets this view's height to '54dp'. -->
+                <!-- Aligns this view's own content using 'center'. -->
+                <!-- Sets the visible text to '1.00'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets the text size to '22sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <TextView
+                android:id="@+id/tvWheelBetAmount"
+                android:layout_width="120dp"
+                android:layout_height="54dp"
+                android:gravity="center"
+                android:text="1.00"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnWheelPlus' so Java code can find or update it. -->
+                <!-- Sets this view's width to '44dp'. -->
+                <!-- Sets this view's height to '44dp'. -->
+                <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+                <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+                <!-- Provides accessibility text: 'Increase bet'. -->
+                <!-- Sets the minimum width to '0dp'. -->
+                <!-- Sets the minimum height to '0dp'. -->
+                <!-- Adds '2dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/ic_right'. -->
+            <ImageButton
+                android:id="@+id/btnWheelPlus"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:contentDescription="Increase bet"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="2dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_right" />
+        <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+
+        <!-- Adds an ImageButton for an icon-based user action. -->
+            <!-- Assigns the view id 'btnWheelSpin' so Java code can find or update it. -->
+            <!-- Sets this view's width to '230dp'. -->
+            <!-- Sets this view's height to '76dp'. -->
+            <!-- Adds '8dp' outside spacing above this view. -->
+            <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+            <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+            <!-- Provides accessibility text: 'Spin'. -->
+            <!-- Sets the minimum width to '0dp'. -->
+            <!-- Sets the minimum height to '0dp'. -->
+            <!-- Adds '0dp' padding inside all sides of the view. -->
+            <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+            <!-- Displays the drawable/image '@drawable/spin_btn'. -->
+        <ImageButton
+            android:id="@+id/btnWheelSpin"
+            android:layout_width="230dp"
+            android:layout_height="76dp"
+            android:layout_marginTop="8dp"
+            android:adjustViewBounds="true"
+            android:background="@android:color/transparent"
+            android:contentDescription="Spin"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="0dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/spin_btn" />
+
+    <!-- Closes the LinearLayout container/element. -->
+    </LinearLayout>
+
+<!-- Closes the FrameLayout container/element. -->
+</FrameLayout>

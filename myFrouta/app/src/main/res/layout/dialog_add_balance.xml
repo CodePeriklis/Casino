@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML declaration: tells Android this file is XML and which encoding to use. -->
+<!-- Starts a FrameLayout container that stacks child views on top of each other. This same line also starts namespace declarations. -->
+    <!-- Sets this view's width to 'match_parent'. -->
+    <!-- Sets this view's height to '258dp'. -->
+    <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+    <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="258dp"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <!-- Starts a FrameLayout container that stacks child views on top of each other. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to '258dp'. -->
+        <!-- Positions this view inside its parent using 'center'. -->
+        <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+        <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="258dp"
+        android:layout_gravity="center"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+    <!-- Adds an ImageView that displays a drawable or image. -->
+        <!-- Assigns the view id 'ivAddCreditsPanel' so Java code can find or update it. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Provides accessibility text: 'Add credits panel'. -->
+        <!-- Controls how the image scales inside its bounds: 'fitXY'. -->
+        <!-- Displays the drawable/image '@drawable/add_credits_panel'. -->
+    <ImageView
+        android:id="@+id/ivAddCreditsPanel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="Add credits panel"
+        android:scaleType="fitXY"
+        android:src="@drawable/add_credits_panel" />
+
+    <!-- Adds a TextView that displays text on the screen. -->
+        <!-- Assigns the view id 'tvAddCreditsTitle' so Java code can find or update it. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to '50dp'. -->
+        <!-- Adds '42dp' outside spacing at the start side. -->
+        <!-- Adds '42dp' outside spacing at the end side. -->
+        <!-- Aligns this view's own content using 'center'. -->
+        <!-- Sets the visible text to 'ADD CREDITS'. -->
+        <!-- Sets the text color to '#FFFFFF'. -->
+        <!-- Sets the text size to '24sp'. -->
+        <!-- Sets the text style to 'bold'. -->
+    <TextView
+        android:id="@+id/tvAddCreditsTitle"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginStart="42dp"
+        android:layout_marginEnd="42dp"
+        android:gravity="center"
+        android:text="ADD CREDITS"
+        android:textColor="#FFFFFF"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Adds '42dp' outside spacing at the start side. -->
+        <!-- Adds '76dp' outside spacing above this view. -->
+        <!-- Adds '42dp' outside spacing at the end side. -->
+        <!-- Adds '14dp' outside spacing below this view. -->
+        <!-- Sets the child arrangement direction to 'vertical'. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginStart="42dp"
+        android:layout_marginTop="76dp"
+        android:layout_marginEnd="42dp"
+        android:layout_marginBottom="14dp"
+        android:orientation="vertical">
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Aligns this view's own content using 'center'. -->
+            <!-- Sets the visible text to 'Choose an amount'. -->
+            <!-- Sets the text color to '#F2E8FF'. -->
+            <!-- Sets the text size to '15sp'. -->
+            <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Choose an amount"
+            android:textColor="#F2E8FF"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to '34dp'. -->
+            <!-- Adds '8dp' outside spacing above this view. -->
+            <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+            <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+            <!-- Sets the child arrangement direction to 'horizontal'. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:layout_marginTop="8dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="horizontal">
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnQuick5' so Java code can find or update it. -->
+                <!-- Sets this view's width to '0dp'. -->
+                <!-- Sets this view's height to 'match_parent'. -->
+                <!-- Adds '4dp' outside spacing at the end side. -->
+                <!-- Gives this child layout weight '1' inside its LinearLayout parent. -->
+                <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+                <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+                <!-- Sets whether the view can receive click events: 'true'. -->
+                <!-- Provides accessibility text: 'Add 5 FUN'. -->
+                <!-- Sets whether the view can receive focus: 'true'. -->
+                <!-- Adds '0dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/fun_5'. -->
+            <ImageButton
+                android:id="@+id/btnQuick5"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:clickable="true"
+                android:contentDescription="Add 5 FUN"
+                android:focusable="true"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/fun_5" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnQuick10' so Java code can find or update it. -->
+                <!-- Sets this view's width to '0dp'. -->
+                <!-- Sets this view's height to 'match_parent'. -->
+                <!-- Adds '4dp' outside spacing at the start side. -->
+                <!-- Adds '4dp' outside spacing at the end side. -->
+                <!-- Gives this child layout weight '1' inside its LinearLayout parent. -->
+                <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+                <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+                <!-- Sets whether the view can receive click events: 'true'. -->
+                <!-- Provides accessibility text: 'Add 10 FUN'. -->
+                <!-- Sets whether the view can receive focus: 'true'. -->
+                <!-- Adds '0dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/fun_10'. -->
+            <ImageButton
+                android:id="@+id/btnQuick10"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:clickable="true"
+                android:contentDescription="Add 10 FUN"
+                android:focusable="true"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/fun_10" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnQuick20' so Java code can find or update it. -->
+                <!-- Sets this view's width to '0dp'. -->
+                <!-- Sets this view's height to 'match_parent'. -->
+                <!-- Adds '4dp' outside spacing at the start side. -->
+                <!-- Gives this child layout weight '1' inside its LinearLayout parent. -->
+                <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+                <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+                <!-- Sets whether the view can receive click events: 'true'. -->
+                <!-- Provides accessibility text: 'Add 20 FUN'. -->
+                <!-- Sets whether the view can receive focus: 'true'. -->
+                <!-- Adds '0dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/fun_20'. -->
+            <ImageButton
+                android:id="@+id/btnQuick20"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:clickable="true"
+                android:contentDescription="Add 20 FUN"
+                android:focusable="true"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/fun_20" />
+        <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+
+        <!-- Adds an EditText where the user can type input. -->
+            <!-- Assigns the view id 'etAddBalanceAmount' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to '40dp'. -->
+            <!-- Adds '8dp' outside spacing above this view. -->
+            <!-- Sets the background drawable/color to '@drawable/input_dark'. -->
+            <!-- Shows 'Custom amount' as placeholder text before input. -->
+            <!-- Restricts the keyboard/input type to 'numberDecimal'. -->
+            <!-- Sets attribute android:paddingStart to '14dp'. -->
+            <!-- Sets attribute android:paddingEnd to '14dp'. -->
+            <!-- Sets the text color to '#FFFFFF'. -->
+            <!-- Sets attribute android:textColorHint to '#B3FFFFFF'. -->
+        <EditText
+            android:id="@+id/etAddBalanceAmount"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/input_dark"
+            android:hint="Custom amount"
+            android:inputType="numberDecimal"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#B3FFFFFF" />
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to '42dp'. -->
+            <!-- Adds '12dp' outside spacing above this view. -->
+            <!-- Aligns this view's own content using 'center_vertical'. -->
+            <!-- Sets the child arrangement direction to 'horizontal'. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnCancelAddBalance' so Java code can find or update it. -->
+                <!-- Sets this view's width to '0dp'. -->
+                <!-- Sets this view's height to '40dp'. -->
+                <!-- Adds '8dp' outside spacing at the end side. -->
+                <!-- Gives this child layout weight '1.25' inside its LinearLayout parent. -->
+                <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+                <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+                <!-- Provides accessibility text: 'Cancel add credits'. -->
+                <!-- Adds '0dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/cancel_btn'. -->
+            <ImageButton
+                android:id="@+id/btnCancelAddBalance"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1.25"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:contentDescription="Cancel add credits"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/cancel_btn" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnConfirmAddBalance' so Java code can find or update it. -->
+                <!-- Sets this view's width to '0dp'. -->
+                <!-- Sets this view's height to '40dp'. -->
+                <!-- Adds '8dp' outside spacing at the start side. -->
+                <!-- Gives this child layout weight '1.25' inside its LinearLayout parent. -->
+                <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+                <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+                <!-- Provides accessibility text: 'Add credits'. -->
+                <!-- Adds '0dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/add_ic'. -->
+            <ImageButton
+                android:id="@+id/btnConfirmAddBalance"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1.25"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:contentDescription="Add credits"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/add_ic" />
+        <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+    <!-- Closes the LinearLayout container/element. -->
+    </LinearLayout>
+    <!-- Closes the FrameLayout container/element. -->
+    </FrameLayout>
+<!-- Closes the FrameLayout container/element. -->
+</FrameLayout>

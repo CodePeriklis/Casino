@@ -1,0 +1,8 @@
+C:\Users\user\Desktop\froutakia\froutakia\src\frout\Action_Clients.java
+C:\Users\user\Desktop\froutakia\froutakia\src\frout\Bet.java
+C:\Users\user\Desktop\froutakia\froutakia\src\frout\Client.java
+C:\Users\user\Desktop\froutakia\froutakia\src\frout\Game.java
+C:\Users\user\Desktop\froutakia\froutakia\src\frout\JsonLoader.java
+C:\Users\user\Desktop\froutakia\froutakia\src\frout\ManagerApplication.java
+C:\Users\user\Desktop\froutakia\froutakia\src\frout\MasterTestServer.java
+C:\Users\user\Desktop\froutakia\froutakia\src\frout\Player.java

@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML declaration: tells Android this file is XML and which encoding to use. -->
+<!-- Starts a ScrollView so content can scroll when it is taller than the screen. This same line also starts namespace declarations. -->
+    <!-- Sets this view's width to 'match_parent'. -->
+    <!-- Sets this view's height to 'match_parent'. -->
+    <!-- Sets the background drawable/color to '@drawable/bg_player_screen'. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_player_screen">
+
+    <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'wrap_content'. -->
+        <!-- Sets the child arrangement direction to 'vertical'. -->
+        <!-- Adds '18dp' padding inside all sides of the view. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <!-- Adds an ImageView that displays a drawable or image. -->
+            <!-- Assigns the view id 'ivDetailBanner' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to '260dp'. -->
+            <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+            <!-- Sets the background drawable/color to '@drawable/banner_gold'. -->
+            <!-- Provides accessibility text: 'Detail banner'. -->
+            <!-- Controls how the image scales inside its bounds: 'centerCrop'. -->
+        <ImageView
+            android:id="@+id/ivDetailBanner"
+            android:layout_width="match_parent"
+            android:layout_height="260dp"
+            android:adjustViewBounds="true"
+            android:background="@drawable/banner_gold"
+            android:contentDescription="Detail banner"
+            android:scaleType="centerCrop" />
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvDetailTitle' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Adds '18dp' outside spacing above this view. -->
+            <!-- Sets the visible text to 'Game Name'. -->
+            <!-- Sets the text color to '#FFFFFF'. -->
+            <!-- Sets the text size to '30sp'. -->
+            <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:id="@+id/tvDetailTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Game Name"
+            android:textColor="#FFFFFF"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvDetailProvider' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Adds '6dp' outside spacing above this view. -->
+            <!-- Sets the visible text to 'Provider'. -->
+            <!-- Sets the text color to '#D4CFE4'. -->
+            <!-- Sets the text size to '16sp'. -->
+        <TextView
+            android:id="@+id/tvDetailProvider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Provider"
+            android:textColor="#D4CFE4"
+            android:textSize="16sp" />
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvDetailStats' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Adds '10dp' outside spacing above this view. -->
+            <!-- Sets the visible text to 'Stats'. -->
+            <!-- Sets the text color to '#BEB7D6'. -->
+            <!-- Sets the text size to '14sp'. -->
+        <TextView
+            android:id="@+id/tvDetailStats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Stats"
+            android:textColor="#BEB7D6"
+            android:textSize="14sp" />
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Adds '18dp' outside spacing above this view. -->
+            <!-- Sets the background drawable/color to '@drawable/card_glass'. -->
+            <!-- Sets the child arrangement direction to 'vertical'. -->
+            <!-- Adds '18dp' padding inside all sides of the view. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/card_glass"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Assigns the view id 'tvDetailThemeLabel' so Java code can find or update it. -->
+                <!-- Sets this view's width to 'wrap_content'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Sets the visible text to 'Theme'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets the text size to '22sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <TextView
+                android:id="@+id/tvDetailThemeLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Theme"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Assigns the view id 'tvDetailStory' so Java code can find or update it. -->
+                <!-- Sets this view's width to 'match_parent'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Adds '12dp' outside spacing above this view. -->
+                <!-- Sets attribute android:lineSpacingExtra to '4dp'. -->
+                <!-- Sets the visible text to 'Story'. -->
+                <!-- Sets the text color to '#E1DDF0'. -->
+                <!-- Sets the text size to '15sp'. -->
+            <TextView
+                android:id="@+id/tvDetailStory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:lineSpacingExtra="4dp"
+                android:text="Story"
+                android:textColor="#E1DDF0"
+                android:textSize="15sp" />
+        <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Adds '18dp' outside spacing above this view. -->
+            <!-- Sets the background drawable/color to '@drawable/card_game'. -->
+            <!-- Sets the child arrangement direction to 'vertical'. -->
+            <!-- Adds '18dp' padding inside all sides of the view. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/card_game"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Sets this view's width to 'wrap_content'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Sets the visible text to 'Game Info'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets the text size to '20sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Game Info"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Sets this view's width to 'wrap_content'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Adds '14dp' outside spacing above this view. -->
+                <!-- Sets the visible text to 'Risk'. -->
+                <!-- Sets the text color to '#BEB7D6'. -->
+                <!-- Sets the text size to '12sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Risk"
+                android:textColor="#BEB7D6"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Assigns the view id 'tvInfoRisk' so Java code can find or update it. -->
+                <!-- Sets this view's width to 'match_parent'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Sets the visible text to '-'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets the text size to '18sp'. -->
+            <TextView
+                android:id="@+id/tvInfoRisk"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="-"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Sets this view's width to 'wrap_content'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Adds '14dp' outside spacing above this view. -->
+                <!-- Sets the visible text to 'Bet Category'. -->
+                <!-- Sets the text color to '#BEB7D6'. -->
+                <!-- Sets the text size to '12sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Bet Category"
+                android:textColor="#BEB7D6"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Assigns the view id 'tvInfoCategory' so Java code can find or update it. -->
+                <!-- Sets this view's width to 'match_parent'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Sets the visible text to '-'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets the text size to '18sp'. -->
+            <TextView
+                android:id="@+id/tvInfoCategory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="-"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Sets this view's width to 'wrap_content'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Adds '14dp' outside spacing above this view. -->
+                <!-- Sets the visible text to 'Limits'. -->
+                <!-- Sets the text color to '#BEB7D6'. -->
+                <!-- Sets the text size to '12sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Limits"
+                android:textColor="#BEB7D6"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Assigns the view id 'tvInfoLimits' so Java code can find or update it. -->
+                <!-- Sets this view's width to 'match_parent'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Sets the visible text to '-'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets the text size to '18sp'. -->
+            <TextView
+                android:id="@+id/tvInfoLimits"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="-"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Sets this view's width to 'wrap_content'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Adds '14dp' outside spacing above this view. -->
+                <!-- Sets the visible text to 'Jackpot'. -->
+                <!-- Sets the text color to '#BEB7D6'. -->
+                <!-- Sets the text size to '12sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Jackpot"
+                android:textColor="#BEB7D6"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Assigns the view id 'tvInfoJackpot' so Java code can find or update it. -->
+                <!-- Sets this view's width to 'match_parent'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Sets the visible text to '-'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets the text size to '18sp'. -->
+            <TextView
+                android:id="@+id/tvInfoJackpot"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="-"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp" />
+        <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+    <!-- Closes the LinearLayout container/element. -->
+    </LinearLayout>
+<!-- Closes the ScrollView container/element. -->
+</ScrollView>

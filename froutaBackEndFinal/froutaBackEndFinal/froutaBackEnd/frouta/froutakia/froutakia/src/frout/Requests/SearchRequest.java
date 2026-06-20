@@ -1,0 +1,50 @@
+package frout.Requests;
+
+import java.io.Serializable;
+
+public class SearchRequest implements Serializable {
+    private final String playerId;
+    private final String providerName;
+    private final Double minStars;
+    private final String riskLevel;
+    private final String betCategory;
+    private int jobId=0;
+
+    private static final long serialVersionUID = 1L;
+    
+    public void setJobId(int jobId){
+        this.jobId = jobId;
+    }
+
+    public boolean isReplicate = false;
+    public boolean getIsReplicate(){
+        return isReplicate;
+    }
+    
+    public void setIsReplicate(boolean isReplicate){
+        this.isReplicate = isReplicate;
+    }
+
+    public SearchRequest(String playerId, String providerName, Double minStars, String riskLevel, String betCategory) {
+        this.playerId = playerId;
+        this.providerName = normalize(providerName);
+        this.minStars = minStars;
+        this.riskLevel = normalize(riskLevel);
+        this.betCategory = normalize(betCategory);
+    }
+
+    
+
+    private String normalize(String s) {
+        if (s == null) return null;
+        s = s.trim();
+        return s.isEmpty() ? null : s;
+    }
+
+    public String getPlayerId() { return playerId; }
+    public String getProviderName() { return providerName; }
+    public Double getMinStars() { return minStars; }
+    public String getRiskLevel() { return riskLevel; }
+    public String getBetCategory() { return betCategory; }
+    public int getJobId() { return jobId; }
+}

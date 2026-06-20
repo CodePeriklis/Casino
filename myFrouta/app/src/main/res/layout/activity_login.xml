@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML declaration: tells Android this file is XML and which encoding to use. -->
+<!-- Starts a ConstraintLayout container that positions child views with constraints. -->
+    <!-- Declares the Android XML namespace used by android:* attributes. -->
+    <!-- Declares the app namespace used by ConstraintLayout and custom attributes. -->
+    <!-- Assigns the view id 'loginRoot' so Java code can find or update it. -->
+    <!-- Sets this view's width to 'match_parent'. -->
+    <!-- Sets this view's height to 'match_parent'. -->
+    <!-- Sets the background drawable/color to '@drawable/startscreen'. -->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/loginRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/startscreen">
+
+    <!-- dark overlay  -->
+    <!-- Starts a View element in this layout. -->
+        <!-- Assigns the view id 'darkOverlay' so Java code can find or update it. -->
+        <!-- Sets this view's width to '0dp'. -->
+        <!-- Sets this view's height to '0dp'. -->
+        <!-- Sets the background drawable/color to '#55000000'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintTop_toTopOf = 'parent'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintBottom_toBottomOf = 'parent'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintStart_toStartOf = 'parent'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintEnd_toEndOf = 'parent'. -->
+    <View
+        android:id="@+id/darkOverlay"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="#55000000"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Text/content line: '//login title'. -->
+    //login title
+    <!-- Adds a TextView that displays text on the screen. -->
+        <!-- Assigns the view id 'tvLoginTitle' so Java code can find or update it. -->
+        <!-- Sets this view's width to 'wrap_content'. -->
+        <!-- Sets this view's height to 'wrap_content'. -->
+        <!-- Adds '168dp' outside spacing at the start side. -->
+        <!-- Adds '140dp' outside spacing above this view. -->
+        <!-- Sets the visible text to 'LOGIN'. -->
+        <!-- Sets the text color to '@android:color/white'. -->
+        <!-- Sets the text size to '30sp'. -->
+        <!-- Sets the text style to 'bold'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintStart_toStartOf = 'parent'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintTop_toTopOf = 'parent'. -->
+    <TextView
+        android:id="@+id/tvLoginTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="168dp"
+        android:layout_marginTop="140dp"
+        android:text="LOGIN"
+        android:textColor="@android:color/white"
+        android:textSize="30sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Text/content line: '//username'. -->
+    //username
+    <!-- Adds an EditText where the user can type input. -->
+        <!-- Assigns the view id 'etUsername' so Java code can find or update it. -->
+        <!-- Sets this view's width to '250dp'. -->
+        <!-- Sets this view's height to 'wrap_content'. -->
+        <!-- Shows 'Username' as placeholder text before input. -->
+        <!-- Restricts the keyboard/input type to 'textEmailAddress'. -->
+        <!-- Sets the background drawable/color to '@drawable/edittext_background'. -->
+        <!-- Sets the text color to '@android:color/black'. -->
+        <!-- Sets attribute android:textColorHint to '#888888'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintStart_toStartOf = 'parent'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintTop_toTopOf = 'parent'. -->
+        <!-- Adds '70dp' outside spacing at the start side. -->
+        <!-- Adds '240dp' outside spacing above this view. -->
+    <EditText
+        android:id="@+id/etUsername"
+        android:layout_width="250dp"
+        android:layout_height="wrap_content"
+        android:hint="Username"
+        android:inputType="textEmailAddress"
+        android:background="@drawable/edittext_background"
+        android:textColor="@android:color/black"
+        android:textColorHint="#888888"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginStart="70dp"
+        android:layout_marginTop="240dp" />
+
+    <!-- Text/content line: '//passward'. -->
+    //passward
+    <!-- Adds an EditText where the user can type input. -->
+        <!-- Assigns the view id 'etPassword' so Java code can find or update it. -->
+        <!-- Sets this view's width to '250dp'. -->
+        <!-- Sets this view's height to 'wrap_content'. -->
+        <!-- Shows 'Password' as placeholder text before input. -->
+        <!-- Restricts the keyboard/input type to 'textPassword'. -->
+        <!-- Sets the background drawable/color to '@drawable/edittext_background'. -->
+        <!-- Sets the text color to '@android:color/black'. -->
+        <!-- Sets attribute android:textColorHint to '#888888'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintStart_toStartOf = 'parent'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintTop_toTopOf = 'parent'. -->
+        <!-- Adds '70dp' outside spacing at the start side. -->
+        <!-- Adds '315dp' outside spacing above this view. -->
+    <EditText
+        android:id="@+id/etPassword"
+        android:layout_width="250dp"
+        android:layout_height="wrap_content"
+        android:hint="Password"
+        android:inputType="textPassword"
+        android:background="@drawable/edittext_background"
+        android:textColor="@android:color/black"
+        android:textColorHint="#888888"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginStart="70dp"
+        android:layout_marginTop="315dp" />
+
+    <!-- Text/content line: '//login button'. -->
+    //login button
+    <!-- Adds an ImageView that displays a drawable or image. -->
+        <!-- Assigns the view id 'btnLogin' so Java code can find or update it. -->
+        <!-- Sets the background drawable/color to '?attr/selectableItemBackgroundBorderless'. -->
+        <!-- Sets this view's width to '220dp'. -->
+        <!-- Sets this view's height to '70dp'. -->
+        <!-- Adds '104dp' outside spacing at the start side. -->
+        <!-- Adds '588dp' outside spacing above this view. -->
+        <!-- Sets whether the view can receive click events: 'true'. -->
+        <!-- Sets whether the view can receive focus: 'true'. -->
+        <!-- Displays the drawable/image '@drawable/login_button'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintStart_toStartOf = 'parent'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintTop_toTopOf = 'parent'. -->
+    <ImageView
+        android:id="@+id/btnLogin"
+        android:background="?attr/selectableItemBackgroundBorderless"
+
+        android:layout_width="220dp"
+        android:layout_height="70dp"
+        android:layout_marginStart="104dp"
+        android:layout_marginTop="588dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:src="@drawable/login_button"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Text/content line: '//register button'. -->
+    //register button
+    <!-- Adds a TextView that displays text on the screen. -->
+        <!-- Assigns the view id 'tvRegister' so Java code can find or update it. -->
+        <!-- Sets the background drawable/color to '?attr/selectableItemBackgroundBorderless'. -->
+        <!-- Sets this view's width to 'wrap_content'. -->
+        <!-- Sets this view's height to 'wrap_content'. -->
+        <!-- Adds '212dp' outside spacing at the start side. -->
+        <!-- Adds '656dp' outside spacing above this view. -->
+        <!-- Sets whether the view can receive click events: 'true'. -->
+        <!-- Sets whether the view can receive focus: 'true'. -->
+        <!-- Sets the visible text to 'Register'. -->
+        <!-- Sets the text color to '@color/white'. -->
+        <!-- Sets the text size to '16sp'. -->
+        <!-- Sets the text style to 'bold'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintStart_toStartOf = 'parent'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintTop_toTopOf = 'parent'. -->
+    <TextView
+        android:id="@+id/tvRegister"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="212dp"
+        android:layout_marginTop="656dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:text="Register"
+        android:textColor="@color/white"
+
+        android:textSize="16sp"
+        android:textStyle="bold"
+
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Text/content line: '//back button'. -->
+    //back button
+    <!-- Adds an ImageView that displays a drawable or image. -->
+        <!-- Assigns the view id 'btnBack' so Java code can find or update it. -->
+        <!-- Sets this view's width to '42dp'. -->
+        <!-- Sets this view's height to '42dp'. -->
+        <!-- Adds '20dp' outside spacing at the start side. -->
+        <!-- Adds '35dp' outside spacing above this view. -->
+        <!-- Sets the background drawable/color to '?attr/selectableItemBackgroundBorderless'. -->
+        <!-- Sets whether the view can receive click events: 'true'. -->
+        <!-- Sets whether the view can receive focus: 'true'. -->
+        <!-- Adds '6dp' padding inside all sides of the view. -->
+        <!-- Displays the drawable/image '@drawable/ic_left'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintStart_toStartOf = 'parent'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintTop_toTopOf = 'parent'. -->
+    <ImageView
+        android:id="@+id/btnBack"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="35dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="6dp"
+        android:src="@drawable/ic_left"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+<!-- Closes the androidx.constraintlayout.widget.ConstraintLayout container/element. -->
+</androidx.constraintlayout.widget.ConstraintLayout>

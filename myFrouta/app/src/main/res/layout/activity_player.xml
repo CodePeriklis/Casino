@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML declaration: tells Android this file is XML and which encoding to use. -->
+<!-- Starts a FrameLayout container that stacks child views on top of each other. This same line also starts namespace declarations. -->
+    <!-- Assigns the view id 'playerRoot' so Java code can find or update it. -->
+    <!-- Sets this view's width to 'match_parent'. -->
+    <!-- Sets this view's height to 'match_parent'. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/playerRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Adds an ImageView that displays a drawable or image. -->
+        <!-- Assigns the view id 'ivPlayerMainBackground' so Java code can find or update it. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Provides accessibility text: '@null'. -->
+        <!-- Controls whether accessibility services read this view: 'no'. -->
+        <!-- Controls how the image scales inside its bounds: 'centerCrop'. -->
+        <!-- Displays the drawable/image '@drawable/main_bcround'. -->
+    <ImageView
+        android:id="@+id/ivPlayerMainBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/main_bcround" />
+
+    <!-- Starts a ScrollView so content can scroll when it is taller than the screen. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Adds '100dp' outside spacing above this view. -->
+        <!-- Lets ScrollView stretch content to fill the viewport: 'true'. -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="100dp"
+        android:fillViewport="true">
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Sets the child arrangement direction to 'vertical'. -->
+            <!-- Sets attribute android:paddingStart to '16dp'. -->
+            <!-- Adds '0dp' padding inside the top side. -->
+            <!-- Sets attribute android:paddingEnd to '16dp'. -->
+            <!-- Adds '120dp' padding inside the bottom side. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="0dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="120dp">
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Sets this view's width to 'wrap_content'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Adds '10dp' outside spacing above this view. -->
+                <!-- Sets the visible text to 'Filtered Games'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets the text size to '22sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Filtered Games"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Assigns the view id 'tvStatus' so Java code can find or update it. -->
+                <!-- Sets this view's width to 'match_parent'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Adds '8dp' outside spacing above this view. -->
+                <!-- Sets the visible text to 'Tap the filter button to load games.'. -->
+                <!-- Sets the text color to '#D9D6E6'. -->
+                <!-- Sets the text size to '14sp'. -->
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Tap the filter button to load games."
+                android:textColor="#D9D6E6"
+                android:textSize="14sp" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Assigns the view id 'tvEmptyState' so Java code can find or update it. -->
+                <!-- Sets this view's width to 'match_parent'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Adds '18dp' outside spacing above this view. -->
+                <!-- Aligns this view's own content using 'center'. -->
+                <!-- Adds '30dp' padding inside all sides of the view. -->
+                <!-- Sets the visible text to 'No games yet.\nUse the filter button to search.'. -->
+                <!-- Sets the text color to '#B8B2CA'. -->
+                <!-- Sets the text size to '16sp'. -->
+            <TextView
+                android:id="@+id/tvEmptyState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:gravity="center"
+                android:padding="30dp"
+                android:text="No games yet.\nUse the filter button to search."
+                android:textColor="#B8B2CA"
+                android:textSize="16sp" />
+
+            <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+                <!-- Assigns the view id 'llGamesContainer' so Java code can find or update it. -->
+                <!-- Sets this view's width to 'match_parent'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Adds '10dp' outside spacing above this view. -->
+                <!-- Sets the child arrangement direction to 'vertical'. -->
+            <LinearLayout
+                android:id="@+id/llGamesContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical" />
+        <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+    <!-- Closes the ScrollView container/element. -->
+    </ScrollView>
+
+    <!-- Starts a FrameLayout container that stacks child views on top of each other. -->
+        <!-- Assigns the view id 'headerCard' so Java code can find or update it. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to '100dp'. -->
+        <!-- Positions this view inside its parent using 'top'. -->
+        <!-- Adds '0dp' outside spacing at the start side. -->
+        <!-- Adds '0dp' outside spacing above this view. -->
+        <!-- Adds '0dp' outside spacing at the end side. -->
+        <!-- Raises the view visually by '14dp' for shadow/layering. -->
+        <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+        <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+    <FrameLayout
+        android:id="@+id/headerCard"
+        android:layout_width="match_parent"
+        android:layout_height="100dp"
+        android:layout_gravity="top"
+        android:layout_marginStart="0dp"
+        android:layout_marginTop="0dp"
+        android:layout_marginEnd="0dp"
+        android:elevation="14dp"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <!-- Adds an ImageView that displays a drawable or image. -->
+            <!-- Assigns the view id 'ivPlayerPanel' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'match_parent'. -->
+            <!-- Provides accessibility text: '@null'. -->
+            <!-- Controls whether accessibility services read this view: 'no'. -->
+            <!-- Controls how the image scales inside its bounds: 'fitXY'. -->
+            <!-- Displays the drawable/image '@drawable/player_panel'. -->
+        <ImageView
+            android:id="@+id/ivPlayerPanel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:src="@drawable/player_panel" />
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'match_parent'. -->
+            <!-- Aligns this view's own content using 'center_vertical'. -->
+            <!-- Sets the child arrangement direction to 'horizontal'. -->
+            <!-- Sets attribute android:paddingStart to '42dp'. -->
+            <!-- Sets attribute android:paddingEnd to '36dp'. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="42dp"
+            android:paddingEnd="36dp">
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Assigns the view id 'tvPlayerName' so Java code can find or update it. -->
+                <!-- Sets this view's width to 'wrap_content'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Sets the visible text to '@+id/tvPlayerName'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets the text size to '18sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+                <!-- Sets the initial visibility to 'gone'. -->
+            <TextView
+                android:id="@+id/tvPlayerName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@+id/tvPlayerName"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <!-- Adds an ImageView that displays a drawable or image. -->
+                <!-- Assigns the view id 'ivBalanceCoinStack' so Java code can find or update it. -->
+                <!-- Sets this view's width to '42dp'. -->
+                <!-- Sets this view's height to '42dp'. -->
+                <!-- Provides accessibility text: '@null'. -->
+                <!-- Controls whether accessibility services read this view: 'no'. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/coin_stack'. -->
+            <ImageView
+                android:id="@+id/ivBalanceCoinStack"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginEnd="5dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/coin_stack" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Assigns the view id 'tvPlayerBalance' so Java code can find or update it. -->
+                <!-- Sets this view's width to '0dp'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Adds '8dp' outside spacing at the start side. -->
+                <!-- Gives this child layout weight '1' inside its LinearLayout parent. -->
+                <!-- Sets the visible text to '0.00 FUN'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets the text size to '34sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <TextView
+                android:id="@+id/tvPlayerBalance"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="0.00 FUN"
+                android:textColor="#FFFFFF"
+                android:textSize="34sp"
+                android:textStyle="bold" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnAddBalanceTop' so Java code can find or update it. -->
+                <!-- Sets this view's width to '60dp'. -->
+                <!-- Sets this view's height to '60dp'. -->
+                <!-- Adds '12dp' outside spacing at the start side. -->
+                <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+                <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+                <!-- Provides accessibility text: 'Add credits'. -->
+                <!-- Sets the minimum width to '0dp'. -->
+                <!-- Sets the minimum height to '0dp'. -->
+                <!-- Adds '0dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/store'. -->
+            <ImageButton
+                android:id="@+id/btnAddBalanceTop"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="10dp"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:contentDescription="Add credits"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/store" />
+
+        <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+    <!-- Closes the FrameLayout container/element. -->
+    </FrameLayout>
+
+    <!-- Adds an ImageButton for an icon-based user action. -->
+        <!-- Assigns the view id 'btnOpenFilters' so Java code can find or update it. -->
+        <!-- Sets this view's width to '82dp'. -->
+        <!-- Sets this view's height to '82dp'. -->
+        <!-- Positions this view inside its parent using 'bottom|end'. -->
+        <!-- Adds '18dp' outside spacing at the end side. -->
+        <!-- Adds '22dp' outside spacing below this view. -->
+        <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+        <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+        <!-- Provides accessibility text: 'Open filters'. -->
+        <!-- Adds '0dp' padding inside all sides of the view. -->
+        <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+        <!-- Displays the drawable/image '@drawable/magnifying_glass'. -->
+    <ImageButton
+        android:id="@+id/btnOpenFilters"
+        android:layout_width="82dp"
+        android:layout_height="82dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="18dp"
+        android:layout_marginBottom="22dp"
+        android:adjustViewBounds="true"
+        android:background="@android:color/transparent"
+        android:contentDescription="Open filters"
+        android:padding="0dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/magnifying_glass" />
+
+    <!-- Starts a FrameLayout container that stacks child views on top of each other. -->
+        <!-- Assigns the view id 'filterOverlay' so Java code can find or update it. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Sets the background drawable/color to '#6E05030D'. -->
+        <!-- Sets whether the view can receive click events: 'true'. -->
+        <!-- Sets whether the view can receive focus: 'true'. -->
+        <!-- Sets the initial visibility to 'gone'. -->
+    <FrameLayout
+        android:id="@+id/filterOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#6E05030D"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <!-- Includes another XML layout at this position. It is self-closing, so it has no nested child views. -->
+        <include layout="@layout/panel_search_filters" />
+    <!-- Closes the FrameLayout container/element. -->
+    </FrameLayout>
+
+<!-- Closes the FrameLayout container/element. -->
+</FrameLayout>

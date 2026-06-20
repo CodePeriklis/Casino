@@ -1,0 +1,11 @@
+{
+  "GameName": "Dice",
+  "ProviderName": "FroutaCasino",
+  "Stars": 2,
+  "NoOfVotes": 50,
+  "GameLogo": "logo.png",
+  "MinBet": 1.0,
+  "MaxBet": 20.0,
+  "RiskLevel": "medium",
+  "HashKey": "high_low_dice"
+}

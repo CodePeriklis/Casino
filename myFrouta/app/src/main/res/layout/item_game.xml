@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML declaration: tells Android this file is XML and which encoding to use. -->
+<!-- Starts a FrameLayout container that stacks child views on top of each other. This same line also starts namespace declarations. -->
+    <!-- Assigns the view id 'gameCardRoot' so Java code can find or update it. -->
+    <!-- Sets this view's width to 'match_parent'. -->
+    <!-- Sets this view's height to '236dp'. -->
+    <!-- Adds '18dp' outside spacing below this view. -->
+    <!-- Sets the background drawable/color to '@drawable/card_game'. -->
+    <!-- Sets whether the view can receive click events: 'true'. -->
+    <!-- Sets whether the view can receive focus: 'true'. -->
+    <!-- Sets the foreground overlay/ripple to '?android:attr/selectableItemBackground'. -->
+    <!-- Adds '4dp' padding inside all sides of the view. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/gameCardRoot"
+    android:layout_width="match_parent"
+    android:layout_height="236dp"
+    android:layout_marginBottom="18dp"
+    android:background="@drawable/card_game"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:padding="4dp">
+
+    <!-- Adds an ImageView that displays a drawable or image. -->
+        <!-- Assigns the view id 'ivGameBanner' so Java code can find or update it. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Sets the background drawable/color to '@drawable/banner_gold'. -->
+        <!-- Provides accessibility text: 'Game icon'. -->
+        <!-- Controls how the image scales inside its bounds: 'centerCrop'. -->
+    <ImageView
+        android:id="@+id/ivGameBanner"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/banner_gold"
+        android:contentDescription="Game icon"
+        android:scaleType="centerCrop" />
+
+    <!-- Starts a View element in this layout. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Sets the background drawable/color to '#33000000'. -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#33000000" />
+
+    <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'wrap_content'. -->
+        <!-- Positions this view inside its parent using 'top'. -->
+        <!-- Sets the child arrangement direction to 'vertical'. -->
+        <!-- Sets attribute android:paddingStart to '16dp'. -->
+        <!-- Adds '14dp' padding inside the top side. -->
+        <!-- Sets attribute android:paddingEnd to '16dp'. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp">
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvGameName' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Cuts overflowing text with 'end' behavior. -->
+            <!-- Limits the text to '1' line(s). -->
+            <!-- Sets attribute android:shadowColor to '#99000000'. -->
+            <!-- Sets attribute android:shadowDx to '0'. -->
+            <!-- Sets attribute android:shadowDy to '2'. -->
+            <!-- Sets attribute android:shadowRadius to '5'. -->
+            <!-- Sets the visible text to 'Game Name'. -->
+            <!-- Sets the text color to '#FFFFFF'. -->
+            <!-- Sets the text size to '23sp'. -->
+            <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:id="@+id/tvGameName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:shadowColor="#99000000"
+            android:shadowDx="0"
+            android:shadowDy="2"
+            android:shadowRadius="5"
+            android:text="Game Name"
+            android:textColor="#FFFFFF"
+            android:textSize="23sp"
+            android:textStyle="bold" />
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvProviderName' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Adds '3dp' outside spacing above this view. -->
+            <!-- Cuts overflowing text with 'end' behavior. -->
+            <!-- Limits the text to '1' line(s). -->
+            <!-- Sets attribute android:shadowColor to '#99000000'. -->
+            <!-- Sets attribute android:shadowDx to '0'. -->
+            <!-- Sets attribute android:shadowDy to '1'. -->
+            <!-- Sets attribute android:shadowRadius to '4'. -->
+            <!-- Sets the visible text to 'Provider'. -->
+            <!-- Sets the text color to '#EFEAFB'. -->
+            <!-- Sets the text size to '13sp'. -->
+        <TextView
+            android:id="@+id/tvProviderName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:shadowColor="#99000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="4"
+            android:text="Provider"
+            android:textColor="#EFEAFB"
+            android:textSize="13sp" />
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvGameMeta' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Adds '3dp' outside spacing above this view. -->
+            <!-- Cuts overflowing text with 'end' behavior. -->
+            <!-- Limits the text to '2' line(s). -->
+            <!-- Sets attribute android:shadowColor to '#99000000'. -->
+            <!-- Sets attribute android:shadowDx to '0'. -->
+            <!-- Sets attribute android:shadowDy to '1'. -->
+            <!-- Sets attribute android:shadowRadius to '4'. -->
+            <!-- Sets the visible text to 'Risk: low\nBet: $'. -->
+            <!-- Sets the text color to '#F5D36A'. -->
+            <!-- Sets the text size to '12sp'. -->
+            <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:id="@+id/tvGameMeta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:shadowColor="#99000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="4"
+            android:text="Risk: low\nBet: $"
+            android:textColor="#F5D36A"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+    <!-- Closes the LinearLayout container/element. -->
+    </LinearLayout>
+
+    <!-- Adds a TextView that displays text on the screen. -->
+        <!-- Assigns the view id 'tvCardHint' so Java code can find or update it. -->
+        <!-- Sets this view's width to '1dp'. -->
+        <!-- Sets this view's height to '1dp'. -->
+        <!-- Sets the initial visibility to 'gone'. -->
+    <TextView
+        android:id="@+id/tvCardHint"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:visibility="gone" />
+
+    <!-- Adds a standard Button for a user action. -->
+        <!-- Assigns the view id 'btnCardPlay' so Java code can find or update it. -->
+        <!-- Sets this view's width to '1dp'. -->
+        <!-- Sets this view's height to '1dp'. -->
+        <!-- Sets the initial visibility to 'gone'. -->
+    <Button
+        android:id="@+id/btnCardPlay"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:visibility="gone" />
+
+    <!-- Adds an ImageButton for an icon-based user action. -->
+        <!-- Assigns the view id 'btnCardRate' so Java code can find or update it. -->
+        <!-- Sets this view's width to '150dp'. -->
+        <!-- Sets this view's height to '52dp'. -->
+        <!-- Positions this view inside its parent using 'top|end'. -->
+        <!-- Adds '1dp' outside spacing above this view. -->
+        <!-- Adds '1dp' outside spacing at the end side. -->
+        <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+        <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+        <!-- Provides accessibility text: 'Review'. -->
+        <!-- Sets the minimum width to '0dp'. -->
+        <!-- Sets the minimum height to '0dp'. -->
+        <!-- Adds '0dp' padding inside all sides of the view. -->
+        <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+        <!-- Displays the drawable/image '@drawable/review_btn'. -->
+    <ImageButton
+        android:id="@+id/btnCardRate"
+        android:layout_width="150dp"
+        android:layout_height="52dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="1dp"
+        android:layout_marginEnd="1dp"
+        android:adjustViewBounds="true"
+        android:background="@android:color/transparent"
+        android:contentDescription="Review"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:padding="0dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/review_btn" />
+
+    <!-- Adds a TextView that displays text on the screen. -->
+        <!-- Assigns the view id 'tvAverageRating' so Java code can find or update it. -->
+        <!-- Sets this view's width to '150dp'. -->
+        <!-- Sets this view's height to 'wrap_content'. -->
+        <!-- Positions this view inside its parent using 'top|end'. -->
+        <!-- Adds '50dp' outside spacing above this view. -->
+        <!-- Adds '1dp' outside spacing at the end side. -->
+        <!-- Cuts overflowing text with 'end' behavior. -->
+        <!-- Aligns this view's own content using 'center'. -->
+        <!-- Limits the text to '1' line(s). -->
+        <!-- Sets attribute android:shadowColor to '#99000000'. -->
+        <!-- Sets attribute android:shadowDx to '0'. -->
+        <!-- Sets attribute android:shadowDy to '1'. -->
+        <!-- Sets attribute android:shadowRadius to '4'. -->
+        <!-- Sets the visible text to 'Average rating: 0.0/5'. -->
+        <!-- Sets the text color to '#F5D36A'. -->
+        <!-- Sets the text size to '12sp'. -->
+        <!-- Sets the text style to 'bold'. -->
+    <TextView
+        android:id="@+id/tvAverageRating"
+        android:layout_width="150dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="50dp"
+        android:layout_marginEnd="1dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:shadowColor="#99000000"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:shadowRadius="4"
+        android:text="Average rating: 0.0/5"
+        android:textColor="#F5D36A"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+<!-- Closes the FrameLayout container/element. -->
+</FrameLayout>

@@ -1,0 +1,47 @@
+<!-- Starts a ConstraintLayout container that positions child views with constraints. -->
+    <!-- Declares the Android XML namespace used by android:* attributes. -->
+    <!-- Declares the app namespace used by ConstraintLayout and custom attributes. -->
+    <!-- Assigns the view id 'rootLayout' so Java code can find or update it. -->
+    <!-- Sets this view's width to 'match_parent'. -->
+    <!-- Sets this view's height to 'match_parent'. -->
+    <!-- Sets the background drawable/color to '@drawable/startscreen'. -->
+    <!-- Sets whether the view can receive click events: 'true'. -->
+    <!-- Sets whether the view can receive focus: 'true'. -->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/startscreen"
+
+    android:clickable="true"
+    android:focusable="true">
+
+    <!-- Adds a TextView that displays text on the screen. -->
+        <!-- Assigns the view id 'tvPressLogin' so Java code can find or update it. -->
+        <!-- Sets this view's width to 'wrap_content'. -->
+        <!-- Sets this view's height to 'wrap_content'. -->
+        <!-- Adds '88dp' outside spacing at the start side. -->
+        <!-- Adds '484dp' outside spacing above this view. -->
+        <!-- Sets the visible text to 'Press to Login'. -->
+        <!-- Sets the text color to '@android:color/white'. -->
+        <!-- Sets the text size to '24sp'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintStart_toStartOf = 'parent'. -->
+        <!-- Adds a ConstraintLayout rule: app:layout_constraintTop_toTopOf = 'parent'. -->
+    <TextView
+        android:id="@+id/tvPressLogin"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="88dp"
+        android:layout_marginTop="484dp"
+        android:text="Press to Login"
+
+        android:textColor="@android:color/white"
+        android:textSize="24sp"
+
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+<!-- Closes the androidx.constraintlayout.widget.ConstraintLayout container/element. -->
+</androidx.constraintlayout.widget.ConstraintLayout>

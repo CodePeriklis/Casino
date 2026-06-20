@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML declaration: tells Android this file is XML and which encoding to use. -->
+<!-- Starts a FrameLayout container that stacks child views on top of each other. This same line also starts namespace declarations. -->
+    <!-- Sets this view's width to 'match_parent'. -->
+    <!-- Sets this view's height to '232dp'. -->
+    <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+    <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="232dp"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <!-- Starts a FrameLayout container that stacks child views on top of each other. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to '232dp'. -->
+        <!-- Positions this view inside its parent using 'center'. -->
+        <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+        <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="232dp"
+        android:layout_gravity="center"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+    <!-- Adds an ImageView that displays a drawable or image. -->
+        <!-- Assigns the view id 'ivReviewPanel' so Java code can find or update it. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Provides accessibility text: 'Review panel'. -->
+        <!-- Controls how the image scales inside its bounds: 'fitXY'. -->
+        <!-- Displays the drawable/image '@drawable/dark_purple_panel'. -->
+    <ImageView
+        android:id="@+id/ivReviewPanel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="Review panel"
+        android:scaleType="fitXY"
+        android:src="@drawable/dark_purple_panel" />
+
+    <!-- Adds a TextView that displays text on the screen. -->
+        <!-- Assigns the view id 'tvReviewTitle' so Java code can find or update it. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to '34dp'. -->
+        <!-- Adds '46dp' outside spacing at the start side. -->
+        <!-- Adds '5dp' outside spacing above this view. -->
+        <!-- Adds '46dp' outside spacing at the end side. -->
+        <!-- Aligns this view's own content using 'center'. -->
+        <!-- Sets the visible text to 'REVIEW'. -->
+        <!-- Sets the text color to '#FFFFFF'. -->
+        <!-- Sets the text size to '19sp'. -->
+        <!-- Sets the text style to 'bold'. -->
+    <TextView
+        android:id="@+id/tvReviewTitle"
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginStart="46dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginEnd="46dp"
+        android:gravity="center"
+        android:text="REVIEW"
+        android:textColor="#FFFFFF"
+        android:textSize="19sp"
+        android:textStyle="bold" />
+
+    <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Adds '44dp' outside spacing at the start side. -->
+        <!-- Adds '68dp' outside spacing above this view. -->
+        <!-- Adds '44dp' outside spacing at the end side. -->
+        <!-- Adds '12dp' outside spacing below this view. -->
+        <!-- Aligns this view's own content using 'top|center_horizontal'. -->
+        <!-- Sets the child arrangement direction to 'vertical'. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginStart="44dp"
+        android:layout_marginTop="68dp"
+        android:layout_marginEnd="44dp"
+        android:layout_marginBottom="12dp"
+        android:gravity="top|center_horizontal"
+        android:orientation="vertical">
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvReviewGameName' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Adds '2dp' outside spacing above this view. -->
+            <!-- Cuts overflowing text with 'end' behavior. -->
+            <!-- Aligns this view's own content using 'center'. -->
+            <!-- Limits the text to '1' line(s). -->
+            <!-- Sets the visible text to 'Game Name'. -->
+            <!-- Sets the text color to '#EDE6FF'. -->
+            <!-- Sets the text size to '14sp'. -->
+            <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:id="@+id/tvReviewGameName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="Game Name"
+            android:textColor="#EDE6FF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Assigns the view id 'llReviewStars' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to '44dp'. -->
+            <!-- Adds '8dp' outside spacing above this view. -->
+            <!-- Adds '8dp' outside spacing below this view. -->
+            <!-- Aligns this view's own content using 'center'. -->
+            <!-- Sets the child arrangement direction to 'horizontal'. -->
+        <LinearLayout
+            android:id="@+id/llReviewStars"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnReviewStar1' so Java code can find or update it. -->
+                <!-- Sets this view's width to '36dp'. -->
+                <!-- Sets this view's height to '36dp'. -->
+                <!-- Adds '2dp' outside spacing on all sides. -->
+                <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+                <!-- Provides accessibility text: 'Rate 1 star'. -->
+                <!-- Adds '0dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/star'. -->
+            <ImageButton
+                android:id="@+id/btnReviewStar1"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_margin="2dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Rate 1 star"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/star" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnReviewStar2' so Java code can find or update it. -->
+                <!-- Sets this view's width to '36dp'. -->
+                <!-- Sets this view's height to '36dp'. -->
+                <!-- Adds '2dp' outside spacing on all sides. -->
+                <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+                <!-- Provides accessibility text: 'Rate 2 stars'. -->
+                <!-- Adds '0dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/star'. -->
+            <ImageButton
+                android:id="@+id/btnReviewStar2"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_margin="2dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Rate 2 stars"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/star" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnReviewStar3' so Java code can find or update it. -->
+                <!-- Sets this view's width to '36dp'. -->
+                <!-- Sets this view's height to '36dp'. -->
+                <!-- Adds '2dp' outside spacing on all sides. -->
+                <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+                <!-- Provides accessibility text: 'Rate 3 stars'. -->
+                <!-- Adds '0dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/star'. -->
+            <ImageButton
+                android:id="@+id/btnReviewStar3"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_margin="2dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Rate 3 stars"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/star" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnReviewStar4' so Java code can find or update it. -->
+                <!-- Sets this view's width to '36dp'. -->
+                <!-- Sets this view's height to '36dp'. -->
+                <!-- Adds '2dp' outside spacing on all sides. -->
+                <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+                <!-- Provides accessibility text: 'Rate 4 stars'. -->
+                <!-- Adds '0dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/star'. -->
+            <ImageButton
+                android:id="@+id/btnReviewStar4"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_margin="2dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Rate 4 stars"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/star" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnReviewStar5' so Java code can find or update it. -->
+                <!-- Sets this view's width to '36dp'. -->
+                <!-- Sets this view's height to '36dp'. -->
+                <!-- Adds '2dp' outside spacing on all sides. -->
+                <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+                <!-- Provides accessibility text: 'Rate 5 stars'. -->
+                <!-- Adds '0dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/star'. -->
+            <ImageButton
+                android:id="@+id/btnReviewStar5"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_margin="2dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Rate 5 stars"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/star" />
+        <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to '42dp'. -->
+            <!-- Adds '10dp' outside spacing above this view. -->
+            <!-- Aligns this view's own content using 'center'. -->
+            <!-- Sets the child arrangement direction to 'horizontal'. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnCancelReview' so Java code can find or update it. -->
+                <!-- Sets this view's width to '159dp'. -->
+                <!-- Sets this view's height to '57dp'. -->
+                <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+                <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+                <!-- Provides accessibility text: 'Cancel review'. -->
+                <!-- Adds '0dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitEnd'. -->
+                <!-- Displays the drawable/image '@drawable/cancel_btn'. -->
+            <ImageButton
+                android:id="@+id/btnCancelReview"
+                android:layout_width="159dp"
+                android:layout_height="57dp"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:contentDescription="Cancel review"
+                android:padding="0dp"
+                android:scaleType="fitEnd"
+                android:src="@drawable/cancel_btn" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnSubmitReview' so Java code can find or update it. -->
+                <!-- Sets this view's width to '159dp'. -->
+                <!-- Sets this view's height to '57dp'. -->
+                <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+                <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+                <!-- Provides accessibility text: 'Submit review'. -->
+                <!-- Adds '0dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitStart'. -->
+                <!-- Displays the drawable/image '@drawable/submit_rating'. -->
+            <ImageButton
+                android:id="@+id/btnSubmitReview"
+                android:layout_width="159dp"
+                android:layout_height="57dp"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:contentDescription="Submit review"
+                android:padding="0dp"
+                android:scaleType="fitStart"
+                android:src="@drawable/submit_rating" />
+        <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+    <!-- Closes the LinearLayout container/element. -->
+    </LinearLayout>
+    <!-- Closes the FrameLayout container/element. -->
+    </FrameLayout>
+<!-- Closes the FrameLayout container/element. -->
+</FrameLayout>

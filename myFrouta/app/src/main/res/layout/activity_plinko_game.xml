@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML declaration: tells Android this file is XML and which encoding to use. -->
+<!-- Starts a FrameLayout container that stacks child views on top of each other. This same line also starts namespace declarations. -->
+    <!-- Assigns the view id 'plinkoRoot' so Java code can find or update it. -->
+    <!-- Sets this view's width to 'match_parent'. -->
+    <!-- Sets this view's height to 'match_parent'. -->
+    <!-- Sets the background drawable/color to '#333399'. -->
+    <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+    <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/plinkoRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#333399"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <!-- Adds an ImageView that displays a drawable or image. -->
+        <!-- Assigns the view id 'imgPlinkoBackground' so Java code can find or update it. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Provides accessibility text: '@null'. -->
+        <!-- Controls how the image scales inside its bounds: 'centerCrop'. -->
+        <!-- Displays the drawable/image '@drawable/plinko_background'. -->
+    <ImageView
+        android:id="@+id/imgPlinkoBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:src="@drawable/plinko_background" />
+
+    <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+        <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+        <!-- Sets the child arrangement direction to 'vertical'. -->
+        <!-- Sets attribute android:paddingStart to '14dp'. -->
+        <!-- Adds '16dp' padding inside the top side. -->
+        <!-- Sets attribute android:paddingEnd to '14dp'. -->
+        <!-- Adds '14dp' padding inside the bottom side. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="14dp">
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to '48dp'. -->
+            <!-- Aligns this view's own content using 'center_vertical'. -->
+            <!-- Sets the child arrangement direction to 'horizontal'. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnPlinkoBack' so Java code can find or update it. -->
+                <!-- Sets this view's width to '42dp'. -->
+                <!-- Sets this view's height to '42dp'. -->
+                <!-- Sets the background drawable/color to '@drawable/bg_plinko_icon_button'. -->
+                <!-- Provides accessibility text: 'Back'. -->
+                <!-- Adds '5dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/ic_left'. -->
+            <ImageButton
+                android:id="@+id/btnPlinkoBack"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_plinko_icon_button"
+                android:contentDescription="Back"
+                android:padding="5dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_left" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Assigns the view id 'tvPlinkoTitle' so Java code can find or update it. -->
+                <!-- Sets this view's width to '0dp'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Adds '12dp' outside spacing at the start side. -->
+                <!-- Gives this child layout weight '1' inside its LinearLayout parent. -->
+                <!-- Sets attribute android:includeFontPadding to 'false'. -->
+                <!-- Sets the visible text to 'PLINKO'. -->
+                <!-- Sets the text color to '#FFA700'. -->
+                <!-- Sets the text size to '31sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <TextView
+                android:id="@+id/tvPlinkoTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:includeFontPadding="false"
+                android:text="PLINKO"
+                android:textColor="#FFA700"
+                android:textSize="31sp"
+                android:textStyle="bold" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Assigns the view id 'tvPlinkoBalance' so Java code can find or update it. -->
+                <!-- Sets this view's width to 'wrap_content'. -->
+                <!-- Sets this view's height to '38dp'. -->
+                <!-- Sets the background drawable/color to '@drawable/bg_plinko_balance'. -->
+                <!-- Aligns this view's own content using 'center'. -->
+                <!-- Sets attribute android:includeFontPadding to 'false'. -->
+                <!-- Sets attribute android:paddingStart to '10dp'. -->
+                <!-- Sets attribute android:paddingEnd to '10dp'. -->
+                <!-- Sets the visible text to 'Balance: 0.00 FUN'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets the text size to '12sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <TextView
+                android:id="@+id/tvPlinkoBalance"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_plinko_balance"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="Balance: 0.00 FUN"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvPlinkoSubtitle' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Adds '4dp' outside spacing above this view. -->
+            <!-- Cuts overflowing text with 'end' behavior. -->
+            <!-- Limits the text to '1' line(s). -->
+            <!-- Sets the visible text to 'Provider - MEDIUM - $$ - JACKPOT x20'. -->
+            <!-- Sets the text color to '#E9F7FF'. -->
+            <!-- Sets the text size to '12sp'. -->
+            <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:id="@+id/tvPlinkoSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Provider - MEDIUM - $$ - JACKPOT x20"
+            android:textColor="#E9F7FF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <!-- Adds the custom Plinko board view that draws pegs, slots, jackpot pocket, and ball. -->
+            <!-- Assigns the view id 'plinkoBoardView' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to '0dp'. -->
+            <!-- Adds '10dp' outside spacing above this view. -->
+            <!-- Gives this child layout weight '1' inside its LinearLayout parent. -->
+            <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+            <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+        <com.example.myfrouta.view.PlinkoBoardView
+            android:id="@+id/plinkoBoardView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="10dp"
+            android:layout_weight="1"
+            android:clipChildren="false"
+            android:clipToPadding="false" />
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvPlinkoResult' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to '56dp'. -->
+            <!-- Adds '8dp' outside spacing above this view. -->
+            <!-- Sets the background drawable/color to '@drawable/bg_plinko_panel'. -->
+            <!-- Cuts overflowing text with 'end' behavior. -->
+            <!-- Aligns this view's own content using 'center'. -->
+            <!-- Limits the text to '2' line(s). -->
+            <!-- Sets attribute android:paddingStart to '12dp'. -->
+            <!-- Sets attribute android:paddingEnd to '12dp'. -->
+            <!-- Sets the visible text to 'Set your bet and drop.'. -->
+            <!-- Sets the text color to '#FFFFFF'. -->
+            <!-- Sets the text size to '15sp'. -->
+            <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:id="@+id/tvPlinkoResult"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_plinko_panel"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="2"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="Set your bet and drop."
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to '58dp'. -->
+            <!-- Adds '10dp' outside spacing above this view. -->
+            <!-- Aligns this view's own content using 'center'. -->
+            <!-- Sets the child arrangement direction to 'horizontal'. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnPlinkoMinus' so Java code can find or update it. -->
+                <!-- Sets this view's width to '46dp'. -->
+                <!-- Sets this view's height to '46dp'. -->
+                <!-- Sets the background drawable/color to '@drawable/bg_plinko_icon_button'. -->
+                <!-- Provides accessibility text: 'Decrease bet'. -->
+                <!-- Adds '6dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/ic_left'. -->
+            <ImageButton
+                android:id="@+id/btnPlinkoMinus"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_plinko_icon_button"
+                android:contentDescription="Decrease bet"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_left" />
+
+            <!-- Adds an EditText where the user can type input. -->
+                <!-- Assigns the view id 'etPlinkoBet' so Java code can find or update it. -->
+                <!-- Sets this view's width to '0dp'. -->
+                <!-- Sets this view's height to '50dp'. -->
+                <!-- Adds '10dp' outside spacing at the start side. -->
+                <!-- Adds '10dp' outside spacing at the end side. -->
+                <!-- Gives this child layout weight '1' inside its LinearLayout parent. -->
+                <!-- Sets the background drawable/color to '@drawable/bg_plinko_input'. -->
+                <!-- Aligns this view's own content using 'center'. -->
+                <!-- Restricts the keyboard/input type to 'numberDecimal'. -->
+                <!-- Limits the text to '1' line(s). -->
+                <!-- Sets attribute android:paddingStart to '8dp'. -->
+                <!-- Sets attribute android:paddingEnd to '8dp'. -->
+                <!-- Selects all text when the input receives focus: 'true'. -->
+                <!-- Sets the visible text to '1.00'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets attribute android:textColorHint to '#B8D5FF'. -->
+                <!-- Sets the text size to '20sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <EditText
+                android:id="@+id/etPlinkoBet"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_plinko_input"
+                android:gravity="center"
+                android:inputType="numberDecimal"
+                android:maxLines="1"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:selectAllOnFocus="true"
+                android:text="1.00"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#B8D5FF"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnPlinkoPlus' so Java code can find or update it. -->
+                <!-- Sets this view's width to '46dp'. -->
+                <!-- Sets this view's height to '46dp'. -->
+                <!-- Sets the background drawable/color to '@drawable/bg_plinko_icon_button'. -->
+                <!-- Provides accessibility text: 'Increase bet'. -->
+                <!-- Adds '6dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/ic_right'. -->
+            <ImageButton
+                android:id="@+id/btnPlinkoPlus"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_plinko_icon_button"
+                android:contentDescription="Increase bet"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_right" />
+        <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'btnPlinkoBet' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to '58dp'. -->
+            <!-- Adds '8dp' outside spacing above this view. -->
+            <!-- Sets the background drawable/color to '@drawable/bg_plinko_button'. -->
+            <!-- Aligns this view's own content using 'center'. -->
+            <!-- Sets attribute android:includeFontPadding to 'false'. -->
+            <!-- Sets the visible text to 'BET'. -->
+            <!-- Sets the text color to '#10145A'. -->
+            <!-- Sets the text size to '23sp'. -->
+            <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:id="@+id/btnPlinkoBet"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_plinko_button"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="BET"
+            android:textColor="#10145A"
+            android:textSize="23sp"
+            android:textStyle="bold" />
+    <!-- Closes the LinearLayout container/element. -->
+    </LinearLayout>
+
+<!-- Closes the FrameLayout container/element. -->
+</FrameLayout>

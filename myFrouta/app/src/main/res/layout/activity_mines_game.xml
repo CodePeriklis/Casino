@@ -1,0 +1,729 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML declaration: tells Android this file is XML and which encoding to use. -->
+<!-- Starts a FrameLayout container that stacks child views on top of each other. This same line also starts namespace declarations. -->
+    <!-- Assigns the view id 'minesRoot' so Java code can find or update it. -->
+    <!-- Sets this view's width to 'match_parent'. -->
+    <!-- Sets this view's height to 'match_parent'. -->
+    <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+    <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/minesRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <!-- Adds an ImageView that displays a drawable or image. -->
+        <!-- Assigns the view id 'ivMinesBackground' so Java code can find or update it. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Provides accessibility text: 'Mines background'. -->
+        <!-- Controls how the image scales inside its bounds: 'centerCrop'. -->
+        <!-- Displays the drawable/image '@drawable/mines_background'. -->
+    <ImageView
+        android:id="@+id/ivMinesBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="Mines background"
+        android:scaleType="centerCrop"
+        android:src="@drawable/mines_background" />
+
+    <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+        <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+        <!-- Sets the child arrangement direction to 'vertical'. -->
+        <!-- Sets attribute android:paddingStart to '8dp'. -->
+        <!-- Adds '14dp' padding inside the top side. -->
+        <!-- Sets attribute android:paddingEnd to '8dp'. -->
+        <!-- Adds '10dp' padding inside the bottom side. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:paddingStart="8dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="10dp">
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to '48dp'. -->
+            <!-- Aligns this view's own content using 'center_vertical'. -->
+            <!-- Sets the child arrangement direction to 'horizontal'. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+                <!-- Assigns the view id 'btnMinesBack' so Java code can find or update it. -->
+                <!-- Sets this view's width to '42dp'. -->
+                <!-- Sets this view's height to '42dp'. -->
+                <!-- Sets the background drawable/color to '@drawable/btn_icon_atlantis'. -->
+                <!-- Provides accessibility text: 'Back'. -->
+                <!-- Adds '5dp' padding inside all sides of the view. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/ic_left'. -->
+            <ImageButton
+                android:id="@+id/btnMinesBack"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_mines_step_button"
+                android:contentDescription="Back"
+                android:padding="5dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_left" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Assigns the view id 'tvMinesTitle' so Java code can find or update it. -->
+                <!-- Sets this view's width to '0dp'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Adds '12dp' outside spacing at the start side. -->
+                <!-- Gives this child layout weight '1' inside its LinearLayout parent. -->
+                <!-- Cuts overflowing text with 'end' behavior. -->
+                <!-- Limits the text to '1' line(s). -->
+                <!-- Sets the visible text to 'Mines'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets the text size to '24sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <TextView
+                android:id="@+id/tvMinesTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Mines"
+                android:textColor="#FFFFFF"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+        <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvMinesSubtitle' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Adds '2dp' outside spacing above this view. -->
+            <!-- Sets the visible text to 'Provider - RISK - 1.00 to 100.00 FUN'. -->
+            <!-- Sets the text color to '#D9FFD9'. -->
+            <!-- Sets the text size to '12sp'. -->
+        <TextView
+            android:id="@+id/tvMinesSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Provider - RISK - 1.00 to 100.00 FUN"
+            android:textColor="#D9FFD9"
+            android:textSize="12sp" />
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvMinesBalance' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to '58dp'. -->
+            <!-- Adds '10dp' outside spacing above this view. -->
+            <!-- Sets the background drawable/color to '@drawable/bg_mines_balance_pill'. -->
+            <!-- Aligns this view's own content using 'center'. -->
+            <!-- Sets the visible text to 'Balance: 0.00 FUN'. -->
+            <!-- Sets the text color to '#FFFFFF'. -->
+            <!-- Sets the text size to '22sp'. -->
+            <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:id="@+id/tvMinesBalance"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_mines_balance_pill"
+            android:gravity="center"
+            android:text="Balance: 0.00 FUN"
+            android:textColor="#FFFFFF"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Assigns the view id 'minesGrid' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to '0dp'. -->
+            <!-- Adds '8dp' outside spacing above this view. -->
+            <!-- Gives this child layout weight '1' inside its LinearLayout parent. -->
+            <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+            <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+            <!-- Aligns this view's own content using 'center'. -->
+            <!-- Sets the child arrangement direction to 'horizontal'. -->
+        <LinearLayout
+            android:id="@+id/minesGrid"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_weight="1"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+                <!-- Sets this view's width to 'wrap_content'. -->
+                <!-- Sets this view's height to 'match_parent'. -->
+                <!-- Aligns this view's own content using 'center'. -->
+                <!-- Sets the child arrangement direction to 'vertical'. -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <!-- Includes another XML layout at this position. -->
+                    <!-- Selects the included layout resource '@layout/mines_tile_0'. -->
+                    <!-- Sets this view's width to '80dp'. -->
+                    <!-- Sets this view's height to '80dp'. -->
+                    <!-- Adds '2dp' outside spacing on all sides. -->
+                <include
+                    layout="@layout/mines_tile_0"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:layout_margin="2dp" />
+
+                <!-- Includes another XML layout at this position. -->
+                    <!-- Selects the included layout resource '@layout/mines_tile_1'. -->
+                    <!-- Sets this view's width to '80dp'. -->
+                    <!-- Sets this view's height to '80dp'. -->
+                    <!-- Adds '2dp' outside spacing on all sides. -->
+                <include
+                    layout="@layout/mines_tile_1"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:layout_margin="2dp" />
+            <!-- Closes the LinearLayout container/element. -->
+            </LinearLayout>
+
+            <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+                <!-- Sets this view's width to 'wrap_content'. -->
+                <!-- Sets this view's height to 'match_parent'. -->
+                <!-- Aligns this view's own content using 'center'. -->
+                <!-- Sets the child arrangement direction to 'vertical'. -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <!-- Includes another XML layout at this position. -->
+                    <!-- Selects the included layout resource '@layout/mines_tile_2'. -->
+                    <!-- Sets this view's width to '80dp'. -->
+                    <!-- Sets this view's height to '80dp'. -->
+                    <!-- Adds '2dp' outside spacing on all sides. -->
+                <include
+                    layout="@layout/mines_tile_2"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:layout_margin="2dp" />
+
+                <!-- Includes another XML layout at this position. -->
+                    <!-- Selects the included layout resource '@layout/mines_tile_3'. -->
+                    <!-- Sets this view's width to '80dp'. -->
+                    <!-- Sets this view's height to '80dp'. -->
+                    <!-- Adds '2dp' outside spacing on all sides. -->
+                <include
+                    layout="@layout/mines_tile_3"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:layout_margin="2dp" />
+
+                <!-- Includes another XML layout at this position. -->
+                    <!-- Selects the included layout resource '@layout/mines_tile_4'. -->
+                    <!-- Sets this view's width to '80dp'. -->
+                    <!-- Sets this view's height to '80dp'. -->
+                    <!-- Adds '2dp' outside spacing on all sides. -->
+                <include
+                    layout="@layout/mines_tile_4"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:layout_margin="2dp" />
+            <!-- Closes the LinearLayout container/element. -->
+            </LinearLayout>
+
+            <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+                <!-- Sets this view's width to 'wrap_content'. -->
+                <!-- Sets this view's height to 'match_parent'. -->
+                <!-- Aligns this view's own content using 'center'. -->
+                <!-- Sets the child arrangement direction to 'vertical'. -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <!-- Includes another XML layout at this position. -->
+                    <!-- Selects the included layout resource '@layout/mines_tile_5'. -->
+                    <!-- Sets this view's width to '80dp'. -->
+                    <!-- Sets this view's height to '80dp'. -->
+                    <!-- Adds '2dp' outside spacing on all sides. -->
+                <include
+                    layout="@layout/mines_tile_5"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:layout_margin="2dp" />
+
+                <!-- Includes another XML layout at this position. -->
+                    <!-- Selects the included layout resource '@layout/mines_tile_6'. -->
+                    <!-- Sets this view's width to '80dp'. -->
+                    <!-- Sets this view's height to '80dp'. -->
+                    <!-- Adds '2dp' outside spacing on all sides. -->
+                <include
+                    layout="@layout/mines_tile_6"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:layout_margin="2dp" />
+
+                <!-- Includes another XML layout at this position. -->
+                    <!-- Selects the included layout resource '@layout/mines_tile_7'. -->
+                    <!-- Sets this view's width to '80dp'. -->
+                    <!-- Sets this view's height to '80dp'. -->
+                    <!-- Adds '2dp' outside spacing on all sides. -->
+                <include
+                    layout="@layout/mines_tile_7"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:layout_margin="2dp" />
+            <!-- Closes the LinearLayout container/element. -->
+            </LinearLayout>
+
+            <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+                <!-- Sets this view's width to 'wrap_content'. -->
+                <!-- Sets this view's height to 'match_parent'. -->
+                <!-- Aligns this view's own content using 'center'. -->
+                <!-- Sets the child arrangement direction to 'vertical'. -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <!-- Includes another XML layout at this position. -->
+                    <!-- Selects the included layout resource '@layout/mines_tile_8'. -->
+                    <!-- Sets this view's width to '80dp'. -->
+                    <!-- Sets this view's height to '80dp'. -->
+                    <!-- Adds '2dp' outside spacing on all sides. -->
+                <include
+                    layout="@layout/mines_tile_8"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:layout_margin="2dp" />
+
+                <!-- Includes another XML layout at this position. -->
+                    <!-- Selects the included layout resource '@layout/mines_tile_9'. -->
+                    <!-- Sets this view's width to '80dp'. -->
+                    <!-- Sets this view's height to '80dp'. -->
+                    <!-- Adds '2dp' outside spacing on all sides. -->
+                <include
+                    layout="@layout/mines_tile_9"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:layout_margin="2dp" />
+            <!-- Closes the LinearLayout container/element. -->
+            </LinearLayout>
+        <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Assigns the view id 'minesBottomPanel' so Java code can find or update it. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Adds '34dp' outside spacing below this view. -->
+            <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+            <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+            <!-- Sets the child arrangement direction to 'vertical'. -->
+            <!-- Adds '8dp' padding inside the top side. -->
+        <LinearLayout
+            android:id="@+id/minesBottomPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="34dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="vertical"
+            android:paddingTop="8dp">
+
+            <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+                <!-- Sets this view's width to 'match_parent'. -->
+                <!-- Sets this view's height to '50dp'. -->
+                <!-- Aligns this view's own content using 'center'. -->
+                <!-- Sets the child arrangement direction to 'horizontal'. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <!-- Adds a TextView that displays text on the screen. -->
+                    <!-- Assigns the view id 'btnMinesBoxesMinus' so Java code can find or update it. -->
+                    <!-- Sets this view's width to '54dp'. -->
+                    <!-- Sets this view's height to 'match_parent'. -->
+                    <!-- Sets the background drawable/color to '@drawable/bg_mines_step_button'. -->
+                    <!-- Sets whether the view can receive click events: 'true'. -->
+                    <!-- Sets whether the view can receive focus: 'true'. -->
+                    <!-- Aligns this view's own content using 'center'. -->
+                    <!-- Sets the visible text to '-'. -->
+                    <!-- Sets the text color to '#FFFFFF'. -->
+                    <!-- Sets the text size to '26sp'. -->
+                    <!-- Sets the text style to 'bold'. -->
+                <TextView
+                    android:id="@+id/btnMinesBoxesMinus"
+                    android:layout_width="54dp"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_mines_step_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="-"
+                    android:textColor="#FFFFFF"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+                    <!-- Sets this view's width to '0dp'. -->
+                    <!-- Sets this view's height to 'match_parent'. -->
+                    <!-- Adds '8dp' outside spacing at the start side. -->
+                    <!-- Adds '8dp' outside spacing at the end side. -->
+                    <!-- Gives this child layout weight '1' inside its LinearLayout parent. -->
+                    <!-- Sets the background drawable/color to '@drawable/bg_mines_input'. -->
+                    <!-- Aligns this view's own content using 'center'. -->
+                    <!-- Sets the child arrangement direction to 'vertical'. -->
+                    <!-- Adds '3dp' padding inside the top side. -->
+                    <!-- Adds '3dp' padding inside the bottom side. -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_mines_input"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp">
+
+                    <!-- Adds a TextView that displays text on the screen. -->
+                        <!-- Sets this view's width to 'match_parent'. -->
+                        <!-- Sets this view's height to '16dp'. -->
+                        <!-- Aligns this view's own content using 'center'. -->
+                        <!-- Sets the visible text to 'BOXES'. -->
+                        <!-- Sets the text color to '#A8FF42'. -->
+                        <!-- Sets the text size to '11sp'. -->
+                        <!-- Sets the text style to 'bold'. -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="16dp"
+                        android:gravity="center"
+                        android:text="BOXES"
+                        android:textColor="#A8FF42"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <!-- Adds a TextView that displays text on the screen. -->
+                        <!-- Assigns the view id 'tvMinesBoxesValue' so Java code can find or update it. -->
+                        <!-- Sets this view's width to 'match_parent'. -->
+                        <!-- Sets this view's height to '0dp'. -->
+                        <!-- Gives this child layout weight '1' inside its LinearLayout parent. -->
+                        <!-- Aligns this view's own content using 'center'. -->
+                        <!-- Sets the visible text to '3'. -->
+                        <!-- Sets the text color to '#FFFFFF'. -->
+                        <!-- Sets the text size to '20sp'. -->
+                        <!-- Sets the text style to 'bold'. -->
+                    <TextView
+                        android:id="@+id/tvMinesBoxesValue"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="3"
+                        android:textColor="#FFFFFF"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+                <!-- Closes the LinearLayout container/element. -->
+                </LinearLayout>
+
+                <!-- Adds a TextView that displays text on the screen. -->
+                    <!-- Assigns the view id 'btnMinesBoxesPlus' so Java code can find or update it. -->
+                    <!-- Sets this view's width to '54dp'. -->
+                    <!-- Sets this view's height to 'match_parent'. -->
+                    <!-- Sets the background drawable/color to '@drawable/bg_mines_step_button'. -->
+                    <!-- Sets whether the view can receive click events: 'true'. -->
+                    <!-- Sets whether the view can receive focus: 'true'. -->
+                    <!-- Aligns this view's own content using 'center'. -->
+                    <!-- Sets the visible text to '+'. -->
+                    <!-- Sets the text color to '#FFFFFF'. -->
+                    <!-- Sets the text size to '26sp'. -->
+                    <!-- Sets the text style to 'bold'. -->
+                <TextView
+                    android:id="@+id/btnMinesBoxesPlus"
+                    android:layout_width="54dp"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_mines_step_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="+"
+                    android:textColor="#FFFFFF"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+            <!-- Closes the LinearLayout container/element. -->
+            </LinearLayout>
+
+            <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+                <!-- Sets this view's width to 'match_parent'. -->
+                <!-- Sets this view's height to '50dp'. -->
+                <!-- Adds '6dp' outside spacing above this view. -->
+                <!-- Aligns this view's own content using 'center'. -->
+                <!-- Sets the child arrangement direction to 'horizontal'. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <!-- Adds a TextView that displays text on the screen. -->
+                    <!-- Assigns the view id 'btnMinesBetMinus' so Java code can find or update it. -->
+                    <!-- Sets this view's width to '54dp'. -->
+                    <!-- Sets this view's height to 'match_parent'. -->
+                    <!-- Sets the background drawable/color to '@drawable/bg_mines_step_button'. -->
+                    <!-- Sets whether the view can receive click events: 'true'. -->
+                    <!-- Sets whether the view can receive focus: 'true'. -->
+                    <!-- Aligns this view's own content using 'center'. -->
+                    <!-- Sets the visible text to '-'. -->
+                    <!-- Sets the text color to '#FFFFFF'. -->
+                    <!-- Sets the text size to '26sp'. -->
+                    <!-- Sets the text style to 'bold'. -->
+                <TextView
+                    android:id="@+id/btnMinesBetMinus"
+                    android:layout_width="54dp"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_mines_step_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="-"
+                    android:textColor="#FFFFFF"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+                    <!-- Sets this view's width to '0dp'. -->
+                    <!-- Sets this view's height to 'match_parent'. -->
+                    <!-- Adds '8dp' outside spacing at the start side. -->
+                    <!-- Adds '8dp' outside spacing at the end side. -->
+                    <!-- Gives this child layout weight '1' inside its LinearLayout parent. -->
+                    <!-- Sets the background drawable/color to '@drawable/bg_mines_input'. -->
+                    <!-- Aligns this view's own content using 'center'. -->
+                    <!-- Sets the child arrangement direction to 'vertical'. -->
+                    <!-- Adds '3dp' padding inside the top side. -->
+                    <!-- Adds '3dp' padding inside the bottom side. -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_mines_input"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp">
+
+                    <!-- Adds a TextView that displays text on the screen. -->
+                        <!-- Sets this view's width to 'match_parent'. -->
+                        <!-- Sets this view's height to '16dp'. -->
+                        <!-- Aligns this view's own content using 'center'. -->
+                        <!-- Sets the visible text to 'BET'. -->
+                        <!-- Sets the text color to '#A8FF42'. -->
+                        <!-- Sets the text size to '11sp'. -->
+                        <!-- Sets the text style to 'bold'. -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="16dp"
+                        android:gravity="center"
+                        android:text="BET"
+                        android:textColor="#A8FF42"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <!-- Adds an EditText where the user can type input. -->
+                        <!-- Assigns the view id 'etMinesBet' so Java code can find or update it. -->
+                        <!-- Sets this view's width to 'match_parent'. -->
+                        <!-- Sets this view's height to '0dp'. -->
+                        <!-- Gives this child layout weight '1' inside its LinearLayout parent. -->
+                        <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+                        <!-- Aligns this view's own content using 'center'. -->
+                        <!-- Restricts the keyboard/input type to 'numberDecimal'. -->
+                        <!-- Limits the text to '1' line(s). -->
+                        <!-- Sets the visible text to '1.00'. -->
+                        <!-- Sets the text color to '#FFFFFF'. -->
+                        <!-- Sets the text size to '18sp'. -->
+                        <!-- Sets the text style to 'bold'. -->
+                    <EditText
+                        android:id="@+id/etMinesBet"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:background="@android:color/transparent"
+                        android:gravity="center"
+                        android:inputType="numberDecimal"
+                        android:maxLines="1"
+                        android:text="1.00"
+                        android:textColor="#FFFFFF"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                <!-- Closes the LinearLayout container/element. -->
+                </LinearLayout>
+
+                <!-- Adds a TextView that displays text on the screen. -->
+                    <!-- Assigns the view id 'btnMinesBetPlus' so Java code can find or update it. -->
+                    <!-- Sets this view's width to '54dp'. -->
+                    <!-- Sets this view's height to 'match_parent'. -->
+                    <!-- Sets the background drawable/color to '@drawable/bg_mines_step_button'. -->
+                    <!-- Sets whether the view can receive click events: 'true'. -->
+                    <!-- Sets whether the view can receive focus: 'true'. -->
+                    <!-- Aligns this view's own content using 'center'. -->
+                    <!-- Sets the visible text to '+'. -->
+                    <!-- Sets the text color to '#FFFFFF'. -->
+                    <!-- Sets the text size to '26sp'. -->
+                    <!-- Sets the text style to 'bold'. -->
+                <TextView
+                    android:id="@+id/btnMinesBetPlus"
+                    android:layout_width="54dp"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_mines_step_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="+"
+                    android:textColor="#FFFFFF"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+            <!-- Closes the LinearLayout container/element. -->
+            </LinearLayout>
+
+            <!-- Adds a standard Button for a user action. -->
+                <!-- Assigns the view id 'btnMinesBet' so Java code can find or update it. -->
+                <!-- Sets this view's width to 'match_parent'. -->
+                <!-- Sets this view's height to '56dp'. -->
+                <!-- Adds '8dp' outside spacing above this view. -->
+                <!-- Sets the background drawable/color to '@drawable/bg_mines_bet_button'. -->
+                <!-- Sets the visible text to 'BET'. -->
+                <!-- Sets the text color to '#031208'. -->
+                <!-- Sets the text size to '20sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <Button
+                android:id="@+id/btnMinesBet"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_mines_bet_button"
+                android:text="BET"
+                android:textColor="#031208"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+    <!-- Closes the LinearLayout container/element. -->
+    </LinearLayout>
+
+    <!-- Starts a FrameLayout container that stacks child views on top of each other. -->
+        <!-- Assigns the view id 'minesResultPanel' so Java code can find or update it. -->
+        <!-- Sets this view's width to '330dp'. -->
+        <!-- Sets this view's height to '128dp'. -->
+        <!-- Positions this view inside its parent using 'center'. -->
+        <!-- Sets the initial visibility to 'gone'. -->
+    <FrameLayout
+        android:id="@+id/minesResultPanel"
+        android:layout_width="330dp"
+        android:layout_height="128dp"
+        android:layout_gravity="center"
+        android:visibility="gone">
+
+        <!-- Adds an ImageView that displays a drawable or image. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'match_parent'. -->
+            <!-- Provides accessibility text: 'Mines result'. -->
+            <!-- Controls how the image scales inside its bounds: 'fitXY'. -->
+            <!-- Displays the drawable/image '@drawable/outcome_block'. -->
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="Mines result"
+            android:scaleType="fitXY"
+            android:src="@drawable/outcome_block" />
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'match_parent'. -->
+            <!-- Aligns this view's own content using 'center'. -->
+            <!-- Sets the child arrangement direction to 'vertical'. -->
+            <!-- Sets attribute android:paddingStart to '24dp'. -->
+            <!-- Sets attribute android:paddingEnd to '24dp'. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp">
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Assigns the view id 'tvMinesResultTitle' so Java code can find or update it. -->
+                <!-- Sets this view's width to 'match_parent'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Cuts overflowing text with 'end' behavior. -->
+                <!-- Aligns this view's own content using 'center'. -->
+                <!-- Limits the text to '1' line(s). -->
+                <!-- Sets the visible text to 'Ready'. -->
+                <!-- Sets the text color to '#FFFFFF'. -->
+                <!-- Sets the text size to '20sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <TextView
+                android:id="@+id/tvMinesResultTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="Ready"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <!-- Adds a TextView that displays text on the screen. -->
+                <!-- Assigns the view id 'tvMinesResultDetails' so Java code can find or update it. -->
+                <!-- Sets this view's width to 'match_parent'. -->
+                <!-- Sets this view's height to 'wrap_content'. -->
+                <!-- Adds '4dp' outside spacing above this view. -->
+                <!-- Aligns this view's own content using 'center'. -->
+                <!-- Limits the text to '2' line(s). -->
+                <!-- Sets the visible text to 'Pick boxes and press BET'. -->
+                <!-- Sets the text color to '#D9FFD9'. -->
+                <!-- Sets the text size to '14sp'. -->
+                <!-- Sets the text style to 'bold'. -->
+            <TextView
+                android:id="@+id/tvMinesResultDetails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:maxLines="2"
+                android:text="Pick boxes and press BET"
+                android:textColor="#D9FFD9"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+    <!-- Closes the FrameLayout container/element. -->
+    </FrameLayout>
+<!-- Closes the FrameLayout container/element. -->
+</FrameLayout>

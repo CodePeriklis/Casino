@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tileMines4"
+    android:layout_width="80dp"
+    android:layout_height="80dp"
+    android:background="@android:color/transparent">
+
+    <ImageView
+        android:id="@+id/ivMinesTile4Box"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="Mines closed box"
+        android:scaleType="fitCenter"
+        android:src="@drawable/box" />
+
+    <ImageView
+        android:id="@+id/ivMinesTile4Icon"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:layout_gravity="center"
+        android:contentDescription="Mines tile"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvMinesTile4Text"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text=""
+        android:textColor="#A8FF42"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+</FrameLayout>

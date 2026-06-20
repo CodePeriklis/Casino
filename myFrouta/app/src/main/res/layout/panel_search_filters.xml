@@ -1,0 +1,765 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML declaration: tells Android this file is XML and which encoding to use. -->
+<!-- Starts a FrameLayout container that stacks child views on top of each other. This same line also starts namespace declarations. -->
+    <!-- Assigns the view id 'filterPanel' so Java code can find or update it. -->
+    <!-- Sets this view's width to 'match_parent'. -->
+    <!-- Sets this view's height to '520dp'. -->
+    <!-- Positions this view inside its parent using 'center'. -->
+    <!-- Adds '16dp' outside spacing at the start side. -->
+    <!-- Adds '16dp' outside spacing at the end side. -->
+    <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+    <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+    <!-- Raises the view visually by '12dp' for shadow/layering. -->
+    <!-- Sets whether the view can receive focus: 'false'. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/filterPanel"
+    android:layout_width="match_parent"
+    android:layout_height="520dp"
+    android:layout_gravity="center"
+    android:layout_marginStart="16dp"
+    android:layout_marginEnd="16dp"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:elevation="12dp"
+    android:focusable="false">
+
+    <!-- Adds an ImageView that displays a drawable or image. -->
+        <!-- Assigns the view id 'ivFilterPanel' so Java code can find or update it. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Provides accessibility text: 'Filter panel'. -->
+        <!-- Controls how the image scales inside its bounds: 'fitXY'. -->
+        <!-- Displays the drawable/image '@drawable/dark_purple_panel'. -->
+    <ImageView
+        android:id="@+id/ivFilterPanel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="Filter panel"
+        android:scaleType="fitXY"
+        android:src="@drawable/dark_purple_panel" />
+
+    <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to '62dp'. -->
+        <!-- Adds '36dp' outside spacing at the start side. -->
+        <!-- Adds '10dp' outside spacing above this view. -->
+        <!-- Adds '36dp' outside spacing at the end side. -->
+        <!-- Aligns this view's own content using 'center'. -->
+        <!-- Sets the child arrangement direction to 'horizontal'. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="62dp"
+        android:layout_marginStart="36dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="36dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Sets this view's width to 'match_parent'. -->
+            <!-- Sets this view's height to 'wrap_content'. -->
+            <!-- Aligns this view's own content using 'center'. -->
+            <!-- Sets the visible text to 'Filter Games'. -->
+            <!-- Sets the text color to '#FFFFFF'. -->
+            <!-- Sets the text size to '20sp'. -->
+            <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Filter Games"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+    <!-- Closes the LinearLayout container/element. -->
+    </LinearLayout>
+
+    <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'match_parent'. -->
+        <!-- Adds '34dp' outside spacing at the start side. -->
+        <!-- Adds '92dp' outside spacing above this view. -->
+        <!-- Adds '34dp' outside spacing at the end side. -->
+        <!-- Adds '28dp' outside spacing below this view. -->
+        <!-- Sets the child arrangement direction to 'vertical'. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="427dp"
+        android:layout_marginStart="34dp"
+        android:layout_marginTop="92dp"
+        android:layout_marginEnd="34dp"
+        android:layout_marginBottom="28dp"
+        android:orientation="vertical">
+
+        <!-- Adds a TextView that displays text on the screen. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'wrap_content'. -->
+        <!-- Adds '8dp' outside spacing at the start side. -->
+        <!-- Adds '8dp' outside spacing at the end side. -->
+        <!-- Sets the visible text to 'Provider'. -->
+        <!-- Sets the text color to '#F5D36A'. -->
+        <!-- Sets the text size to '14sp'. -->
+        <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:text="Provider"
+            android:textColor="#F5D36A"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <!-- Adds an EditText where the user can type input. -->
+        <!-- Assigns the view id 'etFilterProvider' so Java code can find or update it. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to '46dp'. -->
+        <!-- Adds '8dp' outside spacing at the start side. -->
+        <!-- Adds '4dp' outside spacing above this view. -->
+        <!-- Adds '8dp' outside spacing at the end side. -->
+        <!-- Sets the background drawable/color to '@drawable/input_dark'. -->
+        <!-- Shows 'type a provider' as placeholder text before input. -->
+        <!-- Sets attribute android:paddingStart to '14dp'. -->
+        <!-- Sets attribute android:paddingEnd to '14dp'. -->
+        <!-- Sets the text color to '#FFFFFF'. -->
+        <!-- Sets attribute android:textColorHint to '#B3FFFFFF'. -->
+        <EditText
+            android:id="@+id/etFilterProvider"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/input_dark"
+            android:hint="type a provider"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#B3FFFFFF" />
+
+        <!-- Adds a TextView that displays text on the screen. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'wrap_content'. -->
+        <!-- Adds '8dp' outside spacing at the start side. -->
+        <!-- Adds '8dp' outside spacing above this view. -->
+        <!-- Adds '8dp' outside spacing at the end side. -->
+        <!-- Sets the visible text to 'Minimum Stars'. -->
+        <!-- Sets the text color to '#F5D36A'. -->
+        <!-- Sets the text size to '14sp'. -->
+        <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:text="Minimum Stars"
+            android:textColor="#F5D36A"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+        <!-- Assigns the view id 'llFilterStars' so Java code can find or update it. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to '46dp'. -->
+        <!-- Adds '8dp' outside spacing at the start side. -->
+        <!-- Adds '4dp' outside spacing above this view. -->
+        <!-- Adds '8dp' outside spacing at the end side. -->
+        <!-- Sets the background drawable/color to '@drawable/input_dark'. -->
+        <!-- Aligns this view's own content using 'center'. -->
+        <!-- Sets the child arrangement direction to 'horizontal'. -->
+        <!-- Sets attribute android:paddingStart to '14dp'. -->
+        <!-- Sets attribute android:paddingEnd to '14dp'. -->
+        <LinearLayout
+            android:id="@+id/llFilterStars"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/input_dark"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp">
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+            <!-- Assigns the view id 'btnFilterStar1' so Java code can find or update it. -->
+            <!-- Sets this view's width to '31dp'. -->
+            <!-- Sets this view's height to '31dp'. -->
+            <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+            <!-- Provides accessibility text: 'Minimum one star'. -->
+            <!-- Sets the minimum width to '0dp'. -->
+            <!-- Sets the minimum height to '0dp'. -->
+            <!-- Adds '2dp' padding inside all sides of the view. -->
+            <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+            <!-- Displays the drawable/image '@drawable/star'. -->
+            <ImageButton
+                android:id="@+id/btnFilterStar1"
+                android:layout_width="31dp"
+                android:layout_height="31dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Minimum one star"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="2dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/star" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+            <!-- Assigns the view id 'btnFilterStar2' so Java code can find or update it. -->
+            <!-- Sets this view's width to '31dp'. -->
+            <!-- Sets this view's height to '31dp'. -->
+            <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+            <!-- Provides accessibility text: 'Minimum two stars'. -->
+            <!-- Sets the minimum width to '0dp'. -->
+            <!-- Sets the minimum height to '0dp'. -->
+            <!-- Adds '2dp' padding inside all sides of the view. -->
+            <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+            <!-- Displays the drawable/image '@drawable/star'. -->
+            <ImageButton
+                android:id="@+id/btnFilterStar2"
+                android:layout_width="31dp"
+                android:layout_height="31dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Minimum two stars"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="2dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/star" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+            <!-- Assigns the view id 'btnFilterStar3' so Java code can find or update it. -->
+            <!-- Sets this view's width to '31dp'. -->
+            <!-- Sets this view's height to '31dp'. -->
+            <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+            <!-- Provides accessibility text: 'Minimum three stars'. -->
+            <!-- Sets the minimum width to '0dp'. -->
+            <!-- Sets the minimum height to '0dp'. -->
+            <!-- Adds '2dp' padding inside all sides of the view. -->
+            <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+            <!-- Displays the drawable/image '@drawable/star'. -->
+            <ImageButton
+                android:id="@+id/btnFilterStar3"
+                android:layout_width="31dp"
+                android:layout_height="31dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Minimum three stars"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="2dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/star" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+            <!-- Assigns the view id 'btnFilterStar4' so Java code can find or update it. -->
+            <!-- Sets this view's width to '31dp'. -->
+            <!-- Sets this view's height to '31dp'. -->
+            <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+            <!-- Provides accessibility text: 'Minimum four stars'. -->
+            <!-- Sets the minimum width to '0dp'. -->
+            <!-- Sets the minimum height to '0dp'. -->
+            <!-- Adds '2dp' padding inside all sides of the view. -->
+            <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+            <!-- Displays the drawable/image '@drawable/star'. -->
+            <ImageButton
+                android:id="@+id/btnFilterStar4"
+                android:layout_width="31dp"
+                android:layout_height="31dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Minimum four stars"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="2dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/star" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+            <!-- Assigns the view id 'btnFilterStar5' so Java code can find or update it. -->
+            <!-- Sets this view's width to '31dp'. -->
+            <!-- Sets this view's height to '31dp'. -->
+            <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+            <!-- Provides accessibility text: 'Minimum five stars'. -->
+            <!-- Sets the minimum width to '0dp'. -->
+            <!-- Sets the minimum height to '0dp'. -->
+            <!-- Adds '2dp' padding inside all sides of the view. -->
+            <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+            <!-- Displays the drawable/image '@drawable/star'. -->
+            <ImageButton
+                android:id="@+id/btnFilterStar5"
+                android:layout_width="31dp"
+                android:layout_height="31dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Minimum five stars"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="2dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/star" />
+            <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+
+        <!-- Adds an EditText where the user can type input. -->
+        <!-- Assigns the view id 'etFilterStars' so Java code can find or update it. -->
+        <!-- Sets this view's width to '1dp'. -->
+        <!-- Sets this view's height to '1dp'. -->
+        <!-- Sets attribute android:importantForAutofill to 'no'. -->
+        <!-- Restricts the keyboard/input type to 'numberDecimal'. -->
+        <!-- Sets the initial visibility to 'gone'. -->
+        <EditText
+            android:id="@+id/etFilterStars"
+            android:layout_width="1dp"
+            android:layout_height="1dp"
+            android:importantForAutofill="no"
+            android:inputType="numberDecimal"
+            android:visibility="gone" />
+
+        <!-- Adds a TextView that displays text on the screen. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'wrap_content'. -->
+        <!-- Adds '8dp' outside spacing at the start side. -->
+        <!-- Adds '8dp' outside spacing above this view. -->
+        <!-- Adds '8dp' outside spacing at the end side. -->
+        <!-- Sets the visible text to 'Risk Level'. -->
+        <!-- Sets the text color to '#F5D36A'. -->
+        <!-- Sets the text size to '14sp'. -->
+        <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:text="Risk Level"
+            android:textColor="#F5D36A"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to '46dp'. -->
+        <!-- Adds '8dp' outside spacing at the start side. -->
+        <!-- Adds '4dp' outside spacing above this view. -->
+        <!-- Adds '8dp' outside spacing at the end side. -->
+        <!-- Sets the background drawable/color to '@drawable/input_spinner_dark'. -->
+        <!-- Aligns this view's own content using 'center'. -->
+        <!-- Sets the child arrangement direction to 'horizontal'. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/input_spinner_dark"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+            <!-- Assigns the view id 'btnPrevRisk' so Java code can find or update it. -->
+            <!-- Sets this view's width to '48dp'. -->
+            <!-- Sets this view's height to 'match_parent'. -->
+            <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+            <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+            <!-- Provides accessibility text: 'Previous risk level'. -->
+            <!-- Sets the minimum width to '0dp'. -->
+            <!-- Sets the minimum height to '0dp'. -->
+            <!-- Adds '6dp' padding inside all sides of the view. -->
+            <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+            <!-- Displays the drawable/image '@drawable/ic_left'. -->
+            <ImageButton
+                android:id="@+id/btnPrevRisk"
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:contentDescription="Previous risk level"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_left" />
+
+            <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Assigns the view id 'llRiskImages' so Java code can find or update it. -->
+            <!-- Sets this view's width to '0dp'. -->
+            <!-- Sets this view's height to 'match_parent'. -->
+            <!-- Gives this child layout weight '1' inside its LinearLayout parent. -->
+            <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+            <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+            <!-- Aligns this view's own content using 'center'. -->
+            <!-- Sets the child arrangement direction to 'horizontal'. -->
+            <LinearLayout
+                android:id="@+id/llRiskImages"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <!-- Adds an ImageView that displays a drawable or image. -->
+                <!-- Assigns the view id 'ivRiskLow' so Java code can find or update it. -->
+                <!-- Sets this view's width to '58dp'. -->
+                <!-- Sets this view's height to '36dp'. -->
+                <!-- Adds '2dp' outside spacing at the start side. -->
+                <!-- Adds '2dp' outside spacing at the end side. -->
+                <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+                <!-- Provides accessibility text: 'Low risk'. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/low_risk'. -->
+                <ImageView
+                    android:id="@+id/ivRiskLow"
+                    android:layout_width="58dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="Low risk"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/low_risk" />
+
+                <!-- Adds an ImageView that displays a drawable or image. -->
+                <!-- Assigns the view id 'ivRiskMedium' so Java code can find or update it. -->
+                <!-- Sets this view's width to '58dp'. -->
+                <!-- Sets this view's height to '36dp'. -->
+                <!-- Adds '2dp' outside spacing at the start side. -->
+                <!-- Adds '2dp' outside spacing at the end side. -->
+                <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+                <!-- Provides accessibility text: 'Medium risk'. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/midium_risk'. -->
+                <ImageView
+                    android:id="@+id/ivRiskMedium"
+                    android:layout_width="58dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="Medium risk"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/midium_risk" />
+
+                <!-- Adds an ImageView that displays a drawable or image. -->
+                <!-- Assigns the view id 'ivRiskHigh' so Java code can find or update it. -->
+                <!-- Sets this view's width to '58dp'. -->
+                <!-- Sets this view's height to '36dp'. -->
+                <!-- Adds '2dp' outside spacing at the start side. -->
+                <!-- Adds '2dp' outside spacing at the end side. -->
+                <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+                <!-- Provides accessibility text: 'High risk'. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/high_risk'. -->
+                <ImageView
+                    android:id="@+id/ivRiskHigh"
+                    android:layout_width="58dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="High risk"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/high_risk" />
+                <!-- Closes the LinearLayout container/element. -->
+            </LinearLayout>
+
+            <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvRiskValue' so Java code can find or update it. -->
+            <!-- Sets this view's width to '1dp'. -->
+            <!-- Sets this view's height to '1dp'. -->
+            <!-- Sets the visible text to 'Any'. -->
+            <!-- Sets the initial visibility to 'gone'. -->
+            <TextView
+                android:id="@+id/tvRiskValue"
+                android:layout_width="1dp"
+                android:layout_height="1dp"
+                android:text="Any"
+                android:visibility="gone" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+            <!-- Assigns the view id 'btnNextRisk' so Java code can find or update it. -->
+            <!-- Sets this view's width to '48dp'. -->
+            <!-- Sets this view's height to 'match_parent'. -->
+            <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+            <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+            <!-- Provides accessibility text: 'Next risk level'. -->
+            <!-- Sets the minimum width to '0dp'. -->
+            <!-- Sets the minimum height to '0dp'. -->
+            <!-- Adds '6dp' padding inside all sides of the view. -->
+            <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+            <!-- Displays the drawable/image '@drawable/ic_right'. -->
+            <ImageButton
+                android:id="@+id/btnNextRisk"
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:contentDescription="Next risk level"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_right" />
+            <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+
+        <!-- Adds a TextView that displays text on the screen. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to 'wrap_content'. -->
+        <!-- Adds '8dp' outside spacing at the start side. -->
+        <!-- Adds '8dp' outside spacing above this view. -->
+        <!-- Adds '8dp' outside spacing at the end side. -->
+        <!-- Sets the visible text to 'Bet Category'. -->
+        <!-- Sets the text color to '#F5D36A'. -->
+        <!-- Sets the text size to '14sp'. -->
+        <!-- Sets the text style to 'bold'. -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:text="Bet Category"
+            android:textColor="#F5D36A"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to '50dp'. -->
+        <!-- Adds '8dp' outside spacing at the start side. -->
+        <!-- Adds '4dp' outside spacing above this view. -->
+        <!-- Adds '8dp' outside spacing at the end side. -->
+        <!-- Sets the background drawable/color to '@drawable/input_spinner_dark'. -->
+        <!-- Aligns this view's own content using 'center'. -->
+        <!-- Sets the child arrangement direction to 'horizontal'. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/input_spinner_dark"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+            <!-- Assigns the view id 'btnPrevCategory' so Java code can find or update it. -->
+            <!-- Sets this view's width to '48dp'. -->
+            <!-- Sets this view's height to 'match_parent'. -->
+            <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+            <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+            <!-- Provides accessibility text: 'Previous bet category'. -->
+            <!-- Sets the minimum width to '0dp'. -->
+            <!-- Sets the minimum height to '0dp'. -->
+            <!-- Adds '6dp' padding inside all sides of the view. -->
+            <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+            <!-- Displays the drawable/image '@drawable/ic_left'. -->
+            <ImageButton
+                android:id="@+id/btnPrevCategory"
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:contentDescription="Previous bet category"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_left" />
+
+            <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+            <!-- Assigns the view id 'llCategoryImages' so Java code can find or update it. -->
+            <!-- Sets this view's width to '0dp'. -->
+            <!-- Sets this view's height to 'match_parent'. -->
+            <!-- Gives this child layout weight '1' inside its LinearLayout parent. -->
+            <!-- Controls whether child drawing is clipped to parent bounds: 'false'. -->
+            <!-- Controls whether child drawing is clipped to padding: 'false'. -->
+            <!-- Aligns this view's own content using 'center'. -->
+            <!-- Sets the child arrangement direction to 'horizontal'. -->
+            <LinearLayout
+                android:id="@+id/llCategoryImages"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <!-- Adds an ImageView that displays a drawable or image. -->
+                <!-- Assigns the view id 'ivCategoryLow' so Java code can find or update it. -->
+                <!-- Sets this view's width to '44dp'. -->
+                <!-- Sets this view's height to '32dp'. -->
+                <!-- Adds '1dp' outside spacing at the start side. -->
+                <!-- Adds '1dp' outside spacing at the end side. -->
+                <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+                <!-- Provides accessibility text: 'Low bet'. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/low_bet'. -->
+                <ImageView
+                    android:id="@+id/ivCategoryLow"
+                    android:layout_width="44dp"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="1dp"
+                    android:layout_marginEnd="1dp"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="Low bet"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/low_bet" />
+
+                <!-- Adds an ImageView that displays a drawable or image. -->
+                <!-- Assigns the view id 'ivCategoryMid' so Java code can find or update it. -->
+                <!-- Sets this view's width to '44dp'. -->
+                <!-- Sets this view's height to '32dp'. -->
+                <!-- Adds '1dp' outside spacing at the start side. -->
+                <!-- Adds '1dp' outside spacing at the end side. -->
+                <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+                <!-- Provides accessibility text: 'Medium bet'. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/mid_bet'. -->
+                <ImageView
+                    android:id="@+id/ivCategoryMid"
+                    android:layout_width="44dp"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="1dp"
+                    android:layout_marginEnd="1dp"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="Medium bet"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/mid_bet" />
+
+                <!-- Adds an ImageView that displays a drawable or image. -->
+                <!-- Assigns the view id 'ivCategoryHigh' so Java code can find or update it. -->
+                <!-- Sets this view's width to '42dp'. -->
+                <!-- Sets this view's height to '30dp'. -->
+                <!-- Adds '1dp' outside spacing at the start side. -->
+                <!-- Adds '1dp' outside spacing at the end side. -->
+                <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+                <!-- Provides accessibility text: 'High bet'. -->
+                <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+                <!-- Displays the drawable/image '@drawable/high_bet'. -->
+                <ImageView
+                    android:id="@+id/ivCategoryHigh"
+                    android:layout_width="42dp"
+                    android:layout_height="30dp"
+                    android:layout_marginStart="1dp"
+                    android:layout_marginEnd="1dp"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="High bet"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/high_bet" />
+                <!-- Closes the LinearLayout container/element. -->
+            </LinearLayout>
+
+            <!-- Adds a TextView that displays text on the screen. -->
+            <!-- Assigns the view id 'tvCategoryValue' so Java code can find or update it. -->
+            <!-- Sets this view's width to '1dp'. -->
+            <!-- Sets this view's height to '1dp'. -->
+            <!-- Sets the visible text to 'Any'. -->
+            <!-- Sets the initial visibility to 'gone'. -->
+            <TextView
+                android:id="@+id/tvCategoryValue"
+                android:layout_width="1dp"
+                android:layout_height="1dp"
+                android:text="Any"
+                android:visibility="gone" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+            <!-- Assigns the view id 'btnNextCategory' so Java code can find or update it. -->
+            <!-- Sets this view's width to '48dp'. -->
+            <!-- Sets this view's height to 'match_parent'. -->
+            <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+            <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+            <!-- Provides accessibility text: 'Next bet category'. -->
+            <!-- Sets the minimum width to '0dp'. -->
+            <!-- Sets the minimum height to '0dp'. -->
+            <!-- Adds '6dp' padding inside all sides of the view. -->
+            <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+            <!-- Displays the drawable/image '@drawable/ic_right'. -->
+            <ImageButton
+                android:id="@+id/btnNextCategory"
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:contentDescription="Next bet category"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_right" />
+            <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+
+        <!-- Starts a LinearLayout container that arranges child views in one direction. -->
+        <!-- Sets this view's width to 'match_parent'. -->
+        <!-- Sets this view's height to '122dp'. -->
+        <!-- Adds '2dp' outside spacing above this view. -->
+        <!-- Aligns this view's own content using 'center_horizontal'. -->
+        <!-- Sets the child arrangement direction to 'vertical'. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="122dp"
+            android:layout_marginTop="2dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+            <!-- Assigns the view id 'btnApplyFilters' so Java code can find or update it. -->
+            <!-- Sets this view's width to '210dp'. -->
+            <!-- Sets this view's height to '76dp'. -->
+            <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+            <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+            <!-- Provides accessibility text: 'Search filters'. -->
+            <!-- Sets the minimum width to '0dp'. -->
+            <!-- Sets the minimum height to '0dp'. -->
+            <!-- Adds '0dp' padding inside all sides of the view. -->
+            <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+            <!-- Displays the drawable/image '@drawable/search_button'. -->
+            <ImageButton
+                android:id="@+id/btnApplyFilters"
+                android:layout_width="210dp"
+                android:layout_height="76dp"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:contentDescription="Search filters"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/search_button" />
+
+            <!-- Adds an ImageButton for an icon-based user action. -->
+            <!-- Assigns the view id 'btnCloseFilters' so Java code can find or update it. -->
+            <!-- Sets this view's width to '124dp'. -->
+            <!-- Sets this view's height to '44dp'. -->
+            <!-- Adds '-2dp' outside spacing above this view. -->
+            <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
+            <!-- Sets the background drawable/color to '@android:color/transparent'. -->
+            <!-- Provides accessibility text: 'Close filters'. -->
+            <!-- Sets the minimum width to '0dp'. -->
+            <!-- Sets the minimum height to '0dp'. -->
+            <!-- Adds '0dp' padding inside all sides of the view. -->
+            <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
+            <!-- Displays the drawable/image '@drawable/cancel_btn'. -->
+            <ImageButton
+                android:id="@+id/btnCloseFilters"
+                android:layout_width="124dp"
+                android:layout_height="44dp"
+                android:layout_marginTop="-2dp"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:contentDescription="Close filters"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/cancel_btn" />
+            <!-- Closes the LinearLayout container/element. -->
+        </LinearLayout>
+        <!-- Closes the LinearLayout container/element. -->
+    </LinearLayout>
+<!-- Closes the FrameLayout container/element. -->
+</FrameLayout>

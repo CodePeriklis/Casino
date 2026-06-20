@@ -1,0 +1,11 @@
+{
+  "GameName": "mines",
+  "ProviderName": "FroutaProvider",
+  "Stars": 3,
+  "NoOfVotes": 90,
+  "GameLogo": "mines_icon.png",
+  "MinBet": 1.0,
+  "MaxBet": 15.0,
+  "RiskLevel": "low",
+  "HashKey": "minesSecret"
+}

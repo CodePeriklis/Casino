@@ -1,0 +1,11 @@
+{
+  "GameName": "wheel",
+  "ProviderName": "Frouta",
+  "Stars": 4,
+  "NoOfVotes": 45,
+  "GameLogo": "logo.png",
+  "MinBet": 5.0,
+  "MaxBet": 80.0,
+  "RiskLevel": "medium",
+  "HashKey": "wheel"
+}
