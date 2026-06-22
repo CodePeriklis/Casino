@@ -6,7 +6,7 @@
 - [ ] Backup Workers ( στο config να βάζεις πόσα backups θέλεις να υπάρχουν )
 - [ ] Backup Master
 - [ ] Log Out
-- [ ] add Favorites
-- [ ] LeaderBoard?
+- [ ] Add Game to Favorites
+- [ ] LeaderBoard
 - [ ] Manager DashBoard
 - [ ] Transaction System (deposit, withdraw...)
