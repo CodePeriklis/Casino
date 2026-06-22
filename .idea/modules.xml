@@ -3,6 +3,11 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/Casino.iml" filepath="$PROJECT_DIR$/.idea/Casino.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/myFrouta.iml" filepath="$PROJECT_DIR$/.idea/modules/myFrouta.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/myFrouta.app.iml" filepath="$PROJECT_DIR$/.idea/modules/app/myFrouta.app.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/myFrouta.app.androidTest.iml" filepath="$PROJECT_DIR$/.idea/modules/app/myFrouta.app.androidTest.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/myFrouta.app.main.iml" filepath="$PROJECT_DIR$/.idea/modules/app/myFrouta.app.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/myFrouta.app.unitTest.iml" filepath="$PROJECT_DIR$/.idea/modules/app/myFrouta.app.unitTest.iml" />
     </modules>
   </component>
 </project>
