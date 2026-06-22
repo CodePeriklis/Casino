@@ -31,7 +31,7 @@ import java.util.Random;
 
 import frout.Game;
 import frout.Requests.PlayResponse;
-
+//hi
 // Dice one-shot screen: backend play() owns the result; this Activity only visualizes it.
 public class DiceGameActivity extends AppCompatActivity {
 
