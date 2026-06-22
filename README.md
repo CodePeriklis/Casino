@@ -3,6 +3,10 @@
 ## To-do
 
 - [ ] Cleanup xml -> REACT
-- [ ] Backup Workers
-- [ ] Transaction System
-- [x] Log Out
+- [ ] Backup Workers ( στο config να βάζεις πόσα backups θέλεις να υπάρχουν )
+- [ ] Backup Master
+- [ ] Log Out
+- [ ] add Favorites
+- [ ] LeaderBoard?
+- [ ] Manager DashBoard
+- [ ] Transaction System (deposit, withdraw...)
