@@ -6,6 +6,7 @@ import java.util.Map;
 
 public class GameProfitResult implements Serializable {
 
+    private static final long serialVersionUID = 1L;
 
     private Map<String, Double> profitsPerGame;
     private double totalProfit;
