@@ -30,8 +30,11 @@ import com.example.myfrouta.network.PlayerService;
 import com.example.myfrouta.util.Constants;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -73,6 +76,7 @@ public class PlayerActivity extends AppCompatActivity {
     private PlayerService playerService;
     // Current cards rendered on screen.
     private final List<Game> gameList = new ArrayList<>();
+    private final Set<String> favoriteGameNames = new HashSet<>();
 
     private double currentBalance = 0.0;
 
@@ -107,9 +111,8 @@ public class PlayerActivity extends AppCompatActivity {
 
         tvPlayerName.setText(currentUsername);
 
-        // Balance is loaded asynchronously because it requires a TCP request to the Master.
+        // Balance and games are loaded asynchronously because they require TCP requests to the Master.
         tvPlayerBalance.setText("Loading...");
-        loadCurrentBalanceFromBackend();
 
         btnAddBalanceTop.setOnClickListener(v -> showAddBalanceDialog());
         btnOpenFilters.setOnClickListener(v -> showFilterOverlay());
@@ -119,7 +122,7 @@ public class PlayerActivity extends AppCompatActivity {
         btnCloseFilters.bringToFront();
         btnApplyFilters.setOnClickListener(v -> performSearchFromOverlay());
 
-        renderGames();
+        loadInitialDashboardData();
     }
 
     private void bindViews() {
@@ -259,6 +262,36 @@ public class PlayerActivity extends AppCompatActivity {
                     }
                 }
         );
+    }
+
+    private void loadInitialDashboardData() {
+        setBusy(true, "Loading games...");
+
+        new Thread(() -> {
+            Double balance = playerService.getCurrentBalance();
+            Set<String> favorites = playerService.getFavoriteGameNames();
+            List<Game> results = playerService.search(null, null, null, null);
+
+            runOnUiThread(() -> {
+                if (balance != null) {
+                    currentBalance = balance;
+                    updateBalanceUI();
+                }
+
+                favoriteGameNames.clear();
+                favoriteGameNames.addAll(favorites);
+
+                gameList.clear();
+                gameList.addAll(results);
+                renderGames();
+
+                tvStatus.setText(results.isEmpty()
+                        ? "No games available."
+                        : "Showing " + results.size() + " game(s).");
+
+                setBusy(false, null);
+            });
+        }).start();
     }
 
     private void performSearchFromOverlay() {
@@ -431,10 +464,11 @@ public class PlayerActivity extends AppCompatActivity {
         tvEmptyState.setVisibility(View.GONE);
 
         LayoutInflater inflater = LayoutInflater.from(this);
+        List<Game> gamesToRender = sortFavoritesFirst(gameList);
 
-        for (int i = 0; i < gameList.size(); i++) {
+        for (int i = 0; i < gamesToRender.size(); i++) {
             // Each card is populated from the serializable Game object returned by search.
-            final Game game = gameList.get(i);
+            final Game game = gamesToRender.get(i);
             View card = inflater.inflate(R.layout.item_game, llGamesContainer, false);
 
             TextView tvGameName = card.findViewById(R.id.tvGameName);
@@ -464,46 +498,96 @@ public class PlayerActivity extends AppCompatActivity {
             }
 
             ImageButton btnReview = card.findViewById(R.id.btnCardRate);
-            // Prepare per-card click actions using this card's position and backend game data.
+            ImageButton btnFavorite = card.findViewById(R.id.btnFavorite);
+            // Card tap opens the game. Review and favorite have their own button handlers.
 
-// 🔹 1. CLICK ΣΤΟ CARD → Game Details
             int finalI = i;
 
-            card.setOnClickListener(v -> {
-                Intent intent = new Intent(PlayerActivity.this, GameDetailActivity.class);
-
-                intent.putExtra("gameName", game.getGameName());
-                intent.putExtra("displayGameName", displayNameFor(game));
-                intent.putExtra("backendGameName", game.getGameName());
-                intent.putExtra("providerName", game.getProviderName());
-                intent.putExtra("stars", game.getStars());
-                intent.putExtra("riskLevel", game.getRiskLevel());
-                intent.putExtra("betCategory", game.getBetCategory());
-                intent.putExtra("minBet", game.getMinbet());
-                intent.putExtra("maxBet", game.getMaxbet());
-                intent.putExtra("jackpot", game.getJackpot());
-                intent.putExtra("multipliers", game.getMultipliers());
-                intent.putExtra("themeIndex", themeIndexFor(game, finalI % 3));
-
-                startActivity(intent);
-            });
-
-// 🔹 2. PLAY BUTTON → SlotGame
-            // This second listener is the effective card action: launch the playable game screen.
             card.setOnClickListener(v -> {
                 Intent intent = buildGameIntent(game, finalI);
                 slotGameLauncher.launch(intent);
             });
 
-// 🔹 3. RATE BUTTON
-            // REVIEW opens a local-only star picker. No backend call happens here.
             // Rating opens a local dialog first, then submits the selected value to the backend.
             btnReview.setOnClickListener(v -> showReviewDialog(game));
+            bindFavoriteButton(btnFavorite, game);
 
 
 
             llGamesContainer.addView(card);
         }
+    }
+
+    private List<Game> sortFavoritesFirst(List<Game> games) {
+        List<Game> sortedGames = new ArrayList<>(games);
+
+        Collections.sort(sortedGames, (left, right) -> {
+            boolean leftFavorite = isFavoriteGame(left);
+            boolean rightFavorite = isFavoriteGame(right);
+
+            if (leftFavorite == rightFavorite) {
+                return 0;
+            }
+
+            return leftFavorite ? -1 : 1;
+        });
+
+        return sortedGames;
+    }
+
+    private boolean isFavoriteGame(Game game) {
+        return game != null && favoriteGameNames.contains(game.getGameName());
+    }
+
+    private void bindFavoriteButton(ImageButton btnFavorite, Game game) {
+        if (btnFavorite == null) {
+            return;
+        }
+
+        boolean isFavorite = isFavoriteGame(game);
+        btnFavorite.setImageResource(isFavorite
+                ? R.drawable.ic_favorite_filled
+                : R.drawable.ic_favorite_empty);
+        btnFavorite.setSelected(isFavorite);
+
+        btnFavorite.setOnClickListener(v -> {
+            boolean newFavoriteState = !favoriteGameNames.contains(game.getGameName());
+            btnFavorite.setEnabled(false);
+            btnFavorite.setAlpha(0.55f);
+
+            new Thread(() -> {
+                Object response = playerService.setFavorite(game.getGameName(), newFavoriteState);
+
+                runOnUiThread(() -> {
+                    btnFavorite.setEnabled(true);
+                    btnFavorite.setAlpha(1f);
+
+                    if (isFavoriteUpdateSuccess(response, newFavoriteState)) {
+                        if (newFavoriteState) {
+                            favoriteGameNames.add(game.getGameName());
+                        } else {
+                            favoriteGameNames.remove(game.getGameName());
+                        }
+
+                        renderGames();
+                        tvStatus.setText(newFavoriteState
+                                ? "Added to favorites."
+                                : "Removed from favorites.");
+                    } else {
+                        String message = response == null
+                                ? "Could not update favorite."
+                                : response.toString();
+                        showToast(message);
+                        tvStatus.setText(message);
+                    }
+                });
+            }).start();
+        });
+    }
+
+    private boolean isFavoriteUpdateSuccess(Object response, boolean desiredFavoriteState) {
+        String expectedResponse = desiredFavoriteState ? "FAVORITE_ADDED" : "FAVORITE_REMOVED";
+        return expectedResponse.equals(response);
     }
 
     private boolean applyBackendLogo(ImageView imageView, Game game) {

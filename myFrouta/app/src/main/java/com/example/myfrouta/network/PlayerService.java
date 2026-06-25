@@ -4,13 +4,17 @@ import com.example.myfrouta.util.Constants;
 
 import frout.Game;
 import frout.Requests.AddBalanceRequest;
+import frout.Requests.FavoriteGameRequest;
+import frout.Requests.GetFavoritesRequest;
 import frout.Requests.PlayRequest;
 import frout.Requests.RateRequest;
 import frout.Requests.SearchRequest;
 import frout.Requests.ShowBalanceRequest;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 // Service layer for player actions: search games, add balance, rate, play, and read balance.
 public class PlayerService {
@@ -80,6 +84,36 @@ public class PlayerService {
 
         AddBalanceRequest request = new AddBalanceRequest(playerId, tokens);
         return sendRequestToMaster(request);
+    }
+
+    public Object setFavorite(String gameName, boolean favorite) {
+        if (gameName == null || gameName.trim().isEmpty()) {
+            return "Invalid game name.";
+        }
+
+        FavoriteGameRequest request = new FavoriteGameRequest(playerId, gameName.trim(), favorite);
+        return sendRequestToMaster(request);
+    }
+
+    public Set<String> getFavoriteGameNames() {
+        Object response = sendRequestToMaster(new GetFavoritesRequest(playerId));
+        Set<String> favorites = new HashSet<>();
+
+        if (!(response instanceof Set<?>)) {
+            return favorites;
+        }
+
+        Set<?> rawFavorites = (Set<?>) response;
+        for (Object obj : rawFavorites) {
+            if (obj instanceof String) {
+                String gameName = ((String) obj).trim();
+                if (!gameName.isEmpty()) {
+                    favorites.add(gameName);
+                }
+            }
+        }
+
+        return favorites;
     }
 
 

@@ -2,7 +2,9 @@ package frout;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import frout.Client.Client;
 import frout.Requests.AddBalanceRequest;
@@ -63,6 +65,7 @@ public class Player implements Serializable {
      * και μετά να επιλέξει ένα παιχνίδι για play ή rate.
      */
     private final List<Game> lastSearchResults = new ArrayList<>();
+    private Set<String> favoriteGameNames = new HashSet<>();
 
 
     // -------------------- CONSTRUCTORS --------------------
@@ -137,6 +140,56 @@ public class Player implements Serializable {
     }
     public int getMasterPort() {
         return masterPort;
+    }
+
+    public synchronized boolean addFavoriteGame(String gameName) {
+        String normalizedGameName = normalizeFavoriteGameName(gameName);
+        if (normalizedGameName == null) {
+            return false;
+        }
+
+        ensureFavoriteGameNames();
+        return favoriteGameNames.add(normalizedGameName);
+    }
+
+    public synchronized boolean removeFavoriteGame(String gameName) {
+        String normalizedGameName = normalizeFavoriteGameName(gameName);
+        if (normalizedGameName == null) {
+            return false;
+        }
+
+        ensureFavoriteGameNames();
+        return favoriteGameNames.remove(normalizedGameName);
+    }
+
+    public synchronized boolean isFavoriteGame(String gameName) {
+        String normalizedGameName = normalizeFavoriteGameName(gameName);
+        if (normalizedGameName == null) {
+            return false;
+        }
+
+        ensureFavoriteGameNames();
+        return favoriteGameNames.contains(normalizedGameName);
+    }
+
+    public synchronized Set<String> getFavoriteGameNamesSnapshot() {
+        ensureFavoriteGameNames();
+        return new HashSet<>(favoriteGameNames);
+    }
+
+    private void ensureFavoriteGameNames() {
+        if (favoriteGameNames == null) {
+            favoriteGameNames = new HashSet<>();
+        }
+    }
+
+    private String normalizeFavoriteGameName(String gameName) {
+        if (gameName == null) {
+            return null;
+        }
+
+        String trimmed = gameName.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     // -------------------- SETTERS --------------------

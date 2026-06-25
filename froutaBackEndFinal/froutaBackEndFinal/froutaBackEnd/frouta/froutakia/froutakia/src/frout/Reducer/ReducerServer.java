@@ -72,7 +72,7 @@ public class ReducerServer {
     }
 
         //Αν δεν έχουν έρθει όλα τα αποτελέσματα -> ΠΕΡΙΜΕΝΕΙ
-        private void waitForAllWorkers(String jobId, Map<Integer, Integer> counts, String jobKindLabel) {
+        private void waitForAllWorkers(String jobId, Map<String, Integer> counts, String jobKindLabel) {
         while (!counts.containsKey(jobId) || counts.get(jobId) < numberOfWorkers) {
             try {
                 System.out.println("Waiting for workers to finish " + jobKindLabel + " " + jobId);

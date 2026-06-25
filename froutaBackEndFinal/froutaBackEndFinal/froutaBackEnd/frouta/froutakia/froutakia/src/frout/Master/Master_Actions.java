@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.net.Socket;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import frout.Game;
 import frout.Client.Client;
@@ -647,6 +648,90 @@ public class Master_Actions extends Thread {
                 return;
             }
 
+            // -------------------- CASE 9A: GET FAVORITES --------------------
+            if (req instanceof GetFavoritesRequest) {
+                GetFavoritesRequest favoritesReq = (GetFavoritesRequest) req;
+
+                System.out.println("Master received get favorites request for player: "
+                        + favoritesReq.getPlayerId());
+
+                favoritesReq.setIsReplicate(false);
+                Object workerResponse = forwardGetFavoritesToWorker(favoritesReq);
+
+                if (workerResponse instanceof Set<?>) {
+                    out.writeObject(workerResponse);
+
+                } else if (workerResponse == null) {
+                    System.out.println("Primary player worker unavailable while getting favorites for "
+                            + favoritesReq.getPlayerId() + ". Trying successor replica...");
+
+                    favoritesReq.setIsReplicate(true);
+                    Object replicaResponse = forwardGetFavoritesToWorker(favoritesReq);
+                    favoritesReq.setIsReplicate(false);
+
+                    if (replicaResponse instanceof Set<?>) {
+                        out.writeObject(replicaResponse);
+                    } else {
+                        out.writeObject("FAILED_TO_GET_FAVORITES: primaryResponse=null, replicaResponse="
+                                + replicaResponse);
+                    }
+
+                } else {
+                    out.writeObject(workerResponse);
+                }
+
+                out.flush();
+                return;
+            }
+
+            // -------------------- CASE 9B: FAVORITE GAME --------------------
+            if (req instanceof FavoriteGameRequest) {
+                FavoriteGameRequest favoriteReq = (FavoriteGameRequest) req;
+
+                System.out.println("Master received favorite request:");
+                System.out.println("Player = " + favoriteReq.getPlayerId());
+                System.out.println("Game = " + favoriteReq.getGameName());
+                System.out.println("Favorite = " + favoriteReq.shouldBeFavorite());
+
+                favoriteReq.setIsReplicate(false);
+                Object workerResponse = forwardFavoriteGameToWorker(favoriteReq);
+
+                if (isFavoriteResponse(workerResponse)) {
+                    favoriteReq.setIsReplicate(true);
+                    Object replicaResponse = forwardFavoriteGameToWorker(favoriteReq);
+                    favoriteReq.setIsReplicate(false);
+
+                    if (!isFavoriteResponse(replicaResponse)) {
+                        System.out.println("WARNING: Favorite was updated on primary, but replication failed for player "
+                                + favoriteReq.getPlayerId()
+                                + ". Response: " + replicaResponse);
+                    }
+
+                    out.writeObject(workerResponse);
+
+                } else if (workerResponse == null) {
+                    System.out.println("Primary player worker unavailable while updating favorite for "
+                            + favoriteReq.getPlayerId() + ". Trying successor replica...");
+
+                    favoriteReq.setIsReplicate(true);
+                    Object replicaResponse = forwardFavoriteGameToWorker(favoriteReq);
+                    favoriteReq.setIsReplicate(false);
+
+                    if (isFavoriteResponse(replicaResponse)) {
+                        out.writeObject(replicaResponse);
+                    } else {
+                        out.writeObject("FAILED_TO_UPDATE_FAVORITE: primaryResponse=null, replicaResponse="
+                                + replicaResponse);
+                    }
+
+                } else {
+                    out.writeObject(workerResponse);
+                }
+
+                out.flush();
+                return;
+            }
+
             // -------------------- CASE 10: RATE GAME --------------------
             if (req instanceof RateRequest) {
                 RateRequest rateReq = (RateRequest) req;
@@ -1238,6 +1323,40 @@ public class Master_Actions extends Thread {
     }
 
     // Στέλνει player profit request σε όλους τους workers και παίρνει το τελικό reduce result
+    private Object forwardFavoriteGameToWorker(FavoriteGameRequest request) {
+        String playerId = request.getPlayerId();
+        if (playerId == null || playerId.trim().isEmpty()) {
+            return "PLAYER_NOT_FOUND";
+        }
+
+        String routeKey = playerId.trim();
+        if(request.getIsReplicate()){
+            return sendToSuccessorWorker(routeKey, request,
+                "Master forwarding favorite update for player '" + routeKey + "' to successor worker ");
+        }
+        return sendToRoutedWorker(routeKey, request,
+                "Master forwarding favorite update for player '" + routeKey + "' to worker ");
+    }
+
+    private Object forwardGetFavoritesToWorker(GetFavoritesRequest request) {
+        String playerId = request.getPlayerId();
+        if (playerId == null || playerId.trim().isEmpty()) {
+            return "PLAYER_NOT_FOUND";
+        }
+
+        String routeKey = playerId.trim();
+        if(request.getIsReplicate()){
+            return sendToSuccessorWorker(routeKey, request,
+                "Master forwarding get favorites for player '" + routeKey + "' to successor worker ");
+        }
+        return sendToRoutedWorker(routeKey, request,
+                "Master forwarding get favorites for player '" + routeKey + "' to worker ");
+    }
+
+    private boolean isFavoriteResponse(Object response) {
+        return "FAVORITE_ADDED".equals(response) || "FAVORITE_REMOVED".equals(response);
+    }
+
     private Object sendProfitRequestToAllWorkers(PlayerProfitRequest originalReq) {
         String jobId = getNextJobId();
         int numberOfWorkers = MasterServer.getNumberOfWorkers();

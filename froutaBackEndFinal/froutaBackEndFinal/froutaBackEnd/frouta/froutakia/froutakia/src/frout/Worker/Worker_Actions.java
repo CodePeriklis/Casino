@@ -284,6 +284,54 @@ public class Worker_Actions extends Thread {
 
     // Εκτελεί ένα bet, υπολογίζει payout και αποθηκεύει το bet στο game
     // Εκτελεί ένα bet, υπολογίζει payout και αποθηκεύει το bet στο σωστό game map
+    // Updates one player's favorite game names on either the primary or replica player map.
+    private Object handleFavoriteGame(FavoriteGameRequest request) {
+        Map<String, Player> targetPlayers = request.getIsReplicate()
+                ? workerServer.getReplicatedPlayersById()
+                : workerServer.getPlayersById();
+
+        synchronized (targetPlayers) {
+            Player player = targetPlayers.get(request.getPlayerId());
+
+            if (player == null) {
+                return request.getIsReplicate()
+                        ? "REPLICATE_PLAYER_NOT_FOUND"
+                        : "PLAYER_NOT_FOUND";
+            }
+
+            String gameName = request.getGameName();
+            if (gameName == null || gameName.trim().isEmpty()) {
+                return "INVALID_GAME_NAME";
+            }
+
+            if (request.shouldBeFavorite()) {
+                player.addFavoriteGame(gameName);
+                return "FAVORITE_ADDED";
+            }
+
+            player.removeFavoriteGame(gameName);
+            return "FAVORITE_REMOVED";
+        }
+    }
+
+    private Object handleGetFavorites(GetFavoritesRequest request) {
+        Map<String, Player> targetPlayers = request.getIsReplicate()
+                ? workerServer.getReplicatedPlayersById()
+                : workerServer.getPlayersById();
+
+        synchronized (targetPlayers) {
+            Player player = targetPlayers.get(request.getPlayerId());
+
+            if (player == null) {
+                return request.getIsReplicate()
+                        ? "REPLICATE_PLAYER_NOT_FOUND"
+                        : "PLAYER_NOT_FOUND";
+            }
+
+            return player.getFavoriteGameNamesSnapshot();
+        }
+    }
+
     private Object handlePlay(PlayRequest request) {
         Map<String, Game> targetGames = request.getIsReplicate()
                 ? workerServer.getReplicatedGames()
@@ -1019,6 +1067,18 @@ public class Worker_Actions extends Thread {
                 return;
             }
 
+            // -------- FAVORITE GAME --------
+            if (obj instanceof FavoriteGameRequest) {
+                FavoriteGameRequest request = (FavoriteGameRequest) obj;
+
+                Object response = handleFavoriteGame(request);
+
+                out = new ObjectOutputStream(connection.getOutputStream());
+                out.writeObject(response);
+                out.flush();
+                return;
+            }
+
             // -------- SHOW BALANCE ---------
             if (obj instanceof ShowBalanceRequest) {
                 ShowBalanceRequest request = (ShowBalanceRequest) obj;
@@ -1045,6 +1105,18 @@ public class Worker_Actions extends Thread {
             
                 out = new ObjectOutputStream(connection.getOutputStream());
                 out.writeObject(balanceResponse);
+                out.flush();
+                return;
+            }
+
+            // -------- GET FAVORITES ---------
+            if (obj instanceof GetFavoritesRequest) {
+                GetFavoritesRequest request = (GetFavoritesRequest) obj;
+
+                Object response = handleGetFavorites(request);
+
+                out = new ObjectOutputStream(connection.getOutputStream());
+                out.writeObject(response);
                 out.flush();
                 return;
             }
