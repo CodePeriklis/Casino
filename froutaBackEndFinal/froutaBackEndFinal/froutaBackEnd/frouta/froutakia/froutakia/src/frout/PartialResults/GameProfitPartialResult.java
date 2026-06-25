@@ -1,23 +1,25 @@
 package frout.PartialResults;
+
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
+
 public class GameProfitPartialResult implements Serializable {
+    private static final long serialVersionUID = 1L;
 
+    private final String jobId;
+    private final Map<String, Double> gameProfits;
 
-    private int jobId;
-    private Map<String, Double> gameProfits;
-
-    public GameProfitPartialResult(int jobId, Map<String, Double> gameProfits) {
+    public GameProfitPartialResult(String jobId, Map<String, Double> gameProfits) {
         this.jobId = jobId;
         this.gameProfits = new HashMap<>(gameProfits);
     }
 
-    public int getJobId() {
+    public String getJobId() {
         return jobId;
     }
 
     public Map<String, Double> getGameProfits() {
-        return gameProfits;
+        return new HashMap<>(gameProfits);
     }
 }

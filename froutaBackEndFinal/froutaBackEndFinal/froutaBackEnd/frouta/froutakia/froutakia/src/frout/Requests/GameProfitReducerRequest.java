@@ -4,25 +4,25 @@ import java.io.Serializable;
 
 public class GameProfitReducerRequest implements Serializable {
 
-
-    private int jobId;
+    private final String jobId;
 
     private static final long serialVersionUID = 1L;
 
-    public GameProfitReducerRequest(int jobId) {
+    public GameProfitReducerRequest(String jobId) {
         this.jobId = jobId;
     }
 
     public boolean isReplicate = false;
-    public boolean getIsReplicate(){
+
+    public boolean getIsReplicate() {
         return isReplicate;
     }
-    
-    public void setIsReplicate(boolean isReplicate){
+
+    public void setIsReplicate(boolean isReplicate) {
         this.isReplicate = isReplicate;
     }
 
-    public int getJobId() {
+    public String getJobId() {
         return jobId;
     }
 }

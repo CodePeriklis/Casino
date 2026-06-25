@@ -1095,7 +1095,7 @@ public class Worker_Actions extends Thread {
             // -------- SEARCH --------
             if (obj instanceof SearchRequest) {
                 SearchRequest request = (SearchRequest) obj;
-                int jobId = request.getJobId();
+                String jobId = request.getJobId();
 
                 out = new ObjectOutputStream(connection.getOutputStream());
                 out.writeObject(true);
@@ -1180,7 +1180,7 @@ public class Worker_Actions extends Thread {
             if (obj instanceof PlayerProfitRequest) {
                 PlayerProfitRequest req = (PlayerProfitRequest)  obj;
                 String playerId = req.getPlayerId();
-                int jobId = req.getJobId();
+                String jobId = req.getJobId();
 
                 out = new ObjectOutputStream(connection.getOutputStream());
                 out.writeObject(true);
@@ -1223,7 +1223,7 @@ public class Worker_Actions extends Thread {
             if (obj instanceof GameProfitRequest) {
                 GameProfitRequest req = (GameProfitRequest) obj;
                 String providerName = req.getProviderName();
-                int jobId = req.getJobId();
+                String jobId = req.getJobId();
 
                 out = new ObjectOutputStream(connection.getOutputStream());
                 out.writeObject(true);

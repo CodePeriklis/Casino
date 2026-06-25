@@ -8,20 +8,21 @@ public class SearchRequest implements Serializable {
     private final Double minStars;
     private final String riskLevel;
     private final String betCategory;
-    private int jobId=0;
+    private String jobId;
 
     private static final long serialVersionUID = 1L;
-    
-    public void setJobId(int jobId){
+
+    public void setJobId(String jobId) {
         this.jobId = jobId;
     }
 
     public boolean isReplicate = false;
-    public boolean getIsReplicate(){
+
+    public boolean getIsReplicate() {
         return isReplicate;
     }
-    
-    public void setIsReplicate(boolean isReplicate){
+
+    public void setIsReplicate(boolean isReplicate) {
         this.isReplicate = isReplicate;
     }
 
@@ -33,18 +34,33 @@ public class SearchRequest implements Serializable {
         this.betCategory = normalize(betCategory);
     }
 
-    
-
     private String normalize(String s) {
         if (s == null) return null;
         s = s.trim();
         return s.isEmpty() ? null : s;
     }
 
-    public String getPlayerId() { return playerId; }
-    public String getProviderName() { return providerName; }
-    public Double getMinStars() { return minStars; }
-    public String getRiskLevel() { return riskLevel; }
-    public String getBetCategory() { return betCategory; }
-    public int getJobId() { return jobId; }
+    public String getPlayerId() {
+        return playerId;
+    }
+
+    public String getProviderName() {
+        return providerName;
+    }
+
+    public Double getMinStars() {
+        return minStars;
+    }
+
+    public String getRiskLevel() {
+        return riskLevel;
+    }
+
+    public String getBetCategory() {
+        return betCategory;
+    }
+
+    public String getJobId() {
+        return jobId;
+    }
 }

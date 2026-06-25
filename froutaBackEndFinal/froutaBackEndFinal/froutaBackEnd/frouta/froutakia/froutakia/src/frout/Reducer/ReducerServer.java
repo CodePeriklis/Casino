@@ -19,16 +19,16 @@ public class ReducerServer {
     private int numberOfWorkers;
 
     // ---------- Stats reduce ----------
-    private Map<Integer, Double> statSums = new HashMap<>();//GIA KATHE JOBID KRATAME TO SYNOLIKO SUM
-    private Map<Integer, Integer> statCounts = new HashMap<>(); //METRAME POSA APOTELESMATA EXOUN ERTHEI APO WORKERS
+    private Map<String, Double> statSums = new HashMap<>();//GIA KATHE JOBID KRATAME TO SYNOLIKO SUM
+    private Map<String, Integer> statCounts = new HashMap<>(); //METRAME POSA APOTELESMATA EXOUN ERTHEI APO WORKERS
 
     // ---------- Search reduce ----------
-    private final Map<Integer, List<Game>> searchResults = new HashMap<>();
-    private final Map<Integer, Integer> searchCounts = new HashMap<>();
+    private final Map<String, List<Game>> searchResults = new HashMap<>();
+    private final Map<String, Integer> searchCounts = new HashMap<>();
 
     //---------- Game show profit reduce----------
-    private final Map<Integer, Map<String, Double>> gameProfitResults = new HashMap<>();
-    private final Map<Integer, Integer> gameProfitCounts = new HashMap<>();
+    private final Map<String, Map<String, Double>> gameProfitResults = new HashMap<>();
+    private final Map<String, Integer> gameProfitCounts = new HashMap<>();
 
 
     public ReducerServer() {
@@ -72,7 +72,7 @@ public class ReducerServer {
     }
 
         //Αν δεν έχουν έρθει όλα τα αποτελέσματα -> ΠΕΡΙΜΕΝΕΙ
-        private void waitForAllWorkers(int jobId, Map<Integer, Integer> counts, String jobKindLabel) {
+        private void waitForAllWorkers(String jobId, Map<Integer, Integer> counts, String jobKindLabel) {
         while (!counts.containsKey(jobId) || counts.get(jobId) < numberOfWorkers) {
             try {
                 System.out.println("Waiting for workers to finish " + jobKindLabel + " " + jobId);
@@ -85,7 +85,7 @@ public class ReducerServer {
 
     // ================= STATS REDUCE =================
     // Προσθέτει partial αποτέλεσμα stats στο συγκεκριμένο jobId
-    public synchronized void addStatResult(int jobId,double value) {
+    public synchronized void addStatResult(String jobId,double value) {
 
 
         statSums.put(jobId, statSums.getOrDefault(jobId, 0.0) + value); //pare to trexon sum gia auto to jobId kai prosthese to value
@@ -108,7 +108,7 @@ public class ReducerServer {
 
 
     // Επιστρέφει το τελικό stats αποτέλεσμα για ένα jobId
-    public synchronized double getFinalStatResult(int jobId) {
+    public synchronized double getFinalStatResult(String jobId) {
 
         waitForAllWorkers(jobId, statCounts, "job");
 
@@ -127,7 +127,7 @@ public class ReducerServer {
 
     // ================= SEARCH REDUCE =================
     // Προσθέτει partial search result στο συγκεκριμένο search job
-    public synchronized void addSearchResult(int jobId, List<Game> games) {
+    public synchronized void addSearchResult(String jobId, List<Game> games) {
         List<Game> current = searchResults.getOrDefault(jobId, new ArrayList<>());
         current.addAll(games);
         searchResults.put(jobId, current);
@@ -145,7 +145,7 @@ public class ReducerServer {
     }
 
     // Επιστρέφει το τελικό merged search result για ένα jobId
-    public synchronized List<Game> getFinalSearchResult(int jobId) {
+    public synchronized List<Game> getFinalSearchResult(String jobId) {
         waitForAllWorkers(jobId, searchCounts, "search job");
 
         List<Game> finalResult = new ArrayList<>(searchResults.getOrDefault(jobId, new ArrayList<>()));
@@ -166,7 +166,7 @@ public class ReducerServer {
 
 
     // Προσθέτει partial κέρδη ανά game για το συγκεκριμένο jobId
-    public synchronized void addGameProfitResult(int jobId, Map<String, Double> partialMap) {
+    public synchronized void addGameProfitResult(String jobId, Map<String, Double> partialMap) {
         Map<String, Double> current =
                 gameProfitResults.getOrDefault(jobId, new HashMap<>());
 
@@ -191,7 +191,7 @@ public class ReducerServer {
     }
 
     // Επιστρέφει το τελικό αποτέλεσμα κερδών ανά game για ένα jobId
-    public synchronized GameProfitResult getFinalGameProfitResult(int jobId) {
+    public synchronized GameProfitResult getFinalGameProfitResult(String jobId) {
         waitForAllWorkers(jobId, gameProfitCounts, "game profit job");
 
         Map<String, Double> finalMap =

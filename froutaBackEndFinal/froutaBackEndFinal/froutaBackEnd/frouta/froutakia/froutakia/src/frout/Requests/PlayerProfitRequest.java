@@ -4,20 +4,21 @@ import java.io.Serializable;
 
 public class PlayerProfitRequest implements Serializable {
     private String playerId;
-    private int jobId=0;
+    private String jobId;
 
     private static final long serialVersionUID = 1L;
-    
-    public void setJobId(int jobId) {
+
+    public void setJobId(String jobId) {
         this.jobId = jobId;
     }
 
     public boolean isReplicate = false;
-    public boolean getIsReplicate(){
+
+    public boolean getIsReplicate() {
         return isReplicate;
     }
-    
-    public void setIsReplicate(boolean isReplicate){
+
+    public void setIsReplicate(boolean isReplicate) {
         this.isReplicate = isReplicate;
     }
 
@@ -29,8 +30,7 @@ public class PlayerProfitRequest implements Serializable {
         return playerId;
     }
 
-    public int getJobId() {
+    public String getJobId() {
         return jobId;
     }
-
 }

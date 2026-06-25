@@ -11,7 +11,7 @@ public class SearchRequest implements Serializable {
     private Double minStars;
     private String riskLevel;
     private String betCategory;
-    private int jobId;
+    private String jobId;
 
     public SearchRequest(String playerId,
                          String providerName,
@@ -45,11 +45,11 @@ public class SearchRequest implements Serializable {
         return betCategory;
     }
 
-    public int getJobId() {
+    public String getJobId() {
         return jobId;
     }
 
-    public void setJobId(int jobId) {
+    public void setJobId(String jobId) {
         this.jobId = jobId;
     }
 }

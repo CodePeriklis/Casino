@@ -17,7 +17,6 @@ public class Master_Actions extends Thread {
     private static final String REDUCER_HOST = "localhost"; // Η διεύθυνση (host) του Reducer
     private static final int REDUCER_PORT = 7000;           // Το port του Reducer
 
-    private static int jobCounter = 0;
     ObjectInputStream in;
     ObjectOutputStream out;
 
@@ -1240,7 +1239,7 @@ public class Master_Actions extends Thread {
 
     // Στέλνει player profit request σε όλους τους workers και παίρνει το τελικό reduce result
     private Object sendProfitRequestToAllWorkers(PlayerProfitRequest originalReq) {
-        int jobId = getNextJobId();
+        String jobId = getNextJobId();
         int numberOfWorkers = MasterServer.getNumberOfWorkers();
     
         for (int workerIndex = 0; workerIndex < numberOfWorkers; workerIndex++) {
@@ -1301,7 +1300,7 @@ public class Master_Actions extends Thread {
 
     // Στέλνει search request σε όλους τους workers και επιστρέφει το merged αποτέλεσμα
     private Object forwardSearchToAllWorkers(SearchRequest originalRequest) {
-        int jobId = getNextJobId();
+        String jobId = getNextJobId();
     
         SearchRequest request = new SearchRequest(
                 originalRequest.getPlayerId(),
@@ -1407,7 +1406,7 @@ public class Master_Actions extends Thread {
 
     // Στέλνει game profit request σε όλους τους workers και παίρνει το reduce αποτέλεσμα
     private Object sendGameProfitRequestToAllWorkers(GameProfitRequest originalReq) {
-        int jobId = getNextJobId();
+        String jobId = getNextJobId();
         int numberOfWorkers = MasterServer.getNumberOfWorkers();
     
         for (int workerIndex = 0; workerIndex < numberOfWorkers; workerIndex++) {
@@ -1487,9 +1486,10 @@ public class Master_Actions extends Thread {
                 "Master forwarding balance update for player '" + playerId + "' to worker ");
     }
 
-    // Παράγει μοναδικό jobId για MapReduce requests
-    private static synchronized int getNextJobId() {
-        return jobCounter++;
+    // Παράγει globally unique jobId για MapReduce requests.
+    // Είναι ασφαλές και όταν τρέχουν πολλοί active Masters ταυτόχρονα.
+    private static String getNextJobId() {
+        return GenerateJobIDs.generate();
     }
 
 }

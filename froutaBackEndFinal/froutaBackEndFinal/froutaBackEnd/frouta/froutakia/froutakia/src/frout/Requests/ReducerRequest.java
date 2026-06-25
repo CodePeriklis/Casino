@@ -5,17 +5,16 @@ import java.io.Serializable;
 public class ReducerRequest implements Serializable {
 
     private static final long serialVersionUID = 1L;
-    
-    //ΑΥΤΗ Η ΚΛΑΣΗ ΧΡΗΣΙΜΟΠΟΙΕΙΤΑΙ ΑΠΟ ΤΟΝ MASTER ΓΙΑ ΝΑ ΖΗΤΗΣΕΙ ΑΠΟ ΤΟΝ REDUCER TO ΑΠΟΤΕΛΕΣΜΑ ΕΝΟΣ JOBID
-    private final int jobId; //monadiko id gia auto to request
 
-    public ReducerRequest(int jobId) {
+    // Χρησιμοποιείται από τον Master για να ζητήσει από τον Reducer
+    // το τελικό stats/player profit αποτέλεσμα ενός jobId.
+    private final String jobId;
+
+    public ReducerRequest(String jobId) {
         this.jobId = jobId;
     }
 
-    public int getJobId() {
+    public String getJobId() {
         return jobId;
     }
-
-
 }
