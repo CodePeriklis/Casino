@@ -5,11 +5,21 @@ import java.net.*;
 import java.security.SecureRandom;
 
 import frout.Requests.RandomGenRequest;
+import frout.Config.RuntimeConfig;
 
 public class RandomGeneratorServer {
     public static void main(String[] args) {
-        try (ServerSocket serverSocket = new ServerSocket(8000)) { // Θύρα για τον SRG
-            System.out.println("SRG Server running on port 8000...");
+        String bindHost = RuntimeConfig.getSrgBindHost();
+        int srgPort = RuntimeConfig.getSrgPort();
+        int backlog = RuntimeConfig.getSrgBacklog();
+
+        try (ServerSocket serverSocket = new ServerSocket(
+                srgPort,
+                backlog,
+                InetAddress.getByName(bindHost)
+        )) {
+            System.out.println("SRG Server running on " + bindHost + ":" + srgPort
+                    + " with backlog=" + backlog);
             while (true) {
                 Socket socket = serverSocket.accept();
                 new Thread(() -> handleWorker(socket)).start();

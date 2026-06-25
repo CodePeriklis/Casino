@@ -15,11 +15,9 @@ import frout.PartialResults.GameProfitPartialResult;
 import frout.PartialResults.StatsPartialResult;
 import frout.PartialResults.SearchPartialResult;
 import frout.Requests.*;
+import frout.Config.RuntimeConfig;
 
 public class Worker_Actions extends Thread {
-    //ΑΝΤΙ ΓΙΑ localhost ΘΑ ΠΡΕΠΕΙ ΝΑ ΜΠΕΙ ΤΟ IP ΤΟΥ ΥΠΟΛΟΓΙΣΤΗ ΤΟΥ REDUCER
-    private static final String REDUCER_HOST = "localhost"; // Η διεύθυνση (host) του Reducer
-    private static final int REDUCER_PORT = 7000;           // Το port του Reducer
 
     private final Socket connection;
     private WorkerServer workerServer; // Αναφορά στον WorkerServer για πρόσβαση στο HashMap
@@ -1423,6 +1421,9 @@ public class Worker_Actions extends Thread {
 
     // Στέλνει partial result στον reducer
     private void sendPartialToReducer(Object partialObject) {
-        new Client(REDUCER_HOST, REDUCER_PORT).sendObject(partialObject);
+        new Client(
+                RuntimeConfig.getReducerHost(),
+                RuntimeConfig.getReducerPort()
+        ).sendObject(partialObject);
     }
 }

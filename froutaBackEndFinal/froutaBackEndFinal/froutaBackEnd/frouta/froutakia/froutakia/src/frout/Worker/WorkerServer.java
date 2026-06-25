@@ -17,18 +17,10 @@ import frout.Requests.RecoveryRequest;
 import frout.Sha256;
 import frout.WorkerConfig;
 import frout.Client.Client;
+import frout.Config.RuntimeConfig;
 
 public class WorkerServer {
-
-    //ΑΝΤΙ ΓΙΑ localhost ΘΑ ΠΡΕΠΕΙ ΝΑ ΜΠΕΙ ΤΟ IP ΤΟΥ ΥΠΟΛΟΓΙΣΤΗ ΤΟΥ SRG (αν δεν ειναι στο ίδιο PC)
-    private static final String SRG_HOST = "localhost";
-    private static final int SRG_PORT = 8000;
-
-    //ΑΝΤΙ ΓΙΑ localhost ΘΑ ΠΡΕΠΕΙ ΝΑ ΜΠΕΙ ΤΟ IP ΤΟΥ ΥΠΟΛΟΓΙΣΤΗ ΤΟΥ MASTER (αν δεν ειναι στο ίδιο PC)
-    private static final String MASTER_HOST = "localhost";  // Η διεύθυνση (host) του Master
-    private static final int MASTER_PORT = 4321;            // Το port του Master
-
-
+    
     // Games που διαχειρίζεται αυτός ο worker
     private final Map<String, Game> games = new HashMap<>();
     // Back up games του άλλου worker 
@@ -163,8 +155,11 @@ public class WorkerServer {
                         }
                     }
 
-                    Socket socket = new Socket(SRG_HOST, SRG_PORT);
-
+                    Socket socket = new Socket(
+                        RuntimeConfig.getSrgHost(),
+                        RuntimeConfig.getSrgPort()
+                    );
+                    
                     ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
                     ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
 
@@ -224,7 +219,10 @@ public class WorkerServer {
 
         RecoveryRequest request = new RecoveryRequest(index);
 
-        Client masterClient = new Client(MASTER_HOST, MASTER_PORT);
+        Client masterClient = new Client(
+            RuntimeConfig.getMasterEntryHost(),
+            RuntimeConfig.getMasterEntryPort()
+        );
         Object masterResponse = masterClient.sendAndReceive(request);
 
         /*

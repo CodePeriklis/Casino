@@ -18,13 +18,14 @@ public final class Constants {
      * MASTER_HOST = "192.168.x.x"
      * Το δικό μου IP για να συνδέω το κινητό: 192.168.1.2
      */
-    public static final String MASTER_HOST = "192.168.1.2";
-    public static final String[] MASTER_HOST_CANDIDATES = {
-            MASTER_HOST,     // The host selected for this run should be tried first.
-            "10.0.2.2",      // Android emulator -> host machine.
-            "127.0.0.1"      // Real device over USB when `adb reverse tcp:4321 tcp:4321` is active.
-    };
+    // Production: εδώ θα μπει το Virtual IP του HAProxy/Keepalived layer.
+    public static final String MASTER_HOST = "192.168.1.8";
     public static final int MASTER_PORT = 4321;
+
+    public static final String[] MASTER_HOST_CANDIDATES = {
+            MASTER_HOST
+    };
+
     public static final int MASTER_CONNECT_TIMEOUT_MS = 1500;
 
     public static String[] getMasterHostCandidates(String preferredHost) {

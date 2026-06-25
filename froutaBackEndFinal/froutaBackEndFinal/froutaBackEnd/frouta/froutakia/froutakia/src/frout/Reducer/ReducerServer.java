@@ -3,6 +3,7 @@ package frout.Reducer;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -12,6 +13,7 @@ import java.util.Map;
 import frout.Game;
 import frout.GameProfitResult;
 import frout.WorkerConfig;
+import frout.Config.RuntimeConfig;
 
 public class ReducerServer {
     private ServerSocket serverSocket;
@@ -47,9 +49,17 @@ public class ReducerServer {
 
     void openServer() {
         try {
-            serverSocket = new ServerSocket(7000);
+            String bindHost = RuntimeConfig.getReducerBindHost();
+            int reducerPort = RuntimeConfig.getReducerPort();
+            int backlog = RuntimeConfig.getReducerBacklog();
 
-            System.out.println("Reducer running on port 7000");
+            InetAddress bindAddress = InetAddress.getByName(bindHost);
+
+            serverSocket = new ServerSocket(reducerPort, backlog, bindAddress);
+
+            System.out.println("Reducer running on " + bindHost + ":" + reducerPort
+                    + " with backlog=" + backlog);
+                    
             while (true) {
                 connection = serverSocket.accept(); // Περιμένει νέο client
                 // Εκτυπώνει ποιος συνδέθηκε

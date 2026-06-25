@@ -7,6 +7,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import frout.Config.RuntimeConfig;
 
 /**
  * Ξ”ΞΉΞ±Ξ²Ξ¬Ξ¶ΞµΞΉ worker endpoints Ξ±Ο€Ο config Ξ±ΟΟ‡ΞµΞ―ΞΏ.
@@ -14,8 +15,8 @@ import java.util.List;
 public final class WorkerConfig {
 
     public static final String DEFAULT_CONFIG_PATH =
-            System.getProperty("frout.config", "config.txt");
-
+        System.getProperty("frout.config", RuntimeConfig.getWorkersConfigPath());
+        
     private final List<String> hosts;
     private final List<Integer> ports;
 

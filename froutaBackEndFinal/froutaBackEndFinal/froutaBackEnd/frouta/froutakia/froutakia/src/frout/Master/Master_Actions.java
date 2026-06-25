@@ -12,11 +12,9 @@ import frout.Game;
 import frout.Client.Client;
 import frout.GameProfitResult;
 import frout.Requests.*;
+import frout.Config.RuntimeConfig;
 
 public class Master_Actions extends Thread {
-
-    private static final String REDUCER_HOST = "localhost"; // Η διεύθυνση (host) του Reducer
-    private static final int REDUCER_PORT = 7000;           // Το port του Reducer
 
     ObjectInputStream in;
     ObjectOutputStream out;
@@ -1214,7 +1212,10 @@ public class Master_Actions extends Thread {
 
     // Στέλνει request στον Reducer και επιστρέφει το τελικό response
     private Object queryReducer(Object request) {
-        return new Client(REDUCER_HOST, REDUCER_PORT).sendAndReceive(request);
+        return new Client(
+                RuntimeConfig.getReducerHost(),
+                RuntimeConfig.getReducerPort()
+        ).sendAndReceive(request);
     }
 
         // Βρίσκει τον primary worker με βάση το routeKey

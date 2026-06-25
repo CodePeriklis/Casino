@@ -3,16 +3,20 @@ package frout.Master;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.List;
 
 import frout.WorkerConfig;
+import frout.Config.RuntimeConfig;
 
 public class MasterServer {
 
+    private final String masterId;
+
     public static void main(String[] args) {
-        // Δημιουργεί instance του Master και ξεκινάει τον server
-        new MasterServer().openServer();
+        String masterId = args.length >= 1 ? args[0] : null;
+        new MasterServer(masterId).openServer();
     }
 
     // Socket που "ακούει" για εισερχόμενες συνδέσεις από clients (Manager)
@@ -32,7 +36,8 @@ public class MasterServer {
     private static int numberOfWorkers;
 
     // ===== CONSTRUCTOR =====
-    public MasterServer() {
+    public MasterServer(String masterId) {
+        this.masterId = masterId;
         // Φορτώνει το config file πριν ξεκινήσει ο server
         String filename = WorkerConfig.DEFAULT_CONFIG_PATH;
 
@@ -72,12 +77,26 @@ public class MasterServer {
 
     void openServer() {
         try {
-            // Δημιουργεί ServerSocket στο port 4321
-            // backlog = 10 (μέγιστοι clients σε αναμονή)
-            providerSocket = new ServerSocket(4321, 10);
+            String bindHost;
+            int port;
+            int backlog;
 
-            System.out.println("Master server running on port 4321...");
+            if (masterId == null || masterId.trim().isEmpty()) {
+                bindHost = RuntimeConfig.getMasterBindHost();
+                port = RuntimeConfig.getMasterPort();
+                backlog = RuntimeConfig.getMasterBacklog();
+                System.out.println("Starting default Master instance");
+            } else {
+                bindHost = RuntimeConfig.getMasterBindHost(masterId);
+                port = RuntimeConfig.getMasterPort(masterId);
+                backlog = RuntimeConfig.getMasterBacklog(masterId);
+                System.out.println("Starting Master instance: " + masterId);
+            }
 
+            providerSocket = new ServerSocket(port, backlog, InetAddress.getByName(bindHost));
+
+            System.out.println("Master server running on " + bindHost + ":" + port
+                    + " with backlog=" + backlog);
             // Ο server περιμένει συνεχώς νέες συνδέσεις
             while (true) {
 
