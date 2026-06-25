@@ -1,0 +1,18 @@
+[
+    {
+        "merged": "com.example.myfrouta.manager.managerApp-debug-36:/layout_activity_profit.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-38:/layout/activity_profit.xml"
+    },
+    {
+        "merged": "com.example.myfrouta.manager.managerApp-debug-36:/layout_activity_add_game.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-38:/layout/activity_add_game.xml"
+    },
+    {
+        "merged": "com.example.myfrouta.manager.managerApp-debug-36:/layout_activity_manager_dashboard.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-38:/layout/activity_manager_dashboard.xml"
+    },
+    {
+        "merged": "com.example.myfrouta.manager.managerApp-debug-36:/layout_activity_manage_games.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-38:/layout/activity_manage_games.xml"
+    }
+]

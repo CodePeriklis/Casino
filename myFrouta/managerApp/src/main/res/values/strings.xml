@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Frouta Manager</string>
+
+    <string name="dashboard_title">Manager Panel</string>
+    <string name="manage_games">Manage Games</string>
+    <string name="add_game">Add Game</string>
+    <string name="profits">Profits</string>
+</resources>
