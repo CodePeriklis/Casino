@@ -54,129 +54,24 @@ To run the new Master, run: java -cp "target\classes;json-20240303.jar" frout.Ma
 
 ### Current Program Architecture:
 
-## Distributed System Architecture
-
-```mermaid
-flowchart TD
-    %% =====================================================
-    %% Client Layer
-    %% =====================================================
-    subgraph ClientLayer["Client Layer"]
-        Manager["Manager CLI<br/>Admin actions:<br/>add / update / remove games"]
-        Player["Android Player App<br/>Player actions:<br/>search / play / balance / rating"]
-    end
-
-    %% =====================================================
-    %% Load Balancer Layer
-    %% =====================================================
-    subgraph LoadBalancerLayer["Load Balancer Layer"]
-        HAProxy["HAProxy TCP Load Balancer<br/>Entrypoint: localhost:4321<br/>Algorithm: weighted round-robin"]
-        HAStats["HAProxy Stats Page<br/>localhost:8404"]
-    end
-
-    Manager -->|"Java socket request"| HAProxy
-    Player -->|"Java socket request"| HAProxy
-    HAStats -.->|"Shows UP / DOWN status<br/>and traffic counters"| HAProxy
-
-    %% =====================================================
-    %% Master Layer
-    %% =====================================================
-    subgraph MasterLayer["Master Layer"]
-        Master0["Master 0<br/>Port: 5001<br/>Weight: 5"]
-        Master1["Master 1<br/>Port: 5002<br/>Weight: 3"]
-        Master2["Master 2<br/>Port: 5003<br/>Weight: 1"]
-    end
-
-    HAProxy -->|"Most requests"| Master0
-    HAProxy -->|"Medium traffic"| Master1
-    HAProxy -->|"Fewer requests"| Master2
-
-    HAProxy -.->|"TCP health check"| Master0
-    HAProxy -.->|"TCP health check"| Master1
-    HAProxy -.->|"TCP health check"| Master2
-
-    %% =====================================================
-    %% Worker Layer
-    %% =====================================================
-    subgraph WorkerLayer["Worker Layer"]
-        Worker0["Worker 0<br/>Port: 6000<br/>Stores primary data<br/>and replica data"]
-        Worker1["Worker 1<br/>Port: 6001<br/>Stores primary data<br/>and replica data"]
-        Worker2["Worker 2<br/>Port: 6002<br/>Stores primary data<br/>and replica data"]
-    end
-
-    Master0 -->|"Routes requests"| Worker0
-    Master0 -->|"Routes requests"| Worker1
-    Master0 -->|"Routes requests"| Worker2
-
-    Master1 -->|"Routes requests"| Worker0
-    Master1 -->|"Routes requests"| Worker1
-    Master1 -->|"Routes requests"| Worker2
-
-    Master2 -->|"Routes requests"| Worker0
-    Master2 -->|"Routes requests"| Worker1
-    Master2 -->|"Routes requests"| Worker2
-
-    %% =====================================================
-    %% Worker Replication Ring
-    %% =====================================================
-    Worker0 -->|"Successor replication"| Worker1
-    Worker1 -->|"Successor replication"| Worker2
-    Worker2 -->|"Successor replication"| Worker0
-
-    %% =====================================================
-    %% Reducer Layer
-    %% =====================================================
-    subgraph ReducerLayer["Reducer Layer"]
-        Reducer["Reducer Server<br/>Receives partial results<br/>and performs aggregation"]
-    end
-
-    Worker0 -->|"Aggregation / reduce request"| Reducer
-    Worker1 -->|"Aggregation / reduce request"| Reducer
-    Worker2 -->|"Aggregation / reduce request"| Reducer
-
-    %% =====================================================
-    %% Random Generator Layer
-    %% =====================================================
-    subgraph RandomGeneratorLayer["Random Generator Layer"]
-        RandomGenerator["Random Generator Server<br/>Generates random game outcomes"]
-    end
-
-    Worker0 -->|"Random number request"| RandomGenerator
-    Worker1 -->|"Random number request"| RandomGenerator
-    Worker2 -->|"Random number request"| RandomGenerator
-
-    %% =====================================================
-    %% Failure Handling
-    %% =====================================================
-    subgraph FailureHandling["Failure Handling"]
-        MasterFailover["Master Failover<br/>If a Master fails, HAProxy marks it DOWN<br/>and stops forwarding traffic to it"]
-        WorkerFailover["Worker Failover<br/>If a primary Worker fails,<br/>the Master retries through the successor replica"]
-        WorkerRecovery["Worker Recovery<br/>When a Worker restarts,<br/>it restores missing data from replicas"]
-    end
-
-    HAProxy -.-> MasterFailover
-    WorkerLayer -.-> WorkerFailover
-    WorkerLayer -.-> WorkerRecovery
-```
-
-### Architecture Summary
-
-The system uses a distributed multi-master architecture. The Manager CLI and Android Player do not communicate directly with a specific Master. Instead, both clients send requests to a single stable entrypoint: `localhost:4321`.
-
-HAProxy acts as a TCP load balancer in front of the Master layer. It uses weighted round-robin, meaning stronger Master nodes can receive more requests than weaker ones. HAProxy also performs TCP health checks. If a Master fails, HAProxy marks it as `DOWN` and continues forwarding traffic only to the available Masters.
-
-The Master servers are stateless request routers. They receive client requests and forward them to the correct Worker. The Worker layer stores game and player-related data and executes the main operations. Each Worker also replicates data to its successor Worker, creating a replication ring.
-
-The Reducer Server is separated from the Worker layer and is responsible for aggregation or reduce operations. The Random Generator Server is also separated and is responsible for generating random game outcomes during game execution.
-
-The HAProxy monitoring page is available at:
-
 ```text
-http://localhost:8404
-```
-
-The main client entrypoint is:
-
-```text
-localhost:4321
+Manager / Android Player
+        |
+        v
+HAProxy TCP Load Balancer :4321
+        |
+        +--> Master 0 :5001   weight 5
+        +--> Master 1 :5002   weight 3
+        +--> Master 2 :5003   weight 1
+        |
+        v
+Workers
+        |
+        +--> Worker 0 :6000
+        +--> Worker 1 :6001
+        +--> Worker 2 :6002
+        |
+        +--> Reducer Server
+        |
+        +--> Random Generator Server
 ```
