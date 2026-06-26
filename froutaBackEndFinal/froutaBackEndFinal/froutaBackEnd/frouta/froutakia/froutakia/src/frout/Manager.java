@@ -4,13 +4,14 @@ import java.util.Scanner;
 
 import frout.Client.Client;
 import frout.Requests.*;
+import frout.Config.RuntimeConfig;
 
 
 public class Manager  {
 
-    //ΑΝΤΙ ΓΙΑ localhost ΘΑ ΠΡΕΠΕΙ ΝΑ ΜΠΕΙ ΤΟ IP ΤΟΥ ΥΠΟΛΟΓΙΣΤΗ ΤΟΥ MASTER (αν δεν ειναι στο ίδιο PC)
-    private static final String MASTER_HOST = "localhost";  // Η διεύθυνση (host) του Master
-    private static final int MASTER_PORT = 4321;            // Το port του Master
+    // Desktop/CLI manager uses the same entrypoint as Android/HAProxy.
+    private static final String MASTER_HOST = RuntimeConfig.getMasterEntryHost();
+    private static final int MASTER_PORT = RuntimeConfig.getMasterEntryPort();
 
     private Scanner scanner; 
 

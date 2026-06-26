@@ -3,7 +3,9 @@ package frout.Master;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.IOException;
+import java.io.EOFException;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -16,21 +18,26 @@ import frout.Config.RuntimeConfig;
 
 public class Master_Actions extends Thread {
 
+    private final Socket connection;
     ObjectInputStream in;
     ObjectOutputStream out;
 
     public Master_Actions(Socket connection) {
-        try {
-            out = new ObjectOutputStream(connection.getOutputStream());
-            in = new ObjectInputStream(connection.getInputStream());
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        this.connection = connection;
     }
 
     public void run() {
         try {
+            connection.setSoTimeout(RuntimeConfig.getInboundRequestTimeoutMs());
+            in = new ObjectInputStream(connection.getInputStream());
             Object req = in.readObject();
+    
+            System.out.println("Master received request from "
+                    + connection.getInetAddress()
+                    + " type=" + (req == null ? "null" : req.getClass().getSimpleName()));
+    
+            connection.setSoTimeout(RuntimeConfig.getSocketReadTimeoutMs());
+            out = new ObjectOutputStream(connection.getOutputStream());
 
 
             // -------------------- CASE 0: RECOVER WORKER DATA --------------------
@@ -940,6 +947,8 @@ public class Master_Actions extends Thread {
                     (req == null ? "null" : req.getClass().getName()));
             out.flush();
 
+        } catch (EOFException | SocketTimeoutException e) {
+            // Plain TCP health check or client disconnected before sending a Java object.
         } catch (IOException e) {
             e.printStackTrace();
         } catch (ClassNotFoundException e) {
@@ -948,6 +957,7 @@ public class Master_Actions extends Thread {
             try {
                 if (in != null) in.close();
                 if (out != null) out.close();
+                if (connection != null) connection.close();
             } catch (IOException ioException) {
                 ioException.printStackTrace();
             }

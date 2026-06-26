@@ -73,6 +73,21 @@ public final class RuntimeConfig {
         }
     }
 
+    // ---------------- SOCKET TIMEOUTS ----------------
+
+    public static int getSocketConnectTimeoutMs() {
+        return getInt("frout.socket.connectTimeoutMs", "FROUT_SOCKET_CONNECT_TIMEOUT_MS", 1500);
+    }
+
+    public static int getSocketReadTimeoutMs() {
+        return getInt("frout.socket.readTimeoutMs", "FROUT_SOCKET_READ_TIMEOUT_MS", 60000);
+    }
+
+    public static int getInboundRequestTimeoutMs() {
+        return getInt("frout.socket.inboundRequestTimeoutMs", "FROUT_SOCKET_INBOUND_REQUEST_TIMEOUT_MS", 5000);
+    }
+
+
     // ---------------- WORKERS ----------------
 
     public static String getWorkersConfigPath() {

@@ -11,6 +11,7 @@ import frout.Requests.AddBalanceRequest;
 import frout.Requests.PlayRequest;
 import frout.Requests.RateRequest;
 import frout.Requests.SearchRequest;
+import frout.Config.RuntimeConfig;
 
 
 public class Player implements Serializable {
@@ -55,8 +56,8 @@ public class Player implements Serializable {
      * Από το Android μπορείς να καλέσεις setMasterConnection(...)
      * και να βάλεις το IP του υπολογιστή που τρέχει τον Master.
      */
-    private String masterHost = "localhost";
-    private int masterPort = 4321;
+    private String masterHost = RuntimeConfig.getMasterEntryHost();
+    private int masterPort = RuntimeConfig.getMasterEntryPort();
 
     /*
      * Εδώ αποθηκεύονται προσωρινά τα αποτελέσματα της τελευταίας αναζήτησης.

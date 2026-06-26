@@ -100,11 +100,7 @@ public class MasterServer {
             // Ο server περιμένει συνεχώς νέες συνδέσεις
             while (true) {
 
-                // Περιμένει μέχρι να συνδεθεί κάποιος client
                 connection = providerSocket.accept();
-
-                // Εκτυπώνει ποιος client συνδέθηκε
-                System.out.println("New client connected: " + connection.getInetAddress());
 
                 // Δημιουργεί νέο thread για να εξυπηρετήσει τον client
                 Thread t = new Master_Actions(connection);

@@ -3,6 +3,8 @@ package frout.Client;
 import java.io.*;
 import java.net.*;
 
+import frout.Config.RuntimeConfig;
+
 public class Client {
 
     private String host;
@@ -24,14 +26,16 @@ public class Client {
     }
 
     // Εκτελεί το socket communication με ή χωρίς response
-    // Εκτελεί το socket communication με ή χωρίς response
     private Object execute(Object obj, boolean expectResponse, boolean logSent) {
         Socket socket = null;
         ObjectOutputStream out = null;
         ObjectInputStream in = null;
 
         try {
-            socket = new Socket(host, port);
+            socket = new Socket();
+            socket.connect(new InetSocketAddress(host, port), RuntimeConfig.getSocketConnectTimeoutMs());
+            socket.setSoTimeout(RuntimeConfig.getSocketReadTimeoutMs());
+
             out = new ObjectOutputStream(socket.getOutputStream());
 
             out.writeObject(obj);
