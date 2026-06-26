@@ -102,11 +102,15 @@ public class MasterServer {
 
                 connection = providerSocket.accept();
 
-                // Δημιουργεί νέο thread για να εξυπηρετήσει τον client
-                Thread t = new Master_Actions(connection);
+            String displayMasterId = (masterId == null || masterId.trim().isEmpty())
+                    ? "default"
+                    : masterId.trim();
 
-                // Ξεκινάει το thread (παράλληλη εκτέλεση)
-                t.start();
+            // Δημιουργεί νέο thread για να εξυπηρετήσει τον client
+            Thread t = new Master_Actions(connection, displayMasterId);
+
+            // Ξεκινάει το thread (παράλληλη εκτέλεση)
+            t.start();
             }
 
         } catch (IOException ioException) {

@@ -19,11 +19,18 @@ import frout.Config.RuntimeConfig;
 public class Master_Actions extends Thread {
 
     private final Socket connection;
+    private final String masterId;
+
     ObjectInputStream in;
     ObjectOutputStream out;
 
-    public Master_Actions(Socket connection) {
+    public Master_Actions(Socket connection, String masterId) {
         this.connection = connection;
+        this.masterId = masterId;
+    }
+
+    private void log(String message) {
+        System.out.println("[Master " + masterId + "] " + message);
     }
 
     public void run() {
@@ -32,10 +39,10 @@ public class Master_Actions extends Thread {
             in = new ObjectInputStream(connection.getInputStream());
             Object req = in.readObject();
     
-            System.out.println("Master received request from "
-                    + connection.getInetAddress()
-                    + " type=" + (req == null ? "null" : req.getClass().getSimpleName()));
-    
+            log("received request from "
+                + connection.getInetAddress()
+                + " type=" + (req == null ? "null" : req.getClass().getSimpleName()));
+
             connection.setSoTimeout(RuntimeConfig.getSocketReadTimeoutMs());
             out = new ObjectOutputStream(connection.getOutputStream());
 
@@ -1262,7 +1269,7 @@ public class Master_Actions extends Thread {
         String host = MasterServer.getWorkerHosts().get(idx);
         int port = MasterServer.getWorkerPorts().get(idx);
 
-        System.out.println(logPrefix + idx + " (" + host + ":" + port + ")");
+        log(logPrefix + idx + " (" + host + ":" + port + ")");
         return new Client(host, port).sendAndReceive(request);
     }
 
