@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find . -type d -not -path '*/\\\\.git/*' -not -path '*/build/*' -not -path '*/.gradle/*' -not -path '*/.idea/*' | head -80)",
+      "Bash(cat settings.gradle*)",
+      "Bash(cat build.gradle*)",
+      "Bash(cat gradle.properties)",
+      "Bash(cat app/build.gradle*)"
+    ]
+  }
+}
