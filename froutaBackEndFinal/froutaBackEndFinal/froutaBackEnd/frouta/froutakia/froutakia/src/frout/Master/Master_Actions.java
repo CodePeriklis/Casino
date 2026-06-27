@@ -209,6 +209,7 @@ public class Master_Actions extends Thread {
 
                 System.out.println("Received game from client: " + g.getGameName());
 
+                g.setAvailability(true);
                 g.setIsReplicate(false);
                 Object workerResponse = forwardGameToWorker(g);
 

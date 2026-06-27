@@ -39,6 +39,7 @@ public class Worker_Actions extends Thread {
         storedGame.setBetCategory(incomingGame.getBetCategory());
         storedGame.setMultipliers(incomingGame.getMultipliers());
         storedGame.setJackpot(incomingGame.getJackpot());
+        storedGame.setAvailability(incomingGame.isAvailable());
     }
 
     //RECOVERY
