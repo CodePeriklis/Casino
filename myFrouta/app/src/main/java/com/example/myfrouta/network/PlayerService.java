@@ -146,7 +146,7 @@ public class PlayerService {
 
         PlayRequest request = new PlayRequest(playerId, gameName.trim(), amount);
         return sendRequestToMaster(request);
-    }
+        }
 
     public Object playPlinkoByGameName(String gameName, double amount) {
         // Plinko intentionally uses the same backend PlayRequest path as the normal one-shot games.
