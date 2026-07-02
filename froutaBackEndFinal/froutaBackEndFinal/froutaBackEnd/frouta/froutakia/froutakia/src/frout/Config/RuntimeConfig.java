@@ -94,6 +94,23 @@ public final class RuntimeConfig {
         return getString("frout.workers.config", "FROUT_WORKERS_CONFIG", "config.txt");
     }
 
+    public static int getWorkerSuccessorCount() {
+        return getInt("frout.worker.successorCount", "FROUT_WORKER_SUCCESSOR_COUNT", 1);
+    }
+
+    public static void validateWorkerSuccessorCount(int workerCount) {
+        int successorCount = getWorkerSuccessorCount();
+        int maxSuccessorCount = workerCount - 1;
+
+        if (successorCount < 1 || successorCount > maxSuccessorCount) {
+            throw new IllegalArgumentException(
+                    "Invalid frout.worker.successorCount=" + successorCount
+                            + ". It must be >= 1 and <= workerCount - 1 ("
+                            + maxSuccessorCount + ") for workerCount=" + workerCount + "."
+            );
+        }
+    }
+
     // ---------------- MASTER SERVER ----------------
 
     public static String getMasterBindHost() {

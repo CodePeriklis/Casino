@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.io.EOFException;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -24,6 +26,20 @@ public class Master_Actions extends Thread {
     ObjectInputStream in;
     ObjectOutputStream out;
 
+    private interface ResponseValidator {
+        boolean isValid(Object response);
+    }
+
+    private static class WorkerResponse {
+        private final int workerIndex;
+        private final Object response;
+
+        private WorkerResponse(int workerIndex, Object response) {
+            this.workerIndex = workerIndex;
+            this.response = response;
+        }
+    }
+
     public Master_Actions(Socket connection, String masterId) {
         this.connection = connection;
         this.masterId = masterId;
@@ -31,6 +47,51 @@ public class Master_Actions extends Thread {
 
     private void log(String message) {
         System.out.println("[Master " + masterId + "] " + message);
+    }
+
+    private void setReplicaOwnerIndexIfSupported(Object request, int ownerIndex) {
+        if (request == null) {
+            return;
+        }
+
+        try {
+            request.getClass()
+                    .getMethod("setReplicaOwnerIndex", int.class)
+                    .invoke(request, ownerIndex);
+        } catch (NoSuchMethodException ignored) {
+            // Some non-replicated helper messages do not carry replica ownership.
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(
+                    "Failed to set replicaOwnerIndex=" + ownerIndex
+                            + " on " + request.getClass().getName(),
+                    e
+            );
+        }
+    }
+
+    private void setIsReplicateIfSupported(Object request, boolean isReplicate) {
+        if (request == null) {
+            return;
+        }
+
+        try {
+            request.getClass()
+                    .getMethod("setIsReplicate", boolean.class)
+                    .invoke(request, isReplicate);
+        } catch (NoSuchMethodException ignored) {
+            // Some helper messages are replica-only and do not carry this flag.
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(
+                    "Failed to set isReplicate=" + isReplicate
+                            + " on " + request.getClass().getName(),
+                    e
+            );
+        }
+    }
+
+    private void clearReplicaRoutingIfSupported(Object request) {
+        setIsReplicateIfSupported(request, false);
+        setReplicaOwnerIndexIfSupported(request, -1);
     }
 
     public void run() {
@@ -62,7 +123,6 @@ public class Master_Actions extends Thread {
                     Αυτά πρέπει να γίνουν ξανά primary στον recovered worker.
                 */
                 request.setRecovered(false);
-                request.setHalfRecovered(false);
 
                 Object successorResponse = forwardRecoverToWorker(request);
 
@@ -84,27 +144,26 @@ public class Master_Actions extends Thread {
 
                 /*
                     Βήμα 2:
-                    Ρωτάμε τον predecessor του worker που επανήλθε.
+                    Rebuild every replica bucket this worker should hold.
 
                     Ο recovering worker πρέπει να κρατάει replica των primary δεδομένων
-                    του predecessor του.
+                    Recovery still succeeds if some replica owners are unavailable.
                 */
                 recoveredData.setRecovered(false);
-                recoveredData.setHalfRecovered(true);
 
-                Object predecessorResponse = forwardRecoverToPredecessorWorker(recoveredData);
+                Object completedRecoveryResponse = finalizeRecoveredWorkerData(recoveredData);
 
-                if (!(predecessorResponse instanceof RecoveryRequest)) {
+                if (!(completedRecoveryResponse instanceof RecoveryRequest)) {
                     System.out.println("Something went wrong while recovering replicated data");
                     out.writeObject("RECOVERY_FAILED");
                     out.flush();
                     return;
                 }
 
-                RecoveryRequest finalRecoveredData = (RecoveryRequest) predecessorResponse;
+                RecoveryRequest finalRecoveredData = (RecoveryRequest) completedRecoveryResponse;
 
                 if (!finalRecoveredData.getRecovered()) {
-                    System.out.println("Predecessor did not return valid replicated recovery data");
+                    System.out.println("Recovery did not return valid replicated bucket data");
                     out.writeObject("RECOVERY_FAILED");
                     out.flush();
                     return;
@@ -126,27 +185,29 @@ public class Master_Actions extends Thread {
                 System.out.println("Master received register request for username: "
                         + registerReq.getUsername());
 
+                int primaryIndex = getPrimaryWorkerIndex(registerReq.getUsername());
+                registerReq.setIsReplicate(false);
                 Object workerResponse = forwardRegisterToWorker(registerReq);
 
                 if (workerResponse instanceof AuthResponse
                         && ((AuthResponse) workerResponse).isSuccess()) {
 
-                    registerReq.setIsReplicate(true);
-                    Object replicaResponse = forwardRegisterToWorker(registerReq);
+                    boolean replicated = replicateToAllSuccessors(
+                            primaryIndex,
+                            registerReq,
+                            "Master forwarding register request for username '"
+                                    + registerReq.getUsername() + "' to successor worker ",
+                            response -> response instanceof AuthResponse
+                                    && ((AuthResponse) response).isSuccess()
+                    );
 
-                    if (replicaResponse instanceof AuthResponse
-                            && ((AuthResponse) replicaResponse).isSuccess()) {
-
+                    if (replicated) {
                         System.out.println("Player " + registerReq.getUsername()
-                                + " replicated successfully!");
-
+                                + " replicated successfully to configured successors!");
                     } else {
                         System.out.println("WARNING: Player " + registerReq.getUsername()
-                                + " registered on primary, but replication failed. Response: "
-                                + replicaResponse);
+                                + " registered on primary, but no successor replica accepted it.");
                     }
-
-                    registerReq.setIsReplicate(false);
 
                     out.writeObject(workerResponse);
 
@@ -154,8 +215,17 @@ public class Master_Actions extends Thread {
                     out.writeObject(workerResponse);
 
                 } else {
-                    registerReq.setIsReplicate(true);
-                    Object workerResponse2 = forwardRegisterToWorker(registerReq);
+                    System.out.println("Primary worker unavailable while registering "
+                            + registerReq.getUsername()
+                            + ". Trying configured successor replicas...");
+
+                    Object workerResponse2 = sendToAllSuccessorsReturnFirstValid(
+                            primaryIndex,
+                            registerReq,
+                            "Master forwarding register request for username '"
+                                    + registerReq.getUsername() + "' to successor worker ",
+                            response -> response instanceof AuthResponse
+                    );
 
                     if (workerResponse2 instanceof AuthResponse) {
                         out.writeObject(workerResponse2);
@@ -165,8 +235,6 @@ public class Master_Actions extends Thread {
                                 null,
                                 registerReq.getUsername()));
                     }
-
-                    registerReq.setIsReplicate(false);
                 }
 
                 out.flush();
@@ -180,14 +248,24 @@ public class Master_Actions extends Thread {
                 System.out.println("Master received login request for username: "
                         + loginReq.getUsername());
 
+                loginReq.setIsReplicate(false);
                 Object workerResponse = forwardLoginToWorker(loginReq);
 
                 if (workerResponse != null) {
                     out.writeObject(workerResponse);
 
                 } else {
-                    loginReq.setIsReplicate(true);
-                    Object workerResponse2 = forwardLoginToWorker(loginReq);
+                    System.out.println("Primary worker unavailable while logging in "
+                            + loginReq.getUsername()
+                            + ". Trying configured successor replicas...");
+
+                    Object workerResponse2 = sendToFirstValidSuccessor(
+                            loginReq.getUsername(),
+                            loginReq,
+                            "Master forwarding login request for username '"
+                                    + loginReq.getUsername() + "' to successor worker ",
+                            response -> response != null
+                    );
                     if(workerResponse2 != null){
                         out.writeObject(workerResponse2);
                     }
@@ -211,25 +289,28 @@ public class Master_Actions extends Thread {
 
                 g.setAvailability(true);
                 g.setIsReplicate(false);
+                int primaryIndex = getPrimaryWorkerIndex(g.getGameName());
                 Object workerResponse = forwardGameToWorker(g);
 
                 if ("GAME_ADDED".equals(workerResponse) || "GAME_UPDATED".equals(workerResponse)) {
-                    g.setIsReplicate(true);
-                    Object replicaResponse = forwardGameToWorker(g);
-                    g.setIsReplicate(false);
+                    boolean replicated = replicateToAllSuccessors(
+                            primaryIndex,
+                            g,
+                            "Master forwarding game '" + g.getGameName() + "' to successor worker ",
+                            response -> "GAME_REPLICATED".equals(response)
+                    );
 
-                    if ("GAME_REPLICATED".equals(replicaResponse)) {
+                    if (replicated) {
                         System.out.println("Game " + g.getGameName() + " replicated successfully!");
-                        if ("GAME_UPDATED".equals(workerResponse)) {
-                            out.writeObject("Game " + g.getGameName() + " updated successfully!");
-                        } else {
-                            out.writeObject("Game " + g.getGameName() + " added successfully!");
-                        }
                     } else {
                         System.out.println("WARNING: Game " + g.getGameName()
-                                + " was added on primary, but replication failed. Response: "
-                                + replicaResponse);
-                        out.writeObject("GAME_ADDED_ON_PRIMARY_BUT_REPLICATION_FAILED: " + replicaResponse);
+                                + " was added on primary, but no successor replica accepted it.");
+                    }
+
+                    if ("GAME_UPDATED".equals(workerResponse)) {
+                        out.writeObject("Game " + g.getGameName() + " updated successfully!");
+                    } else {
+                        out.writeObject("Game " + g.getGameName() + " added successfully!");
                     }
 
                 } else if ("GAME_ALREADY_EXISTS".equals(workerResponse)) {
@@ -237,11 +318,14 @@ public class Master_Actions extends Thread {
 
                 } else {
                     System.out.println("Primary worker unavailable while adding game "
-                            + g.getGameName() + ". Trying successor replica...");
+                            + g.getGameName() + ". Trying configured successor replicas...");
 
-                    g.setIsReplicate(true);
-                    Object replicaResponse = forwardGameToWorker(g);
-                    g.setIsReplicate(false);
+                    Object replicaResponse = sendToAllSuccessorsReturnFirstValid(
+                            primaryIndex,
+                            g,
+                            "Master forwarding game '" + g.getGameName() + "' to successor worker ",
+                            response -> "GAME_REPLICATED".equals(response)
+                    );
 
                     if ("GAME_REPLICATED".equals(replicaResponse)) {
                         out.writeObject("GAME_ADDED_ON_REPLICA_PRIMARY_UNAVAILABLE");
@@ -261,32 +345,39 @@ public class Master_Actions extends Thread {
                 System.out.println("Master received remove request for: " + removeReq.getGameName());
 
                 removeReq.setIsReplicate(false);
+                int primaryIndex = getPrimaryWorkerIndex(removeReq.getGameName());
                 Object workerResponse = forwardRemoveGameToWorker(removeReq);
 
                 if ("GAME_REMOVED".equals(workerResponse)) {
-                    removeReq.setIsReplicate(true);
-                    Object replicaResponse = forwardRemoveGameToWorker(removeReq);
-                    removeReq.setIsReplicate(false);
+                    boolean replicated = replicateToAllSuccessors(
+                            primaryIndex,
+                            removeReq,
+                            "Master forwarding remove request for '" + removeReq.getGameName()
+                                    + "' to successor worker ",
+                            response -> "GAME_REPLICATE_REMOVED".equals(response)
+                    );
 
-                    if ("GAME_REPLICATE_REMOVED".equals(replicaResponse)) {
+                    if (replicated) {
                         System.out.println("Game " + removeReq.getGameName()
                                 + " replicate removed successfully!");
-                        out.writeObject("Game " + removeReq.getGameName() + " removed successfully!");
                     } else {
                         System.out.println("WARNING: Game " + removeReq.getGameName()
-                                + " was removed on primary, but replication failed. Response: "
-                                + replicaResponse);
-                        out.writeObject("GAME_REMOVED_ON_PRIMARY_BUT_REPLICATION_FAILED: "
-                                + replicaResponse);
+                                + " was removed on primary, but no successor replica accepted it.");
                     }
+
+                    out.writeObject("Game " + removeReq.getGameName() + " removed successfully!");
 
                 } else if (workerResponse == null) {
                     System.out.println("Primary worker unavailable while removing "
-                            + removeReq.getGameName() + ". Trying successor replica...");
+                            + removeReq.getGameName() + ". Trying configured successor replicas...");
 
-                    removeReq.setIsReplicate(true);
-                    Object replicaResponse = forwardRemoveGameToWorker(removeReq);
-                    removeReq.setIsReplicate(false);
+                    Object replicaResponse = sendToAllSuccessorsReturnFirstValid(
+                            primaryIndex,
+                            removeReq,
+                            "Master forwarding remove request for '" + removeReq.getGameName()
+                                    + "' to successor worker ",
+                            response -> "GAME_REPLICATE_REMOVED".equals(response)
+                    );
 
                     if ("GAME_REPLICATE_REMOVED".equals(replicaResponse)) {
                         out.writeObject("GAME_REMOVED_ON_REPLICA_PRIMARY_UNAVAILABLE");
@@ -336,32 +427,39 @@ public class Master_Actions extends Thread {
                 System.out.println("Master received enable request for: " + enableReq.getGameName());
 
                 enableReq.setIsReplicate(false);
+                int primaryIndex = getPrimaryWorkerIndex(enableReq.getGameName());
                 Object workerResponse = forwardEnableToWorker(enableReq);
 
                 if (Boolean.TRUE.equals(workerResponse)) {
-                    enableReq.setIsReplicate(true);
-                    Object replicaResponse = forwardEnableToWorker(enableReq);
-                    enableReq.setIsReplicate(false);
+                    boolean replicated = replicateToAllSuccessors(
+                            primaryIndex,
+                            enableReq,
+                            "Master forwarding enable request for '" + enableReq.getGameName()
+                                    + "' to successor worker ",
+                            response -> "GAME_REPLICATE_ENABLED".equals(response)
+                    );
 
-                    if ("GAME_REPLICATE_ENABLED".equals(replicaResponse)) {
+                    if (replicated) {
                         System.out.println("Game " + enableReq.getGameName()
                                 + " replicate enabled successfully!");
-                        out.writeObject("Game " + enableReq.getGameName() + " enabled succesfuly!");
                     } else {
                         System.out.println("WARNING: Game " + enableReq.getGameName()
-                                + " was enabled on primary, but replication failed. Response: "
-                                + replicaResponse);
-                        out.writeObject("GAME_ENABLED_ON_PRIMARY_BUT_REPLICATION_FAILED: "
-                                + replicaResponse);
+                                + " was enabled on primary, but no successor replica accepted it.");
                     }
+
+                    out.writeObject("Game " + enableReq.getGameName() + " enabled succesfuly!");
 
                 } else if (workerResponse == null) {
                     System.out.println("Primary worker unavailable while enabling "
-                            + enableReq.getGameName() + ". Trying successor replica...");
+                            + enableReq.getGameName() + ". Trying configured successor replicas...");
 
-                    enableReq.setIsReplicate(true);
-                    Object replicaResponse = forwardEnableToWorker(enableReq);
-                    enableReq.setIsReplicate(false);
+                    Object replicaResponse = sendToAllSuccessorsReturnFirstValid(
+                            primaryIndex,
+                            enableReq,
+                            "Master forwarding enable request for '" + enableReq.getGameName()
+                                    + "' to successor worker ",
+                            response -> "GAME_REPLICATE_ENABLED".equals(response)
+                    );
 
                     if ("GAME_REPLICATE_ENABLED".equals(replicaResponse)) {
                         out.writeObject("GAME_ENABLED_ON_REPLICA_PRIMARY_UNAVAILABLE");
@@ -401,17 +499,22 @@ public class Master_Actions extends Thread {
                 // 1. Πάρε balance από τον primary player worker.
                 // Αν ο primary worker έχει πέσει ή δεν έχει το balance, δοκίμασε το replica.
                 ShowBalanceRequest balanceReq = new ShowBalanceRequest(playReq.getPlayerId());
+                int balancePrimaryIndex = getPrimaryWorkerIndex(playReq.getPlayerId());
 
                 Object balanceObj = forwardShowBalanceToWorker(balanceReq);
 
                 boolean balanceReadFromReplica = false;
 
                 if (balanceObj == null || "PLAYER_BALANCE_NOT_FOUND".equals(balanceObj)) {
-                    System.out.println("Primary player worker did not return balance. Trying successor replica...");
+                    System.out.println("Primary player worker did not return balance. Trying configured successor replicas...");
 
-                    balanceReq.setIsReplicate(true);
-                    balanceObj = forwardShowBalanceToWorker(balanceReq);
-                    balanceReq.setIsReplicate(false);
+                    balanceObj = sendToFirstValidSuccessor(
+                            balancePrimaryIndex,
+                            balanceReq,
+                            "Master forwarding showBalance for player '" + playReq.getPlayerId()
+                                    + "' to successor worker ",
+                            response -> response instanceof Double
+                    );
 
                     balanceReadFromReplica = true;
                 }
@@ -441,19 +544,25 @@ public class Master_Actions extends Thread {
                 );
 
                 boolean playExecutedOnReplica = false;
+                int playReplicaIndex = -1;
+                int gamePrimaryIndex = getPrimaryWorkerIndex(playReq.getGameName());
 
                 if (playResponse == null || "GAME_NOT_FOUND".equals(playResponse)) {
-                    System.out.println("Primary game worker did not execute play. Trying successor replica...");
+                    System.out.println("Primary game worker did not execute play. Trying configured successor replicas...");
 
-                    playReq.setIsReplicate(true);
-
-                    playResponse = sendToSuccessorWorker(
+                    WorkerResponse playReplicaResponse = sendToFirstValidSuccessorWithIndex(
                             playReq.getGameName(),
                             playReq,
-                            "Master forwarding play request for game '" + playReq.getGameName() + "' to successor worker "
+                            "Master forwarding play request for game '" + playReq.getGameName()
+                                    + "' to successor worker ",
+                            response -> response instanceof Double
+                                    || (response instanceof PlayResponse
+                                            && !"GAME_NOT_FOUND".equals(
+                                                    ((PlayResponse) response).getMessage()))
                     );
 
-                    playReq.setIsReplicate(false);
+                    playResponse = playReplicaResponse == null ? null : playReplicaResponse.response;
+                    playReplicaIndex = playReplicaResponse == null ? -1 : playReplicaResponse.workerIndex;
 
                     playExecutedOnReplica = true;
                 }
@@ -490,28 +599,52 @@ public class Master_Actions extends Thread {
 
                 // 3. Κάνε replicate το bet ΜΟΝΟ αν το play έγινε στον primary.
                 // Αν το play έγινε ήδη στο replica, δεν το ξαναστέλνουμε στο ίδιο replica.
+                ReplicateBetRequest replicateBetReq = new ReplicateBetRequest(
+                        playReq.getPlayerId(),
+                        playReq.getGameName(),
+                        playReq.getAmount(),
+                        payout
+                );
+
                 if (!playExecutedOnReplica) {
-                    ReplicateBetRequest replicateBetReq = new ReplicateBetRequest(
-                            playReq.getPlayerId(),
-                            playReq.getGameName(),
-                            playReq.getAmount(),
-                            payout
+                    boolean replicated = replicateToAllSuccessors(
+                            gamePrimaryIndex,
+                            replicateBetReq,
+                            "Master forwarding replicated bet for '" + playReq.getGameName()
+                                    + "' to successor worker ",
+                            response -> "BET_REPLICATED".equals(response)
                     );
 
-                    Object replicateBetResponse = forwardReplicateBetToWorker(replicateBetReq);
-
-                    if ("BET_REPLICATED".equals(replicateBetResponse)) {
+                    if (replicated) {
                         System.out.println("Bet replicated successfully for game "
                                 + playReq.getGameName());
                     } else {
                         System.out.println("WARNING: Bet was stored on primary, but replication failed for game "
-                                + playReq.getGameName()
-                                + ". Response: " + replicateBetResponse);
+                                + playReq.getGameName());
                     }
                 } else {
                     System.out.println("Bet executed on replica for game "
                             + playReq.getGameName()
                             + " because the primary game worker was unavailable.");
+
+                    if (getSuccessorIndexes(gamePrimaryIndex).size() > 1) {
+                        boolean replicated = replicateToAllSuccessorsExcept(
+                                gamePrimaryIndex,
+                                playReplicaIndex,
+                                replicateBetReq,
+                                "Master forwarding replicated bet for '" + playReq.getGameName()
+                                        + "' to successor worker ",
+                                response -> "BET_REPLICATED".equals(response)
+                        );
+
+                        if (replicated) {
+                            System.out.println("Bet from replica play also replicated to other successors for game "
+                                    + playReq.getGameName());
+                        } else {
+                            System.out.println("WARNING: Bet executed on replica, but no additional successor accepted replication for game "
+                                    + playReq.getGameName());
+                        }
+                    }
                 }
 
                 // 4. Ενημέρωσε balance στον primary player worker.
@@ -525,19 +658,27 @@ public class Master_Actions extends Thread {
                 Object newBalanceObj;
 
                 if (balanceReadFromReplica) {
-                    updateReq.setIsReplicate(true);
-                    newBalanceObj = forwardUpdateBalanceToWorker(updateReq);
-                    updateReq.setIsReplicate(false);
+                    newBalanceObj = sendToAllSuccessorsReturnFirstValid(
+                            balancePrimaryIndex,
+                            updateReq,
+                            "Master forwarding replicated balance update for player '"
+                                    + playReq.getPlayerId() + "' to successor worker ",
+                            response -> response instanceof Double
+                    );
                 } else {
                     updateReq.setIsReplicate(false);
                     newBalanceObj = forwardUpdateBalanceToWorker(updateReq);
 
                     if (newBalanceObj == null || "PLAYER_BALANCE_NOT_FOUND".equals(newBalanceObj)) {
-                        System.out.println("Primary player worker did not update balance. Trying successor replica...");
+                        System.out.println("Primary player worker did not update balance. Trying configured successor replicas...");
 
-                        updateReq.setIsReplicate(true);
-                        newBalanceObj = forwardUpdateBalanceToWorker(updateReq);
-                        updateReq.setIsReplicate(false);
+                        newBalanceObj = sendToAllSuccessorsReturnFirstValid(
+                                balancePrimaryIndex,
+                                updateReq,
+                                "Master forwarding replicated balance update for player '"
+                                        + playReq.getPlayerId() + "' to successor worker ",
+                                response -> response instanceof Double
+                        );
 
                         balanceReadFromReplica = true;
                     }
@@ -554,17 +695,20 @@ public class Master_Actions extends Thread {
                 // 5. Κάνε replicate το νέο balance μόνο αν ενημερώθηκε ο primary.
                 // Αν ενημερώθηκε ήδη το replica επειδή είχε πέσει ο primary, δεν το ξαναστέλνουμε.
                 if (!balanceReadFromReplica) {
-                    updateReq.setIsReplicate(true);
-                    Object newBalanceObj2 = forwardUpdateBalanceToWorker(updateReq);
-                    updateReq.setIsReplicate(false);
+                    boolean replicated = replicateToAllSuccessors(
+                            balancePrimaryIndex,
+                            updateReq,
+                            "Master forwarding replicated balance update for player '"
+                                    + playReq.getPlayerId() + "' to successor worker ",
+                            response -> response instanceof Double
+                    );
 
-                    if (newBalanceObj2 instanceof Double) {
+                    if (replicated) {
                         System.out.println("Balance replicated successfully for player "
                                 + playReq.getPlayerId());
                     } else {
                         System.out.println("WARNING: Balance updated on primary, but replication failed for player "
-                                + playReq.getPlayerId()
-                                + ". Response: " + newBalanceObj2);
+                                + playReq.getPlayerId());
                     }
                 } else {
                     System.out.println("Balance updated on replica for player "
@@ -588,19 +732,29 @@ public class Master_Actions extends Thread {
 
                 System.out.println("Master received show balance request for player: "+ balanceReq.getPlayerId());
 
+                balanceReq.setIsReplicate(false);
                 Object workerResponse = forwardShowBalanceToWorker(balanceReq);
 
-                if (workerResponse != null) {
+                if (workerResponse instanceof Double) {
                     out.writeObject(workerResponse);
-                } else {
-                    balanceReq.setIsReplicate(true);
-                    Object workerResponse2 = forwardShowBalanceToWorker(balanceReq);
-                    if(workerResponse2 != null){
+                } else if (workerResponse == null || "PLAYER_BALANCE_NOT_FOUND".equals(workerResponse)) {
+                    System.out.println("Primary player worker did not return balance. Trying configured successor replicas...");
+
+                    Object workerResponse2 = sendToFirstValidSuccessor(
+                            balanceReq.getPlayerId(),
+                            balanceReq,
+                            "Master forwarding showBalance for player '" + balanceReq.getPlayerId()
+                                    + "' to successor worker ",
+                            response -> response instanceof Double
+                    );
+                    if(workerResponse2 instanceof Double){
                         out.writeObject(workerResponse2);
                     }
                     else{
-                        out.writeObject("FAILED_TO_GET_BALANCE");
+                        out.writeObject(workerResponse == null ? "FAILED_TO_GET_BALANCE" : workerResponse);
                     }                    
+                } else {
+                    out.writeObject(workerResponse);
                 }
 
                 out.flush();
@@ -616,32 +770,39 @@ public class Master_Actions extends Thread {
                 System.out.println("Tokens = " + addReq.getTokens());
 
                 addReq.setIsReplicate(false);
+                int primaryIndex = getPrimaryWorkerIndex(addReq.getPlayerId());
                 Object workerResponse = forwardAddBalanceToWorker(addReq);
 
                 if (workerResponse instanceof Double) {
-                    addReq.setIsReplicate(true);
-                    Object replicaResponse = forwardAddBalanceToWorker(addReq);
-                    addReq.setIsReplicate(false);
+                    boolean replicated = replicateToAllSuccessors(
+                            primaryIndex,
+                            addReq,
+                            "Master forwarding addBalance for player '" + addReq.getPlayerId()
+                                    + "' to successor worker ",
+                            response -> response instanceof Double
+                    );
 
-                    if (replicaResponse instanceof Double) {
+                    if (replicated) {
                         System.out.println("Player " + addReq.getPlayerId()
                                 + " balance replicate updated!");
-                        out.writeObject(workerResponse);
                     } else {
                         System.out.println("WARNING: Balance was updated on primary, but replication failed for player "
-                                + addReq.getPlayerId()
-                                + ". Response: " + replicaResponse);
-                        out.writeObject("ADD_BALANCE_UPDATED_ON_PRIMARY_BUT_REPLICATION_FAILED: "
-                                + replicaResponse);
+                                + addReq.getPlayerId());
                     }
+
+                    out.writeObject(workerResponse);
 
                 } else if (workerResponse == null) {
                     System.out.println("Primary player worker unavailable while adding balance for "
-                            + addReq.getPlayerId() + ". Trying successor replica...");
+                            + addReq.getPlayerId() + ". Trying configured successor replicas...");
 
-                    addReq.setIsReplicate(true);
-                    Object replicaResponse = forwardAddBalanceToWorker(addReq);
-                    addReq.setIsReplicate(false);
+                    Object replicaResponse = sendToAllSuccessorsReturnFirstValid(
+                            primaryIndex,
+                            addReq,
+                            "Master forwarding addBalance for player '" + addReq.getPlayerId()
+                                    + "' to successor worker ",
+                            response -> response instanceof Double
+                    );
 
                     if (replicaResponse instanceof Double) {
                         out.writeObject(replicaResponse);
@@ -674,19 +835,24 @@ public class Master_Actions extends Thread {
                 if (workerResponse instanceof Set<?>) {
                     out.writeObject(workerResponse);
 
-                } else if (workerResponse == null) {
+                } else if (workerResponse == null || "PLAYER_NOT_FOUND".equals(workerResponse)) {
                     System.out.println("Primary player worker unavailable while getting favorites for "
-                            + favoritesReq.getPlayerId() + ". Trying successor replica...");
+                            + favoritesReq.getPlayerId() + ". Trying configured successor replicas...");
 
-                    favoritesReq.setIsReplicate(true);
-                    Object replicaResponse = forwardGetFavoritesToWorker(favoritesReq);
-                    favoritesReq.setIsReplicate(false);
+                    Object replicaResponse = sendToFirstValidSuccessor(
+                            favoritesReq.getPlayerId(),
+                            favoritesReq,
+                            "Master forwarding get favorites for player '" + favoritesReq.getPlayerId()
+                                    + "' to successor worker ",
+                            response -> response instanceof Set<?>
+                    );
 
                     if (replicaResponse instanceof Set<?>) {
                         out.writeObject(replicaResponse);
                     } else {
-                        out.writeObject("FAILED_TO_GET_FAVORITES: primaryResponse=null, replicaResponse="
-                                + replicaResponse);
+                        out.writeObject(workerResponse == null
+                                ? "FAILED_TO_GET_FAVORITES: primaryResponse=null, replicaResponse=" + replicaResponse
+                                : workerResponse);
                     }
 
                 } else {
@@ -707,28 +873,39 @@ public class Master_Actions extends Thread {
                 System.out.println("Favorite = " + favoriteReq.shouldBeFavorite());
 
                 favoriteReq.setIsReplicate(false);
+                String favoriteRouteKey = favoriteReq.getPlayerId() == null
+                        ? ""
+                        : favoriteReq.getPlayerId().trim();
+                int primaryIndex = favoriteRouteKey.isEmpty() ? -1 : getPrimaryWorkerIndex(favoriteRouteKey);
                 Object workerResponse = forwardFavoriteGameToWorker(favoriteReq);
 
                 if (isFavoriteResponse(workerResponse)) {
-                    favoriteReq.setIsReplicate(true);
-                    Object replicaResponse = forwardFavoriteGameToWorker(favoriteReq);
-                    favoriteReq.setIsReplicate(false);
+                    boolean replicated = replicateToAllSuccessors(
+                            primaryIndex,
+                            favoriteReq,
+                            "Master forwarding favorite update for player '" + favoriteRouteKey
+                                    + "' to successor worker ",
+                            response -> isFavoriteResponse(response)
+                    );
 
-                    if (!isFavoriteResponse(replicaResponse)) {
+                    if (!replicated) {
                         System.out.println("WARNING: Favorite was updated on primary, but replication failed for player "
-                                + favoriteReq.getPlayerId()
-                                + ". Response: " + replicaResponse);
+                                + favoriteReq.getPlayerId());
                     }
 
                     out.writeObject(workerResponse);
 
                 } else if (workerResponse == null) {
                     System.out.println("Primary player worker unavailable while updating favorite for "
-                            + favoriteReq.getPlayerId() + ". Trying successor replica...");
+                            + favoriteReq.getPlayerId() + ". Trying configured successor replicas...");
 
-                    favoriteReq.setIsReplicate(true);
-                    Object replicaResponse = forwardFavoriteGameToWorker(favoriteReq);
-                    favoriteReq.setIsReplicate(false);
+                    Object replicaResponse = sendToAllSuccessorsReturnFirstValid(
+                            primaryIndex,
+                            favoriteReq,
+                            "Master forwarding favorite update for player '" + favoriteRouteKey
+                                    + "' to successor worker ",
+                            response -> isFavoriteResponse(response)
+                    );
 
                     if (isFavoriteResponse(replicaResponse)) {
                         out.writeObject(replicaResponse);
@@ -755,32 +932,39 @@ public class Master_Actions extends Thread {
                 System.out.println("Rating = " + rateReq.getRating());
 
                 rateReq.setIsReplicate(false);
+                int primaryIndex = getPrimaryWorkerIndex(rateReq.getGameName());
                 Object workerResponse = forwardRateToWorker(rateReq);
 
                 if (workerResponse instanceof Double) {
-                    rateReq.setIsReplicate(true);
-                    Object replicaResponse = forwardRateToWorker(rateReq);
-                    rateReq.setIsReplicate(false);
+                    boolean replicated = replicateToAllSuccessors(
+                            primaryIndex,
+                            rateReq,
+                            "Master forwarding rate request for '" + rateReq.getGameName()
+                                    + "' to successor worker ",
+                            response -> response instanceof Double
+                    );
 
-                    if (replicaResponse instanceof Double) {
+                    if (replicated) {
                         System.out.println("Game " + rateReq.getGameName()
                                 + " rate replicate updated!");
-                        out.writeObject(workerResponse);
                     } else {
                         System.out.println("WARNING: Rating was updated on primary, but replication failed for game "
-                                + rateReq.getGameName()
-                                + ". Response: " + replicaResponse);
-                        out.writeObject("RATE_UPDATED_ON_PRIMARY_BUT_REPLICATION_FAILED: "
-                                + replicaResponse);
+                                + rateReq.getGameName());
                     }
+
+                    out.writeObject(workerResponse);
 
                 } else if (workerResponse == null) {
                     System.out.println("Primary game worker unavailable while rating "
-                            + rateReq.getGameName() + ". Trying successor replica...");
+                            + rateReq.getGameName() + ". Trying configured successor replicas...");
 
-                    rateReq.setIsReplicate(true);
-                    Object replicaResponse = forwardRateToWorker(rateReq);
-                    rateReq.setIsReplicate(false);
+                    Object replicaResponse = sendToAllSuccessorsReturnFirstValid(
+                            primaryIndex,
+                            rateReq,
+                            "Master forwarding rate request for '" + rateReq.getGameName()
+                                    + "' to successor worker ",
+                            response -> response instanceof Double
+                    );
 
                     if (replicaResponse instanceof Double) {
                         out.writeObject(replicaResponse);
@@ -824,34 +1008,41 @@ public class Master_Actions extends Thread {
                         + updateReq.getGameName());
 
                 updateReq.setIsReplicate(false);
+                int primaryIndex = getPrimaryWorkerIndex(updateReq.getGameName());
                 Object workerResponse = forwardRiskToWorker(updateReq);
 
                 if (workerResponse instanceof String
                         && ((String) workerResponse).startsWith("Risk of game '")) {
 
-                    updateReq.setIsReplicate(true);
-                    Object replicaResponse = forwardRiskToWorker(updateReq);
-                    updateReq.setIsReplicate(false);
+                    boolean replicated = replicateToAllSuccessors(
+                            primaryIndex,
+                            updateReq,
+                            "Master forwarding update risk request for '" + updateReq.getGameName()
+                                    + "' to successor worker ",
+                            response -> "REPLICATE_GAME_RISK_UPDATED".equals(response)
+                    );
 
-                    if ("REPLICATE_GAME_RISK_UPDATED".equals(replicaResponse)) {
+                    if (replicated) {
                         System.out.println("Game " + updateReq.getGameName()
                                 + " risk replicate updated!");
-                        out.writeObject(workerResponse);
                     } else {
                         System.out.println("WARNING: Risk was updated on primary, but replication failed for game "
-                                + updateReq.getGameName()
-                                + ". Response: " + replicaResponse);
-                        out.writeObject("RISK_UPDATED_ON_PRIMARY_BUT_REPLICATION_FAILED: "
-                                + replicaResponse);
+                                + updateReq.getGameName());
                     }
+
+                    out.writeObject(workerResponse);
 
                 } else if (workerResponse == null) {
                     System.out.println("Primary game worker unavailable while updating risk for "
-                            + updateReq.getGameName() + ". Trying successor replica...");
+                            + updateReq.getGameName() + ". Trying configured successor replicas...");
 
-                    updateReq.setIsReplicate(true);
-                    Object replicaResponse = forwardRiskToWorker(updateReq);
-                    updateReq.setIsReplicate(false);
+                    Object replicaResponse = sendToAllSuccessorsReturnFirstValid(
+                            primaryIndex,
+                            updateReq,
+                            "Master forwarding update risk request for '" + updateReq.getGameName()
+                                    + "' to successor worker ",
+                            response -> "REPLICATE_GAME_RISK_UPDATED".equals(response)
+                    );
 
                     if ("REPLICATE_GAME_RISK_UPDATED".equals(replicaResponse)) {
                         out.writeObject("RISK_UPDATED_ON_REPLICA_PRIMARY_UNAVAILABLE");
@@ -882,34 +1073,41 @@ public class Master_Actions extends Thread {
                         + betReq.getGameName());
 
                 betReq.setIsReplicate(false);
+                int primaryIndex = getPrimaryWorkerIndex(betReq.getGameName());
                 Object workerResponse = sendNewBetRequestToWorker(betReq);
 
                 if (workerResponse instanceof String
                         && ((String) workerResponse).startsWith("Bet of game '")) {
 
-                    betReq.setIsReplicate(true);
-                    Object replicaResponse = sendNewBetRequestToWorker(betReq);
-                    betReq.setIsReplicate(false);
+                    boolean replicated = replicateToAllSuccessors(
+                            primaryIndex,
+                            betReq,
+                            "Master forwarding update bet request for '" + betReq.getGameName()
+                                    + "' to successor worker ",
+                            response -> "REPLICATE_GAME_BET_UPDATED".equals(response)
+                    );
 
-                    if ("REPLICATE_GAME_BET_UPDATED".equals(replicaResponse)) {
+                    if (replicated) {
                         System.out.println("Game " + betReq.getGameName()
                                 + " bet replicate updated!");
-                        out.writeObject(workerResponse);
                     } else {
                         System.out.println("WARNING: Bet limits were updated on primary, but replication failed for game "
-                                + betReq.getGameName()
-                                + ". Response: " + replicaResponse);
-                        out.writeObject("BET_UPDATED_ON_PRIMARY_BUT_REPLICATION_FAILED: "
-                                + replicaResponse);
+                                + betReq.getGameName());
                     }
+
+                    out.writeObject(workerResponse);
 
                 } else if (workerResponse == null) {
                     System.out.println("Primary game worker unavailable while updating bet limits for "
-                            + betReq.getGameName() + ". Trying successor replica...");
+                            + betReq.getGameName() + ". Trying configured successor replicas...");
 
-                    betReq.setIsReplicate(true);
-                    Object replicaResponse = sendNewBetRequestToWorker(betReq);
-                    betReq.setIsReplicate(false);
+                    Object replicaResponse = sendToAllSuccessorsReturnFirstValid(
+                            primaryIndex,
+                            betReq,
+                            "Master forwarding update bet request for '" + betReq.getGameName()
+                                    + "' to successor worker ",
+                            response -> "REPLICATE_GAME_BET_UPDATED".equals(response)
+                    );
 
                     if ("REPLICATE_GAME_BET_UPDATED".equals(replicaResponse)) {
                         out.writeObject("BET_UPDATED_ON_REPLICA_PRIMARY_UNAVAILABLE");
@@ -1030,15 +1228,20 @@ public class Master_Actions extends Thread {
         }
 
         ShowBalanceRequest balanceReq = new ShowBalanceRequest(minesReq.getPlayerId());
+        int balancePrimaryIndex = getPrimaryWorkerIndex(minesReq.getPlayerId());
         Object balanceObj = forwardShowBalanceToWorker(balanceReq);
         boolean balanceReadFromReplica = false;
 
         if (balanceObj == null || "PLAYER_BALANCE_NOT_FOUND".equals(balanceObj)) {
-            System.out.println("Primary player worker did not return balance. Trying successor replica...");
+            System.out.println("Primary player worker did not return balance. Trying configured successor replicas...");
 
-            balanceReq.setIsReplicate(true);
-            balanceObj = forwardShowBalanceToWorker(balanceReq);
-            balanceReq.setIsReplicate(false);
+            balanceObj = sendToFirstValidSuccessor(
+                    balancePrimaryIndex,
+                    balanceReq,
+                    "Master forwarding showBalance for player '" + minesReq.getPlayerId()
+                            + "' to successor worker ",
+                    response -> response instanceof Double
+            );
 
             balanceReadFromReplica = true;
         }
@@ -1067,17 +1270,22 @@ public class Master_Actions extends Thread {
         );
 
         boolean playExecutedOnReplica = false;
+        int playReplicaIndex = -1;
+        int gamePrimaryIndex = getPrimaryWorkerIndex(minesReq.getGameName());
 
         if (minesResponseObj == null) {
-            System.out.println("Primary game worker did not execute Mines play. Trying successor replica...");
+            System.out.println("Primary game worker did not execute Mines play. Trying configured successor replicas...");
 
-            minesReq.setIsReplicate(true);
-            minesResponseObj = sendToSuccessorWorker(
+            WorkerResponse minesReplicaResponse = sendToFirstValidSuccessorWithIndex(
                     minesReq.getGameName(),
                     minesReq,
-                    "Master forwarding Mines play request for game '" + minesReq.getGameName() + "' to successor worker "
+                    "Master forwarding Mines play request for game '" + minesReq.getGameName()
+                            + "' to successor worker ",
+                    response -> response instanceof MinesPlayResponse
+                            && !"GAME_NOT_FOUND".equals(((MinesPlayResponse) response).getMessage())
             );
-            minesReq.setIsReplicate(false);
+            minesResponseObj = minesReplicaResponse == null ? null : minesReplicaResponse.response;
+            playReplicaIndex = minesReplicaResponse == null ? -1 : minesReplicaResponse.workerIndex;
 
             playExecutedOnReplica = true;
         }
@@ -1093,15 +1301,18 @@ public class Master_Actions extends Thread {
 
         if (!minesResponse.isSuccess()) {
             if (!playExecutedOnReplica && "GAME_NOT_FOUND".equals(minesResponse.getMessage())) {
-                System.out.println("Primary game worker returned GAME_NOT_FOUND for Mines. Trying successor replica...");
+                System.out.println("Primary game worker returned GAME_NOT_FOUND for Mines. Trying configured successor replicas...");
 
-                minesReq.setIsReplicate(true);
-                minesResponseObj = sendToSuccessorWorker(
+                WorkerResponse minesReplicaResponse = sendToFirstValidSuccessorWithIndex(
                         minesReq.getGameName(),
                         minesReq,
-                        "Master forwarding Mines play request for game '" + minesReq.getGameName() + "' to successor worker "
+                        "Master forwarding Mines play request for game '" + minesReq.getGameName()
+                                + "' to successor worker ",
+                        response -> response instanceof MinesPlayResponse
+                                && !"GAME_NOT_FOUND".equals(((MinesPlayResponse) response).getMessage())
                 );
-                minesReq.setIsReplicate(false);
+                minesResponseObj = minesReplicaResponse == null ? null : minesReplicaResponse.response;
+                playReplicaIndex = minesReplicaResponse == null ? -1 : minesReplicaResponse.workerIndex;
 
                 playExecutedOnReplica = true;
 
@@ -1119,28 +1330,52 @@ public class Master_Actions extends Thread {
 
         double payout = minesResponse.getPayout();
 
+        ReplicateBetRequest replicateBetReq = new ReplicateBetRequest(
+                minesReq.getPlayerId(),
+                minesReq.getGameName(),
+                minesReq.getAmount(),
+                payout
+        );
+
         if (!playExecutedOnReplica) {
-            ReplicateBetRequest replicateBetReq = new ReplicateBetRequest(
-                    minesReq.getPlayerId(),
-                    minesReq.getGameName(),
-                    minesReq.getAmount(),
-                    payout
+            boolean replicated = replicateToAllSuccessors(
+                    gamePrimaryIndex,
+                    replicateBetReq,
+                    "Master forwarding replicated bet for '" + minesReq.getGameName()
+                            + "' to successor worker ",
+                    response -> "BET_REPLICATED".equals(response)
             );
 
-            Object replicateBetResponse = forwardReplicateBetToWorker(replicateBetReq);
-
-            if ("BET_REPLICATED".equals(replicateBetResponse)) {
+            if (replicated) {
                 System.out.println("Mines bet replicated successfully for game "
                         + minesReq.getGameName());
             } else {
                 System.out.println("WARNING: Mines bet was stored on primary, but replication failed for game "
-                        + minesReq.getGameName()
-                        + ". Response: " + replicateBetResponse);
+                        + minesReq.getGameName());
             }
         } else {
             System.out.println("Mines bet executed on replica for game "
                     + minesReq.getGameName()
                     + " because the primary game worker was unavailable.");
+
+            if (getSuccessorIndexes(gamePrimaryIndex).size() > 1) {
+                boolean replicated = replicateToAllSuccessorsExcept(
+                        gamePrimaryIndex,
+                        playReplicaIndex,
+                        replicateBetReq,
+                        "Master forwarding replicated bet for '" + minesReq.getGameName()
+                                + "' to successor worker ",
+                        response -> "BET_REPLICATED".equals(response)
+                );
+
+                if (replicated) {
+                    System.out.println("Mines bet from replica play also replicated to other successors for game "
+                            + minesReq.getGameName());
+                } else {
+                    System.out.println("WARNING: Mines bet executed on replica, but no additional successor accepted replication for game "
+                            + minesReq.getGameName());
+                }
+            }
         }
 
         UpdateBalanceRequest updateReq = new UpdateBalanceRequest(
@@ -1152,19 +1387,27 @@ public class Master_Actions extends Thread {
         Object newBalanceObj;
 
         if (balanceReadFromReplica) {
-            updateReq.setIsReplicate(true);
-            newBalanceObj = forwardUpdateBalanceToWorker(updateReq);
-            updateReq.setIsReplicate(false);
+            newBalanceObj = sendToAllSuccessorsReturnFirstValid(
+                    balancePrimaryIndex,
+                    updateReq,
+                    "Master forwarding replicated balance update for player '"
+                            + minesReq.getPlayerId() + "' to successor worker ",
+                    response -> response instanceof Double
+            );
         } else {
             updateReq.setIsReplicate(false);
             newBalanceObj = forwardUpdateBalanceToWorker(updateReq);
 
             if (newBalanceObj == null || "PLAYER_BALANCE_NOT_FOUND".equals(newBalanceObj)) {
-                System.out.println("Primary player worker did not update Mines balance. Trying successor replica...");
+                System.out.println("Primary player worker did not update Mines balance. Trying configured successor replicas...");
 
-                updateReq.setIsReplicate(true);
-                newBalanceObj = forwardUpdateBalanceToWorker(updateReq);
-                updateReq.setIsReplicate(false);
+                newBalanceObj = sendToAllSuccessorsReturnFirstValid(
+                        balancePrimaryIndex,
+                        updateReq,
+                        "Master forwarding replicated balance update for player '"
+                                + minesReq.getPlayerId() + "' to successor worker ",
+                        response -> response instanceof Double
+                );
 
                 balanceReadFromReplica = true;
             }
@@ -1179,17 +1422,20 @@ public class Master_Actions extends Thread {
         double newBalance = (Double) newBalanceObj;
 
         if (!balanceReadFromReplica) {
-            updateReq.setIsReplicate(true);
-            Object replicaBalanceResponse = forwardUpdateBalanceToWorker(updateReq);
-            updateReq.setIsReplicate(false);
+            boolean replicated = replicateToAllSuccessors(
+                    balancePrimaryIndex,
+                    updateReq,
+                    "Master forwarding replicated balance update for player '"
+                            + minesReq.getPlayerId() + "' to successor worker ",
+                    response -> response instanceof Double
+            );
 
-            if (replicaBalanceResponse instanceof Double) {
+            if (replicated) {
                 System.out.println("Mines balance replicated successfully for player "
                         + minesReq.getPlayerId());
             } else {
                 System.out.println("WARNING: Mines balance updated on primary, but replication failed for player "
-                        + minesReq.getPlayerId()
-                        + ". Response: " + replicaBalanceResponse);
+                        + minesReq.getPlayerId());
             }
         } else {
             System.out.println("Mines balance updated on replica for player "
@@ -1209,10 +1455,6 @@ public class Master_Actions extends Thread {
 
     private Object forwardRegisterToWorker(RegisterRequest request) {
         String username = request.getUsername();
-        if(request.getIsReplicate()){
-            return sendToSuccessorWorker(username, request,
-                "Master forwarding register request for username '" + username + "' to successor worker ");
-        }
         return sendToRoutedWorker(username, request,
                 "Master forwarding register request for username '" + username + "' to worker ");
     }
@@ -1220,10 +1462,6 @@ public class Master_Actions extends Thread {
     // Στέλνει login request στον worker που αντιστοιχεί στο username
     private Object forwardLoginToWorker(LoginRequest request) {
         String username = request.getUsername();
-        if(request.getIsReplicate()){
-            return sendToSuccessorWorker(username, request,
-                "Master forwarding login request for username '" + username + "' to successor worker ");
-        }
         return sendToRoutedWorker(username, request,
                 "Master forwarding login request for username '" + username + "' to worker ");
     }
@@ -1242,27 +1480,148 @@ public class Master_Actions extends Thread {
     }
 
     // Βρίσκει τον successor του primary worker κυκλικά
-    private int getSuccessorWorkerIndex(String routeKey) {
-        int primaryIndex = getPrimaryWorkerIndex(routeKey);
-        return (primaryIndex + 1) % MasterServer.getNumberOfWorkers();
-    }
+    private List<Integer> getSuccessorIndexes(int primaryIndex) {
+        int numberOfWorkers = MasterServer.getNumberOfWorkers();
+        int successorCount = Math.min(
+                RuntimeConfig.getWorkerSuccessorCount(),
+                Math.max(0, numberOfWorkers - 1)
+        );
 
-    private int getSuccessorIndex(int workerIndex) {
-        return (workerIndex + 1) % MasterServer.getNumberOfWorkers();
+        List<Integer> successors = new ArrayList<>();
+        for (int distance = 1; distance <= successorCount; distance++) {
+            int successorIndex = Math.floorMod(primaryIndex + distance, numberOfWorkers);
+            if (successorIndex != primaryIndex) {
+                successors.add(successorIndex);
+            }
+        }
+        return successors;
     }
     
-    private int getPredecessorIndex(int workerIndex) {
-        return (workerIndex - 1 + MasterServer.getNumberOfWorkers()) % MasterServer.getNumberOfWorkers();
-    }
-
     // Στέλνει request στον primary worker που αντιστοιχεί στο routeKey
     private Object sendToRoutedWorker(String routeKey, Object request, String logPrefix) {
         return sendToWorkerAtIndex(getPrimaryWorkerIndex(routeKey), request, logPrefix);
     }
 
     // Στέλνει request στον successor worker του primary που αντιστοιχεί στο routeKey
-    private Object sendToSuccessorWorker(String routeKey, Object request, String logPrefix) {
-        return sendToWorkerAtIndex(getSuccessorWorkerIndex(routeKey), request, logPrefix);
+    private Object sendToFirstValidSuccessor(String routeKey, Object request, String logPrefix,
+                                             ResponseValidator validator) {
+        int primaryIndex = getPrimaryWorkerIndex(routeKey);
+        return sendToFirstValidSuccessor(primaryIndex, request, logPrefix, validator);
+    }
+
+    private Object sendToFirstValidSuccessor(int primaryIndex, Object request, String logPrefix,
+                                             ResponseValidator validator) {
+        WorkerResponse result = sendToFirstValidSuccessorWithIndex(
+                primaryIndex,
+                request,
+                logPrefix,
+                validator
+        );
+        return result == null ? null : result.response;
+    }
+
+    private WorkerResponse sendToFirstValidSuccessorWithIndex(String routeKey, Object request, String logPrefix,
+                                                              ResponseValidator validator) {
+        return sendToFirstValidSuccessorWithIndex(
+                getPrimaryWorkerIndex(routeKey),
+                request,
+                logPrefix,
+                validator
+        );
+    }
+
+    private WorkerResponse sendToFirstValidSuccessorWithIndex(int primaryIndex, Object request, String logPrefix,
+                                                              ResponseValidator validator) {
+        for (int successorIndex : getSuccessorIndexes(primaryIndex)) {
+            Object response = sendToReplicaWorkerAtIndex(successorIndex, primaryIndex, request, logPrefix);
+            if (validator.isValid(response)) {
+                return new WorkerResponse(successorIndex, response);
+            }
+
+            log("Replica fallback for primary worker " + primaryIndex
+                    + " via successor worker " + successorIndex
+                    + " did not return a valid response: " + response);
+        }
+        return null;
+    }
+
+    private Object sendToAllSuccessorsReturnFirstValid(String routeKey, Object request, String logPrefix,
+                                                       ResponseValidator validator) {
+        return sendToAllSuccessorsReturnFirstValid(
+                getPrimaryWorkerIndex(routeKey),
+                request,
+                logPrefix,
+                validator
+        );
+    }
+
+    private Object sendToAllSuccessorsReturnFirstValid(int primaryIndex, Object request, String logPrefix,
+                                                       ResponseValidator validator) {
+        Object firstValidResponse = null;
+
+        for (int successorIndex : getSuccessorIndexes(primaryIndex)) {
+            Object response = sendToReplicaWorkerAtIndex(successorIndex, primaryIndex, request, logPrefix);
+            if (validator.isValid(response)) {
+                if (firstValidResponse == null) {
+                    firstValidResponse = response;
+                }
+            } else {
+                log("WARNING: Primary-down replica write for primary worker " + primaryIndex
+                        + " to successor worker " + successorIndex
+                        + " failed. Response: " + response);
+            }
+        }
+
+        return firstValidResponse;
+    }
+
+    private boolean replicateToAllSuccessors(String routeKey, Object request, String logPrefix,
+                                             ResponseValidator validator) {
+        return replicateToAllSuccessors(getPrimaryWorkerIndex(routeKey), request, logPrefix, validator);
+    }
+
+    private boolean replicateToAllSuccessors(int primaryIndex, Object request, String logPrefix,
+                                             ResponseValidator validator) {
+        return replicateToSuccessors(primaryIndex, -1, request, logPrefix, validator);
+    }
+
+    private boolean replicateToAllSuccessorsExcept(int primaryIndex, int excludedSuccessorIndex,
+                                                   Object request, String logPrefix,
+                                                   ResponseValidator validator) {
+        return replicateToSuccessors(primaryIndex, excludedSuccessorIndex, request, logPrefix, validator);
+    }
+
+    private boolean replicateToSuccessors(int primaryIndex, int excludedSuccessorIndex, Object request,
+                                          String logPrefix, ResponseValidator validator) {
+        boolean atLeastOneSuccess = false;
+
+        for (int successorIndex : getSuccessorIndexes(primaryIndex)) {
+            if (successorIndex == excludedSuccessorIndex) {
+                continue;
+            }
+
+            Object response = sendToReplicaWorkerAtIndex(successorIndex, primaryIndex, request, logPrefix);
+            if (validator.isValid(response)) {
+                atLeastOneSuccess = true;
+            } else {
+                log("WARNING: Replication for primary worker " + primaryIndex
+                        + " to successor worker " + successorIndex
+                        + " failed. Response: " + response);
+            }
+        }
+
+        return atLeastOneSuccess;
+    }
+
+    private Object sendToReplicaWorkerAtIndex(int successorIndex, int primaryIndex, Object request,
+                                              String logPrefix) {
+        setIsReplicateIfSupported(request, true);
+        setReplicaOwnerIndexIfSupported(request, primaryIndex);
+        try {
+            return sendToWorkerAtIndex(successorIndex, request, logPrefix);
+        } finally {
+            clearReplicaRoutingIfSupported(request);
+        }
     }
 
     // Στέλνει request σε συγκεκριμένο worker index
@@ -1275,24 +1634,163 @@ public class Master_Actions extends Thread {
     }
 
     private Object forwardRecoverToWorker(RecoveryRequest request){
-        int successorIndex = (request.getWorkerIndex() + 1) % MasterServer.getNumberOfWorkers();
-        return sendToWorkerAtIndex(successorIndex,request,
-            "Master forwarding recovery request to successor worker");
+        return recoverWorkerData(request.getWorkerIndex());
     }
 
-    private Object forwardRecoverToPredecessorWorker(RecoveryRequest request){
-        int predecessorIndex = getPredecessorIndex(request.getWorkerIndex());
-        return sendToWorkerAtIndex(predecessorIndex,request,
-            "Master forwarding recovery request to predecessor worker");
+    private Object finalizeRecoveredWorkerData(RecoveryRequest request){
+        syncRecoveredPrimaryToSuccessors(request.getWorkerIndex(), request);
+        request.setMode(RecoveryRequest.Mode.RECOVER_WORKER);
+        request.setRecovered(true);
+        return request;
+    }
+
+    private RecoveryRequest recoverWorkerData(int recoveringWorkerIndex) {
+        RecoveryRequest primarySnapshot = fetchReplicaSnapshotForOwner(recoveringWorkerIndex, -1);
+        if (primarySnapshot == null) {
+            System.out.println("Primary recovery failed for worker " + recoveringWorkerIndex
+                    + ": no configured successor returned owner bucket "
+                    + recoveringWorkerIndex);
+            return null;
+        }
+
+        RecoveryRequest recoveredData = new RecoveryRequest(recoveringWorkerIndex);
+        recoveredData.setMode(RecoveryRequest.Mode.RECOVER_WORKER);
+        recoveredData.setOwnerIndex(recoveringWorkerIndex);
+        copyPrimarySnapshot(recoveredData, primarySnapshot);
+        recoveredData.setRecovered(true);
+
+        for (int ownerIndex : getReplicaOwnerIndexesForWorker(recoveringWorkerIndex)) {
+            RecoveryRequest ownerSnapshot = fetchPrimaryOrReplicaSnapshotForOwner(
+                    ownerIndex,
+                    recoveringWorkerIndex
+            );
+
+            if (ownerSnapshot == null) {
+                System.out.println("WARNING: Worker " + recoveringWorkerIndex
+                        + " could not rebuild replica bucket for owner " + ownerIndex
+                        + ". Starting degraded for that bucket.");
+                continue;
+            }
+
+            recoveredData.putReplicaBucket(ownerIndex, ownerSnapshot);
+            System.out.println("Recovered replica bucket for worker " + recoveringWorkerIndex
+                    + " owner " + ownerIndex
+                    + " games=" + ownerSnapshot.getGames().size()
+                    + " balances=" + ownerSnapshot.getPlayerBalances().size());
+        }
+
+        return recoveredData;
+    }
+
+    private RecoveryRequest fetchPrimaryOrReplicaSnapshotForOwner(int ownerIndex, int recoveringWorkerIndex) {
+        if (ownerIndex != recoveringWorkerIndex) {
+            RecoveryRequest primarySnapshot = requestRecoverySnapshotFromWorker(
+                    ownerIndex,
+                    RecoveryRequest.Mode.GET_PRIMARY_SNAPSHOT,
+                    ownerIndex,
+                    "Master requesting primary snapshot for owner " + ownerIndex + " from worker "
+            );
+
+            if (primarySnapshot != null) {
+                return primarySnapshot;
+            }
+        }
+
+        return fetchReplicaSnapshotForOwner(ownerIndex, recoveringWorkerIndex);
+    }
+
+    private RecoveryRequest fetchReplicaSnapshotForOwner(int ownerIndex, int skipWorkerIndex) {
+        for (int successorIndex : getSuccessorIndexes(ownerIndex)) {
+            if (successorIndex == skipWorkerIndex) {
+                continue;
+            }
+
+            RecoveryRequest snapshot = requestRecoverySnapshotFromWorker(
+                    successorIndex,
+                    RecoveryRequest.Mode.GET_REPLICA_OF_OWNER,
+                    ownerIndex,
+                    "Master requesting replica bucket for owner " + ownerIndex + " from worker "
+            );
+
+            if (snapshot != null) {
+                return snapshot;
+            }
+        }
+
+        return null;
+    }
+
+    private RecoveryRequest requestRecoverySnapshotFromWorker(int workerIndex, RecoveryRequest.Mode mode,
+                                                              int ownerIndex, String logPrefix) {
+        RecoveryRequest request = new RecoveryRequest(ownerIndex);
+        request.setMode(mode);
+        request.setOwnerIndex(ownerIndex);
+        request.setRecovered(false);
+
+        Object response = sendToWorkerAtIndex(workerIndex, request, logPrefix);
+        if (response instanceof RecoveryRequest && ((RecoveryRequest) response).getRecovered()) {
+            return (RecoveryRequest) response;
+        }
+
+        System.out.println("Recovery request " + mode + " for owner " + ownerIndex
+                + " from worker " + workerIndex
+                + " did not return a valid snapshot. Response: " + response);
+        return null;
+    }
+
+    private void syncRecoveredPrimaryToSuccessors(int ownerIndex, RecoveryRequest primarySnapshot) {
+        for (int successorIndex : getSuccessorIndexes(ownerIndex)) {
+            RecoveryRequest syncRequest = new RecoveryRequest(ownerIndex);
+            syncRequest.setMode(RecoveryRequest.Mode.APPLY_REPLICA_BUCKET);
+            syncRequest.setOwnerIndex(ownerIndex);
+            copyPrimarySnapshot(syncRequest, primarySnapshot);
+
+            Object response = sendToWorkerAtIndex(
+                    successorIndex,
+                    syncRequest,
+                    "Master syncing recovered primary bucket for owner " + ownerIndex
+                            + " to successor worker "
+            );
+
+            if (response instanceof RecoveryRequest
+                    && ((RecoveryRequest) response).getRecovered()) {
+                System.out.println("Recovery re-sync for owner " + ownerIndex
+                        + " applied on successor worker " + successorIndex);
+            } else {
+                System.out.println("WARNING: Recovery re-sync for owner " + ownerIndex
+                        + " failed on successor worker " + successorIndex
+                        + ". Response: " + response);
+            }
+        }
+    }
+
+    private List<Integer> getReplicaOwnerIndexesForWorker(int workerIndex) {
+        int numberOfWorkers = MasterServer.getNumberOfWorkers();
+        int ownerCount = Math.min(
+                RuntimeConfig.getWorkerSuccessorCount(),
+                Math.max(0, numberOfWorkers - 1)
+        );
+
+        List<Integer> ownerIndexes = new ArrayList<>();
+        for (int distance = 1; distance <= ownerCount; distance++) {
+            int ownerIndex = Math.floorMod(workerIndex - distance, numberOfWorkers);
+            if (ownerIndex != workerIndex) {
+                ownerIndexes.add(ownerIndex);
+            }
+        }
+        return ownerIndexes;
+    }
+
+    private void copyPrimarySnapshot(RecoveryRequest target, RecoveryRequest source) {
+        target.setGames(new HashMap<>(source.getGames()));
+        target.setPlayerBalances(new HashMap<>(source.getPlayerBalances()));
+        target.setPlayersById(new HashMap<>(source.getPlayersById()));
+        target.setUsernameToPlayerId(new HashMap<>(source.getUsernameToPlayerId()));
     }
 
     // Στέλνει enable request στον worker ή successor worker του συγκεκριμένου game
     private Object forwardEnableToWorker(EnableGameRequest request) {
         String gameName = request.getGameName();
-        if(request.getIsReplicate()){
-            return sendToSuccessorWorker(gameName, request,
-                "Master forwarding enable request for '" + gameName + "' to successor worker ");
-        }
         return sendToRoutedWorker(gameName, request,
                 "Master forwarding enable request for '" + gameName + "' to worker ");
     }
@@ -1300,10 +1798,6 @@ public class Master_Actions extends Thread {
     // Στέλνει νέο game στον σωστό worker ή successor worker για αποθήκευση
     private Object forwardGameToWorker(Game game) {
         String gameName = game.getGameName();
-        if(game.getIsReplicate()){
-            return sendToSuccessorWorker(gameName, game,
-                "Master forwarding game '" + gameName + "' to successor worker ");
-        }
         return sendToRoutedWorker(gameName, game,
                 "Master forwarding game '" + gameName + "' to worker ");
     }
@@ -1311,10 +1805,6 @@ public class Master_Actions extends Thread {
     // Στέλνει remove game request στον worker ή successor worker του συγκεκριμένου game
     private Object forwardRemoveGameToWorker(RemoveGameRequest request){
         String gameName = request.getGameName();
-        if(request.getIsReplicate()){
-            return sendToSuccessorWorker(gameName, request,
-                "Master forwarding remove request for '" + gameName + "' to successor worker ");
-        }
         return sendToRoutedWorker(gameName, request,
                 "Master forwarding remove request for '" + gameName + "' to worker ");
     }
@@ -1322,10 +1812,6 @@ public class Master_Actions extends Thread {
     // Στέλνει showBalance request στον worker ή successor worker του συγκεκριμένου player
     private Object forwardShowBalanceToWorker(ShowBalanceRequest request) {
         String playerId = request.getPlayerId();
-        if(request.getIsReplicate()){
-            return sendToSuccessorWorker(playerId, request,
-                "Master forwarding showBalance for player '" + playerId + "' to successor worker ");
-        }
         return sendToRoutedWorker(playerId, request,
                 "Master forwarding showBalance for player '" + playerId + "' to worker ");
     }
@@ -1333,10 +1819,6 @@ public class Master_Actions extends Thread {
     // Στέλνει addBalance request στον worker ή successor worker του συγκεκριμένου player
     private Object forwardAddBalanceToWorker(AddBalanceRequest request) {
         String playerId = request.getPlayerId();
-        if(request.getIsReplicate()){
-            return sendToSuccessorWorker(playerId, request,
-                "Master forwarding addBalance for player '" + playerId + "' to successor worker ");
-        }
         return sendToRoutedWorker(playerId, request,
                 "Master forwarding addBalance for player '" + playerId + "' to worker ");
     }
@@ -1349,10 +1831,6 @@ public class Master_Actions extends Thread {
         }
 
         String routeKey = playerId.trim();
-        if(request.getIsReplicate()){
-            return sendToSuccessorWorker(routeKey, request,
-                "Master forwarding favorite update for player '" + routeKey + "' to successor worker ");
-        }
         return sendToRoutedWorker(routeKey, request,
                 "Master forwarding favorite update for player '" + routeKey + "' to worker ");
     }
@@ -1364,10 +1842,6 @@ public class Master_Actions extends Thread {
         }
 
         String routeKey = playerId.trim();
-        if(request.getIsReplicate()){
-            return sendToSuccessorWorker(routeKey, request,
-                "Master forwarding get favorites for player '" + routeKey + "' to successor worker ");
-        }
         return sendToRoutedWorker(routeKey, request,
                 "Master forwarding get favorites for player '" + routeKey + "' to worker ");
     }
@@ -1400,29 +1874,31 @@ public class Master_Actions extends Thread {
             }
     
             System.out.println("Primary worker " + workerIndex
-                    + " did not respond correctly. Trying successor...");
-    
-            int successorIndex = (workerIndex + 1) % numberOfWorkers;
-    
-            PlayerProfitRequest replicaRequest = new PlayerProfitRequest(originalReq.getPlayerId());
-            replicaRequest.setJobId(jobId);
-            replicaRequest.setIsReplicate(true);
-    
-            String successorHost = MasterServer.getWorkerHosts().get(successorIndex);
-            int successorPort = MasterServer.getWorkerPorts().get(successorIndex);
-    
-            System.out.println("Master forwarding player profit request for logical worker "
-                    + workerIndex + " to successor worker "
-                    + successorIndex + " (" + successorHost + ":" + successorPort
-                    + ") for jobId=" + jobId);
-    
-            Client successorClient = new Client(successorHost, successorPort);
-            Object successorResponse = successorClient.sendAndReceive(replicaRequest);
-    
-            if (!Boolean.TRUE.equals(successorResponse)) {
-                System.out.println("Failed to contact both primary worker "
-                        + workerIndex + " and successor worker " + successorIndex);
-    
+                    + " did not respond correctly. Trying configured successors...");
+
+            boolean acceptedByReplica = false;
+            for (int successorIndex : getSuccessorIndexes(workerIndex)) {
+                PlayerProfitRequest replicaRequest = new PlayerProfitRequest(originalReq.getPlayerId());
+                replicaRequest.setJobId(jobId);
+
+                Object successorResponse = sendToReplicaWorkerAtIndex(
+                        successorIndex,
+                        workerIndex,
+                        replicaRequest,
+                        "Master forwarding player profit request for logical worker "
+                                + workerIndex + " to successor worker "
+                );
+
+                if (Boolean.TRUE.equals(successorResponse)) {
+                    acceptedByReplica = true;
+                    break;
+                }
+            }
+
+            if (!acceptedByReplica) {
+                System.out.println("Failed to contact primary worker "
+                        + workerIndex + " or any configured successor");
+
                 return null;
             }
         }
@@ -1439,22 +1915,20 @@ public class Master_Actions extends Thread {
     // Στέλνει search request σε όλους τους workers και επιστρέφει το merged αποτέλεσμα
     private Object forwardSearchToAllWorkers(SearchRequest originalRequest) {
         String jobId = getNextJobId();
-    
-        SearchRequest request = new SearchRequest(
-                originalRequest.getPlayerId(),
-                originalRequest.getProviderName(),
-                originalRequest.getMinStars(),
-                originalRequest.getRiskLevel(),
-                originalRequest.getBetCategory()
-        );
-    
-        request.setJobId(jobId);
-    
+
         int numberOfWorkers = MasterServer.getNumberOfWorkers();
     
         for (int workerIndex = 0; workerIndex < numberOfWorkers; workerIndex++) {
     
             // Κάθε logical worker ξεκινάει πάντα ως primary search
+            SearchRequest request = new SearchRequest(
+                    originalRequest.getPlayerId(),
+                    originalRequest.getProviderName(),
+                    originalRequest.getMinStars(),
+                    originalRequest.getRiskLevel(),
+                    originalRequest.getBetCategory()
+            );
+            request.setJobId(jobId);
             request.setIsReplicate(false);
     
             String host = MasterServer.getWorkerHosts().get(workerIndex);
@@ -1471,34 +1945,40 @@ public class Master_Actions extends Thread {
             }
     
             System.out.println("Primary worker " + workerIndex
-                    + " did not respond correctly. Trying successor...");
-    
-            int successorIndex = (workerIndex + 1) % numberOfWorkers;
-    
-            String successorHost = MasterServer.getWorkerHosts().get(successorIndex);
-            int successorPort = MasterServer.getWorkerPorts().get(successorIndex);
-    
-            request.setIsReplicate(true);
-    
-            System.out.println("Master forwarding search request for logical worker "
-                    + workerIndex + " to successor worker "
-                    + successorIndex + " (" + successorHost + ":" + successorPort
-                    + ") for jobId=" + jobId);
-    
-            Client successorClient = new Client(successorHost, successorPort);
-            Object successorResponse = successorClient.sendAndReceive(request);
-    
-            request.setIsReplicate(false);
-    
-            if (!Boolean.TRUE.equals(successorResponse)) {
-                System.out.println("Failed to contact both primary worker "
-                        + workerIndex + " and successor worker " + successorIndex);
-    
+                    + " did not respond correctly. Trying configured successors...");
+
+            boolean acceptedByReplica = false;
+            for (int successorIndex : getSuccessorIndexes(workerIndex)) {
+                SearchRequest replicaRequest = new SearchRequest(
+                        originalRequest.getPlayerId(),
+                        originalRequest.getProviderName(),
+                        originalRequest.getMinStars(),
+                        originalRequest.getRiskLevel(),
+                        originalRequest.getBetCategory()
+                );
+                replicaRequest.setJobId(jobId);
+
+                Object successorResponse = sendToReplicaWorkerAtIndex(
+                        successorIndex,
+                        workerIndex,
+                        replicaRequest,
+                        "Master forwarding search request for logical worker "
+                                + workerIndex + " to successor worker "
+                );
+
+                if (Boolean.TRUE.equals(successorResponse)) {
+                    acceptedByReplica = true;
+                    break;
+                }
+            }
+
+            if (!acceptedByReplica) {
+                System.out.println("Failed to contact primary worker "
+                        + workerIndex + " or any configured successor");
+
                 return null;
             }
         }
-    
-        request.setIsReplicate(false);
     
         Object reducerResponse = queryReducer(new SearchReducerRequest(jobId));
     
@@ -1512,10 +1992,6 @@ public class Master_Actions extends Thread {
     // Στέλνει rate request στον worker ή successor worker του συγκεκριμένου game
     private Object forwardRateToWorker(RateRequest request) {
         String gameName = request.getGameName();
-        if(request.getIsReplicate()){
-            return sendToSuccessorWorker(gameName, request,
-                "Master forwarding rate request for '" + gameName + "' to successor worker ");
-        }
         return sendToRoutedWorker(gameName, request,
                 "Master forwarding rate request for '" + gameName + "' to worker ");
     }
@@ -1523,10 +1999,6 @@ public class Master_Actions extends Thread {
     // Στέλνει risk update request στον worker ή successor worker του συγκεκριμένου game
     private Object forwardRiskToWorker(UpdateRiskRequest request) {
         String gameName = request.getGameName();
-        if(request.getIsReplicate()){
-            return sendToSuccessorWorker(gameName, request,
-                "Master forwarding update risk request for '" + gameName + "' to successor worker ");
-        }
         return sendToRoutedWorker(gameName, request,
                 "Master forwarding update risk request for '" + gameName + "' to worker ");
     }
@@ -1534,10 +2006,6 @@ public class Master_Actions extends Thread {
     // Στέλνει request αλλαγής bet limits στον worker του συγκεκριμένου game
     private Object sendNewBetRequestToWorker(ChangeBetRequest req) {
         String gameName = req.getGameName();
-        if(req.getIsReplicate()){
-            return sendToSuccessorWorker(gameName, req,
-                "Master forwarding update bet request for '" + gameName + "' to successor worker ");
-        }
         return sendToRoutedWorker(gameName, req,
                 "Master forwarding update bet request for '" + gameName + "' to worker ");
     }
@@ -1567,29 +2035,31 @@ public class Master_Actions extends Thread {
             }
     
             System.out.println("Primary worker " + workerIndex
-                    + " did not respond correctly. Trying successor...");
-    
-            int successorIndex = (workerIndex + 1) % numberOfWorkers;
-    
-            GameProfitRequest replicaRequest = new GameProfitRequest(originalReq.getProviderName());
-            replicaRequest.setJobId(jobId);
-            replicaRequest.setIsReplicate(true);
-    
-            String successorHost = MasterServer.getWorkerHosts().get(successorIndex);
-            int successorPort = MasterServer.getWorkerPorts().get(successorIndex);
-    
-            System.out.println("Master forwarding game profit request for logical worker "
-                    + workerIndex + " to successor worker "
-                    + successorIndex + " (" + successorHost + ":" + successorPort
-                    + ") for jobId=" + jobId);
-    
-            Client successorClient = new Client(successorHost, successorPort);
-            Object successorResponse = successorClient.sendAndReceive(replicaRequest);
-    
-            if (!Boolean.TRUE.equals(successorResponse)) {
-                System.out.println("Failed to contact both primary worker "
-                        + workerIndex + " and successor worker " + successorIndex);
-    
+                    + " did not respond correctly. Trying configured successors...");
+
+            boolean acceptedByReplica = false;
+            for (int successorIndex : getSuccessorIndexes(workerIndex)) {
+                GameProfitRequest replicaRequest = new GameProfitRequest(originalReq.getProviderName());
+                replicaRequest.setJobId(jobId);
+
+                Object successorResponse = sendToReplicaWorkerAtIndex(
+                        successorIndex,
+                        workerIndex,
+                        replicaRequest,
+                        "Master forwarding game profit request for logical worker "
+                                + workerIndex + " to successor worker "
+                );
+
+                if (Boolean.TRUE.equals(successorResponse)) {
+                    acceptedByReplica = true;
+                    break;
+                }
+            }
+
+            if (!acceptedByReplica) {
+                System.out.println("Failed to contact primary worker "
+                        + workerIndex + " or any configured successor");
+
                 return null;
             }
         }
@@ -1606,20 +2076,18 @@ public class Master_Actions extends Thread {
     // Στέλνει Replicate Bet request στον successor worker του συγκεκριμένου game
     private Object forwardReplicateBetToWorker(ReplicateBetRequest request) {
         String gameName = request.getGameName();
-    
-        return sendToSuccessorWorker(gameName, request,
-                "Master forwarding replicated bet for '" + gameName + "' to successor worker ");
+        boolean replicated = replicateToAllSuccessors(
+                gameName,
+                request,
+                "Master forwarding replicated bet for '" + gameName + "' to successor worker ",
+                response -> "BET_REPLICATED".equals(response)
+        );
+        return replicated ? "BET_REPLICATED" : null;
     }
     
     // Στέλνει Update balance request στον worker ή successor worker του συγκεκριμένου player
     private Object forwardUpdateBalanceToWorker(UpdateBalanceRequest request) {
         String playerId = request.getPlayerId();
-    
-        if (request.getIsReplicate()) {
-            return sendToSuccessorWorker(playerId, request,
-                    "Master forwarding replicated balance update for player '" + playerId + "' to successor worker ");
-        }
-    
         return sendToRoutedWorker(playerId, request,
                 "Master forwarding balance update for player '" + playerId + "' to worker ");
     }

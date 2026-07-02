@@ -10,6 +10,7 @@ public class FavoriteGameRequest implements Serializable {
     private String gameName;
     private boolean favorite;
     private boolean isReplicate = false;
+    private int replicaOwnerIndex = -1;
 
     public FavoriteGameRequest(String playerId, String gameName, boolean favorite) {
         this.playerId = playerId;
@@ -35,6 +36,14 @@ public class FavoriteGameRequest implements Serializable {
 
     public void setIsReplicate(boolean isReplicate) {
         this.isReplicate = isReplicate;
+    }
+
+    public int getReplicaOwnerIndex() {
+        return replicaOwnerIndex;
+    }
+
+    public void setReplicaOwnerIndex(int replicaOwnerIndex) {
+        this.replicaOwnerIndex = replicaOwnerIndex;
     }
 
     private String normalize(String value) {

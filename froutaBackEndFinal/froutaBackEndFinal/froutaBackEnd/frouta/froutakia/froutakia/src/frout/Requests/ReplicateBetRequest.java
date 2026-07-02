@@ -10,6 +10,7 @@ public class ReplicateBetRequest implements Serializable {
     private final String gameName;
     private final double amount;
     private final double payout;
+    private int replicaOwnerIndex = -1;
 
     public ReplicateBetRequest(String playerId, String gameName, double amount, double payout) {
         this.playerId = playerId;
@@ -32,5 +33,13 @@ public class ReplicateBetRequest implements Serializable {
 
     public double getPayout() {
         return payout;
+    }
+
+    public int getReplicaOwnerIndex() {
+        return replicaOwnerIndex;
+    }
+
+    public void setReplicaOwnerIndex(int replicaOwnerIndex) {
+        this.replicaOwnerIndex = replicaOwnerIndex;
     }
 }

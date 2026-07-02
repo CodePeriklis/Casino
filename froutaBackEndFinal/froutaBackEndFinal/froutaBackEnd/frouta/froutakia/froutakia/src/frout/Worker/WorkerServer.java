@@ -6,9 +6,13 @@ import java.io.ObjectOutputStream;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Queue;
+import java.util.Set;
 
 import frout.Game;
 import frout.Player;
@@ -24,32 +28,41 @@ public class WorkerServer {
     // Games που διαχειρίζεται αυτός ο worker
     private final Map<String, Game> games = new HashMap<>();
     // Back up games του άλλου worker 
-    private final Map<String, Game> replicatedGames = new HashMap<>();
+    private final Map<Integer, Map<String, Game>> replicatedGamesByOwner = new HashMap<>();
 
     // Balances παικτών που ανήκουν σε αυτόν τον worker
     private final Map<String, Double> playerBalances = new HashMap<>();
     // Back up balances του άλλου worker 
-    private final Map<String, Double> replicatedPlayerBalances = new HashMap<>();
+    private final Map<Integer, Map<String, Double>> replicatedPlayerBalancesByOwner = new HashMap<>();
 
     // Players που ανήκουν σε αυτόν τον worker
     private final Map<String, Player> playersById = new HashMap<>();
     // Back up playerById του άλλου worker 
-    private final Map<String, Player> replicatedPlayersById = new HashMap<>();
+    private final Map<Integer, Map<String, Player>> replicatedPlayersByOwner = new HashMap<>();
 
     // Γρήγορη αναζήτηση username -> playerID για login/register
     private final Map<String, String> usernameToPlayerId = new HashMap<>();
     // Back up usernameToPlayerId του άλλου worker 
-    private final Map<String, String> replicatedUsernameToPlayerId = new HashMap<>();
+    private final Map<Integer, Map<String, String>> replicatedUsernameToPlayerIdByOwner = new HashMap<>();
+
+    private final Set<Game> gamesWithRandomProducer =
+            Collections.newSetFromMap(new IdentityHashMap<Game, Boolean>());
 
     private boolean isRecovered = false; 
 
     // Endpoint του συγκεκριμένου worker
     private final String host;
     private final int port;
+    private final int workerIndex;
 
     public WorkerServer(String host, int port) {
+        this(host, port, -1);
+    }
+
+    public WorkerServer(String host, int port, int workerIndex) {
         this.host = host;
         this.port = port;
+        this.workerIndex = workerIndex;
     }
 
     public boolean getIsRecovered() {
@@ -68,12 +81,20 @@ public class WorkerServer {
         return port;
     }
 
+    public int getWorkerIndex() {
+        return workerIndex;
+    }
+
     public Map<String, Game> getGames() {
         return games;
     }
 
     public Map<String, Game> getReplicatedGames() {
-        return replicatedGames;
+        return flattenReplicatedBuckets(replicatedGamesByOwner);
+    }
+
+    public Map<String, Game> getReplicatedGamesForOwner(int ownerIndex) {
+        return getReplicatedBucket(replicatedGamesByOwner, ownerIndex);
     }
 
     public Map<String, Double> getPlayerBalances() {
@@ -81,7 +102,11 @@ public class WorkerServer {
     }
 
     public Map<String, Double> getReplicatedPlayerBalances() {
-        return replicatedPlayerBalances;
+        return flattenReplicatedBuckets(replicatedPlayerBalancesByOwner);
+    }
+
+    public Map<String, Double> getReplicatedPlayerBalancesForOwner(int ownerIndex) {
+        return getReplicatedBucket(replicatedPlayerBalancesByOwner, ownerIndex);
     }
 
     public Map<String, Player> getPlayersById() {
@@ -89,7 +114,11 @@ public class WorkerServer {
     }
 
     public Map<String, Player> getReplicatedPlayersById() {
-        return replicatedPlayersById;
+        return flattenReplicatedBuckets(replicatedPlayersByOwner);
+    }
+
+    public Map<String, Player> getReplicatedPlayersByOwner(int ownerIndex) {
+        return getReplicatedBucket(replicatedPlayersByOwner, ownerIndex);
     }
 
     public Map<String, String> getUsernameToPlayerId() {
@@ -97,7 +126,82 @@ public class WorkerServer {
     }
 
     public Map<String, String> getReplicatedUsernameToPlayerId() {
-        return replicatedUsernameToPlayerId;
+        return flattenReplicatedBuckets(replicatedUsernameToPlayerIdByOwner);
+    }
+
+    public Map<String, String> getReplicatedUsernameToPlayerIdForOwner(int ownerIndex) {
+        return getReplicatedBucket(replicatedUsernameToPlayerIdByOwner, ownerIndex);
+    }
+
+    public void replaceReplicaBucketForOwner(
+            int ownerIndex,
+            Map<String, Game> games,
+            Map<String, Double> playerBalances,
+            Map<String, Player> playersById,
+            Map<String, String> usernameToPlayerId
+    ) {
+        replaceReplicatedBucket(replicatedGamesByOwner, ownerIndex, games);
+        replaceReplicatedBucket(replicatedPlayerBalancesByOwner, ownerIndex, playerBalances);
+        replaceReplicatedBucket(replicatedPlayersByOwner, ownerIndex, playersById);
+        replaceReplicatedBucket(replicatedUsernameToPlayerIdByOwner, ownerIndex, usernameToPlayerId);
+    }
+
+    public Set<Integer> getReplicaOwnerIndexes() {
+        Set<Integer> ownerIndexes = new HashSet<>();
+        synchronized (replicatedGamesByOwner) {
+            ownerIndexes.addAll(replicatedGamesByOwner.keySet());
+        }
+        synchronized (replicatedPlayerBalancesByOwner) {
+            ownerIndexes.addAll(replicatedPlayerBalancesByOwner.keySet());
+        }
+        synchronized (replicatedPlayersByOwner) {
+            ownerIndexes.addAll(replicatedPlayersByOwner.keySet());
+        }
+        synchronized (replicatedUsernameToPlayerIdByOwner) {
+            ownerIndexes.addAll(replicatedUsernameToPlayerIdByOwner.keySet());
+        }
+        return ownerIndexes;
+    }
+
+    private <T> Map<String, T> getReplicatedBucket(
+            Map<Integer, Map<String, T>> bucketsByOwner,
+            int ownerIndex
+    ) {
+        if (ownerIndex < 0) {
+            throw new IllegalArgumentException("replicaOwnerIndex must be >= 0. Got: " + ownerIndex);
+        }
+
+        synchronized (bucketsByOwner) {
+            return bucketsByOwner.computeIfAbsent(ownerIndex, ignored -> new HashMap<>());
+        }
+    }
+
+    private <T> void replaceReplicatedBucket(
+            Map<Integer, Map<String, T>> bucketsByOwner,
+            int ownerIndex,
+            Map<String, T> snapshot
+    ) {
+        Map<String, T> bucket = getReplicatedBucket(bucketsByOwner, ownerIndex);
+        synchronized (bucket) {
+            bucket.clear();
+            if (snapshot != null) {
+                bucket.putAll(snapshot);
+            }
+        }
+    }
+
+    private <T> Map<String, T> flattenReplicatedBuckets(Map<Integer, Map<String, T>> bucketsByOwner) {
+        Map<String, T> flattened = new HashMap<>();
+
+        synchronized (bucketsByOwner) {
+            for (Map<String, T> bucket : bucketsByOwner.values()) {
+                synchronized (bucket) {
+                    flattened.putAll(bucket);
+                }
+            }
+        }
+
+        return flattened;
     }
 
     /**
@@ -144,6 +248,16 @@ public class WorkerServer {
      * Κάθε game έχει τον δικό του producer.
      */
     public void startRandomProducer(Game game) {
+        if (game == null) {
+            return;
+        }
+
+        synchronized (gamesWithRandomProducer) {
+            if (!gamesWithRandomProducer.add(game)) {
+                return;
+            }
+        }
+
         Thread producer = new Thread(() -> {
             while (true) {
                 try {
@@ -215,7 +329,7 @@ public class WorkerServer {
 
         System.out.println("Selected worker [" + index + "] -> " + host + ":" + port);
 
-        WorkerServer newWorker = new WorkerServer(host, port);
+        WorkerServer newWorker = new WorkerServer(host, port, index);
 
         RecoveryRequest request = new RecoveryRequest(index);
 
@@ -254,18 +368,51 @@ public class WorkerServer {
         }
 
         RecoveryRequest recoveredData = (RecoveryRequest) masterResponse;
-        
+
+        if (!recoveredData.getRecovered()) {
+            System.out.println("Recovery response was marked as failed by Master.");
+            System.out.println("FAILED TO START WORKER");
+            newWorker.setIsRecovered(false);
+            return newWorker;
+        }
+
         newWorker.games.putAll(recoveredData.getGames());
-        newWorker.replicatedGames.putAll(recoveredData.getReplicatedGames());
-
         newWorker.playerBalances.putAll(recoveredData.getPlayerBalances());
-        newWorker.replicatedPlayerBalances.putAll(recoveredData.getReplicatedPlayerBalances());
-
         newWorker.playersById.putAll(recoveredData.getPlayersById());
-        newWorker.replicatedPlayersById.putAll(recoveredData.getReplicatedPlayersById());
-
         newWorker.usernameToPlayerId.putAll(recoveredData.getUsernameToPlayerId());
-        newWorker.replicatedUsernameToPlayerId.putAll(recoveredData.getReplicatedUsernameToPlayerId());
+
+        int recoveredReplicaOwnerCount = 0;
+        int recoveredReplicaGameCount = 0;
+
+        for (int ownerIndex : recoveredData.getReplicaOwnerIndexes()) {
+            Map<String, Game> ownerGames =
+                    recoveredData.getReplicatedGamesForOwner(ownerIndex);
+            Map<String, Double> ownerPlayerBalances =
+                    recoveredData.getReplicatedPlayerBalancesForOwner(ownerIndex);
+            Map<String, Player> ownerPlayers =
+                    recoveredData.getReplicatedPlayersByOwner(ownerIndex);
+            Map<String, String> ownerUsernames =
+                    recoveredData.getReplicatedUsernameToPlayerIdForOwner(ownerIndex);
+
+            newWorker.replaceReplicaBucketForOwner(
+                    ownerIndex,
+                    ownerGames,
+                    ownerPlayerBalances,
+                    ownerPlayers,
+                    ownerUsernames
+            );
+
+            recoveredReplicaOwnerCount++;
+            recoveredReplicaGameCount += ownerGames.size();
+
+            for (Game game : ownerGames.values()) {
+                newWorker.startRandomProducer(game);
+            }
+
+            System.out.println("Replica bucket recovered for owner " + ownerIndex
+                    + " games=" + ownerGames.size()
+                    + " balances=" + ownerPlayerBalances.size());
+        }
 
 
         /*
@@ -276,14 +423,10 @@ public class WorkerServer {
             newWorker.startRandomProducer(game);
         }
 
-        for (Game game : newWorker.replicatedGames.values()) {
-            newWorker.startRandomProducer(game);
-        }
-
-
         System.out.println("Recovery completed for worker " + index);
         System.out.println("Primary games recovered: " + newWorker.games.size());
-        System.out.println("Replicated games recovered: " + newWorker.replicatedGames.size());
+        System.out.println("Replica buckets recovered: " + recoveredReplicaOwnerCount);
+        System.out.println("Replicated games recovered: " + recoveredReplicaGameCount);
 
         newWorker.setIsRecovered(true);
         

@@ -42,59 +42,119 @@ public class Worker_Actions extends Thread {
         storedGame.setAvailability(incomingGame.isAvailable());
     }
 
+    private boolean hasValidReplicaOwner(int replicaOwnerIndex, String operation) {
+        if (replicaOwnerIndex >= 0) {
+            return true;
+        }
+
+        System.out.println("Worker on port " + workerServer.getPort()
+                + " rejected replica " + operation
+                + ": replicaOwnerIndex must be >= 0");
+        return false;
+    }
+
+    private String invalidReplicaOwnerResponse() {
+        return "INVALID_REPLICA_OWNER";
+    }
+
     //RECOVERY
     private Object handleRecover(RecoveryRequest request) {
         /*
-            halfRecovered == false:
+            GET_REPLICA_OF_OWNER:
             Μας ρωτάει ο Master ως successor του recovering worker.
 
             Άρα πρέπει να δώσουμε τα replicated data που κρατάμε.
             Αυτά θα μπουν στον recovering worker ως primary data.
         */
-        if (!request.getHalfRecovered()) {
-            synchronized (workerServer.getReplicatedGames()) {
-                request.setGames(new HashMap<>(workerServer.getReplicatedGames()));
+        int ownerIndex = request.getOwnerIndex() >= 0
+                ? request.getOwnerIndex()
+                : request.getWorkerIndex();
+
+        if (request.getMode() == RecoveryRequest.Mode.GET_REPLICA_OF_OWNER) {
+
+            Map<String, Game> replicatedGames = workerServer.getReplicatedGamesForOwner(ownerIndex);
+            synchronized (replicatedGames) {
+                request.setGames(new HashMap<>(replicatedGames));
             }
 
-            synchronized (workerServer.getReplicatedPlayerBalances()) {
-                request.setPlayerBalances(new HashMap<>(workerServer.getReplicatedPlayerBalances()));
+            Map<String, Double> replicatedPlayerBalances =
+                    workerServer.getReplicatedPlayerBalancesForOwner(ownerIndex);
+            synchronized (replicatedPlayerBalances) {
+                request.setPlayerBalances(new HashMap<>(replicatedPlayerBalances));
             }
 
-            synchronized (workerServer.getReplicatedPlayersById()) {
-                request.setPlayersById(new HashMap<>(workerServer.getReplicatedPlayersById()));
+            Map<String, Player> replicatedPlayers =
+                    workerServer.getReplicatedPlayersByOwner(ownerIndex);
+            synchronized (replicatedPlayers) {
+                request.setPlayersById(new HashMap<>(replicatedPlayers));
             }
 
-            synchronized (workerServer.getReplicatedUsernameToPlayerId()) {
-                request.setUsernameToPlayerId(new HashMap<>(workerServer.getReplicatedUsernameToPlayerId()));
+            Map<String, String> replicatedUsernames =
+                    workerServer.getReplicatedUsernameToPlayerIdForOwner(ownerIndex);
+            synchronized (replicatedUsernames) {
+                request.setUsernameToPlayerId(new HashMap<>(replicatedUsernames));
             }
+
+            request.setRecovered(true);
+            return request;
         }
 
         /*
-            halfRecovered == true:
-            Μας ρωτάει ο Master ως predecessor του recovering worker.
+            GET_PRIMARY_SNAPSHOT:
+            The Master asks this worker for its current primary snapshot.
 
             Άρα πρέπει να δώσουμε τα primary data μας.
             Αυτά θα μπουν στον recovering worker ως replicated data.
         */
-        else {
+        if (request.getMode() == RecoveryRequest.Mode.GET_PRIMARY_SNAPSHOT) {
             synchronized (workerServer.getGames()) {
-                request.setReplicatedGames(new HashMap<>(workerServer.getGames()));
+                request.setGames(new HashMap<>(workerServer.getGames()));
             }
 
             synchronized (workerServer.getPlayerBalances()) {
-                request.setReplicatedPlayerBalances(new HashMap<>(workerServer.getPlayerBalances()));
+                request.setPlayerBalances(new HashMap<>(workerServer.getPlayerBalances()));
             }
 
             synchronized (workerServer.getPlayersById()) {
-                request.setReplicatedPlayersById(new HashMap<>(workerServer.getPlayersById()));
+                request.setPlayersById(new HashMap<>(workerServer.getPlayersById()));
             }
 
             synchronized (workerServer.getUsernameToPlayerId()) {
-                request.setReplicatedUsernameToPlayerId(new HashMap<>(workerServer.getUsernameToPlayerId()));
+                request.setUsernameToPlayerId(new HashMap<>(workerServer.getUsernameToPlayerId()));
             }
+
+            request.setRecovered(true);
+            return request;
         }
 
-        request.setRecovered(true);
+        if (request.getMode() == RecoveryRequest.Mode.APPLY_REPLICA_BUCKET) {
+            if (!hasValidReplicaOwner(ownerIndex, "recovery sync")) {
+                request.setRecovered(false);
+                return request;
+            }
+
+            workerServer.replaceReplicaBucketForOwner(
+                    ownerIndex,
+                    request.getGames(),
+                    request.getPlayerBalances(),
+                    request.getPlayersById(),
+                    request.getUsernameToPlayerId()
+            );
+
+            // Replica producers keep random buffers warm for failover play paths.
+            for (Game game : request.getGames().values()) {
+                workerServer.startRandomProducer(game);
+            }
+
+            System.out.println("Worker on port " + workerServer.getPort()
+                    + " replaced replica bucket for owner " + ownerIndex
+                    + " during recovery sync.");
+
+            request.setRecovered(true);
+            return request;
+        }
+
+        request.setRecovered(false);
         return request;
     }
 
@@ -102,8 +162,14 @@ public class Worker_Actions extends Thread {
     private Object handleRemove(RemoveGameRequest request) {
 
         if (request.getIsReplicate()) {
-            synchronized (workerServer.getReplicatedGames()) {
-                Game game = workerServer.getReplicatedGames().get(request.getGameName());
+            int ownerIndex = request.getReplicaOwnerIndex();
+            if (!hasValidReplicaOwner(ownerIndex, "remove game")) {
+                return invalidReplicaOwnerResponse();
+            }
+
+            Map<String, Game> replicatedGames = workerServer.getReplicatedGamesForOwner(ownerIndex);
+            synchronized (replicatedGames) {
+                Game game = replicatedGames.get(request.getGameName());
         
                 if (game == null) {
                     return "REPLICATE_GAME_NOT_FOUND";
@@ -141,8 +207,14 @@ public class Worker_Actions extends Thread {
     private Object handleEnablement(EnableGameRequest request) {
 
         if (request.getIsReplicate()) {
-            synchronized (workerServer.getReplicatedGames()) {
-                Game game = workerServer.getReplicatedGames().get(request.getGameName());
+            int ownerIndex = request.getReplicaOwnerIndex();
+            if (!hasValidReplicaOwner(ownerIndex, "enable game")) {
+                return invalidReplicaOwnerResponse();
+            }
+
+            Map<String, Game> replicatedGames = workerServer.getReplicatedGamesForOwner(ownerIndex);
+            synchronized (replicatedGames) {
+                Game game = replicatedGames.get(request.getGameName());
         
                 if (game == null) {
                     return "REPLICATE_GAME_NOT_FOUND";
@@ -180,8 +252,14 @@ public class Worker_Actions extends Thread {
     private Object updateRisk(UpdateRiskRequest request) {
 
         if (request.getIsReplicate()) {
-            synchronized (workerServer.getReplicatedGames()) {
-                Game game = workerServer.getReplicatedGames().get(request.getGameName());
+            int ownerIndex = request.getReplicaOwnerIndex();
+            if (!hasValidReplicaOwner(ownerIndex, "update risk")) {
+                return invalidReplicaOwnerResponse();
+            }
+
+            Map<String, Game> replicatedGames = workerServer.getReplicatedGamesForOwner(ownerIndex);
+            synchronized (replicatedGames) {
+                Game game = replicatedGames.get(request.getGameName());
         
                 if (game == null) {
                     return "REPLICATE_GAME_NOT_FOUND";
@@ -245,15 +323,22 @@ public class Worker_Actions extends Thread {
     private Object handleAddBalance(AddBalanceRequest request) {
 
         if (request.getIsReplicate()) {
-            synchronized (workerServer.getReplicatedPlayerBalances()) {
-                if (!workerServer.getReplicatedPlayerBalances().containsKey(request.getPlayerId())) {
+            int ownerIndex = request.getReplicaOwnerIndex();
+            if (!hasValidReplicaOwner(ownerIndex, "add balance")) {
+                return invalidReplicaOwnerResponse();
+            }
+
+            Map<String, Double> replicatedPlayerBalances =
+                    workerServer.getReplicatedPlayerBalancesForOwner(ownerIndex);
+            synchronized (replicatedPlayerBalances) {
+                if (!replicatedPlayerBalances.containsKey(request.getPlayerId())) {
                     return "REPLICATE_PLAYER_BALANCE_NOT_FOUND";
                 }
 
-                double oldBalance = workerServer.getReplicatedPlayerBalances().get(request.getPlayerId());
+                double oldBalance = replicatedPlayerBalances.get(request.getPlayerId());
                 double newBalance = oldBalance + request.getTokens();
 
-                workerServer.getReplicatedPlayerBalances().put(request.getPlayerId(), newBalance);
+                replicatedPlayerBalances.put(request.getPlayerId(), newBalance);
 
                 System.out.println("Worker on port " + workerServer.getPort()
                         + " updated REPLICA balance for player " + request.getPlayerId()
@@ -285,9 +370,16 @@ public class Worker_Actions extends Thread {
     // Εκτελεί ένα bet, υπολογίζει payout και αποθηκεύει το bet στο σωστό game map
     // Updates one player's favorite game names on either the primary or replica player map.
     private Object handleFavoriteGame(FavoriteGameRequest request) {
-        Map<String, Player> targetPlayers = request.getIsReplicate()
-                ? workerServer.getReplicatedPlayersById()
-                : workerServer.getPlayersById();
+        Map<String, Player> targetPlayers;
+        if (request.getIsReplicate()) {
+            int ownerIndex = request.getReplicaOwnerIndex();
+            if (!hasValidReplicaOwner(ownerIndex, "favorite game")) {
+                return invalidReplicaOwnerResponse();
+            }
+            targetPlayers = workerServer.getReplicatedPlayersByOwner(ownerIndex);
+        } else {
+            targetPlayers = workerServer.getPlayersById();
+        }
 
         synchronized (targetPlayers) {
             Player player = targetPlayers.get(request.getPlayerId());
@@ -314,9 +406,16 @@ public class Worker_Actions extends Thread {
     }
 
     private Object handleGetFavorites(GetFavoritesRequest request) {
-        Map<String, Player> targetPlayers = request.getIsReplicate()
-                ? workerServer.getReplicatedPlayersById()
-                : workerServer.getPlayersById();
+        Map<String, Player> targetPlayers;
+        if (request.getIsReplicate()) {
+            int ownerIndex = request.getReplicaOwnerIndex();
+            if (!hasValidReplicaOwner(ownerIndex, "get favorites")) {
+                return invalidReplicaOwnerResponse();
+            }
+            targetPlayers = workerServer.getReplicatedPlayersByOwner(ownerIndex);
+        } else {
+            targetPlayers = workerServer.getPlayersById();
+        }
 
         synchronized (targetPlayers) {
             Player player = targetPlayers.get(request.getPlayerId());
@@ -332,9 +431,16 @@ public class Worker_Actions extends Thread {
     }
 
     private Object handlePlay(PlayRequest request) {
-        Map<String, Game> targetGames = request.getIsReplicate()
-                ? workerServer.getReplicatedGames()
-                : workerServer.getGames();
+        Map<String, Game> targetGames;
+        if (request.getIsReplicate()) {
+            int ownerIndex = request.getReplicaOwnerIndex();
+            if (!hasValidReplicaOwner(ownerIndex, "play")) {
+                return invalidReplicaOwnerResponse();
+            }
+            targetGames = workerServer.getReplicatedGamesForOwner(ownerIndex);
+        } else {
+            targetGames = workerServer.getGames();
+        }
 
         synchronized (targetGames) {
             Game game = targetGames.get(request.getGameName());
@@ -430,8 +536,14 @@ public class Worker_Actions extends Thread {
         List<Game> filteredGames = new ArrayList<>();
 
         if(request.getIsReplicate()){
-            synchronized (workerServer.getReplicatedGames()) {
-                for (Game game : workerServer.getReplicatedGames().values()) {
+            int ownerIndex = request.getReplicaOwnerIndex();
+            if (!hasValidReplicaOwner(ownerIndex, "search")) {
+                return filteredGames;
+            }
+
+            Map<String, Game> replicatedGames = workerServer.getReplicatedGamesForOwner(ownerIndex);
+            synchronized (replicatedGames) {
+                for (Game game : replicatedGames.values()) {
     
                     if (!game.isAvailable()) {
                         continue;
@@ -503,8 +615,14 @@ public class Worker_Actions extends Thread {
     private Object handleRateGame(RateRequest request) {
 
         if (request.getIsReplicate()) {
-            synchronized (workerServer.getReplicatedGames()) {
-                Game gameToRate = workerServer.getReplicatedGames().get(request.getGameName());
+            int ownerIndex = request.getReplicaOwnerIndex();
+            if (!hasValidReplicaOwner(ownerIndex, "rate game")) {
+                return invalidReplicaOwnerResponse();
+            }
+
+            Map<String, Game> replicatedGames = workerServer.getReplicatedGamesForOwner(ownerIndex);
+            synchronized (replicatedGames) {
+                Game gameToRate = replicatedGames.get(request.getGameName());
 
                 if (gameToRate == null) {
                     return "REPLICATE_GAME_NOT_FOUND";
@@ -547,8 +665,14 @@ public class Worker_Actions extends Thread {
     private Object updateBet(ChangeBetRequest request) {
 
         if (request.getIsReplicate()) {
-            synchronized (workerServer.getReplicatedGames()) {
-                Game game = workerServer.getReplicatedGames().get(request.getGameName());
+            int ownerIndex = request.getReplicaOwnerIndex();
+            if (!hasValidReplicaOwner(ownerIndex, "update bet")) {
+                return invalidReplicaOwnerResponse();
+            }
+
+            Map<String, Game> replicatedGames = workerServer.getReplicatedGamesForOwner(ownerIndex);
+            synchronized (replicatedGames) {
+                Game game = replicatedGames.get(request.getGameName());
         
                 if (game == null) {
                     return "REPLICATE_GAME_NOT_FOUND";
@@ -610,7 +734,15 @@ public class Worker_Actions extends Thread {
     //LOGIN
     private Object handleLogin(LoginRequest request) {
         if(request.getIsReplicate()){
-            synchronized (workerServer.getReplicatedPlayersById()) {
+            int ownerIndex = request.getReplicaOwnerIndex();
+            if (!hasValidReplicaOwner(ownerIndex, "login")) {
+                return new AuthResponse(false, invalidReplicaOwnerResponse(), null, request.getUsername());
+            }
+
+            Map<String, Player> replicatedPlayers = workerServer.getReplicatedPlayersByOwner(ownerIndex);
+            Map<String, String> replicatedUsernames =
+                    workerServer.getReplicatedUsernameToPlayerIdForOwner(ownerIndex);
+            synchronized (replicatedPlayers) {
                 String username = request.getUsername();
     
                 if (username == null || username.trim().isEmpty()) {
@@ -621,13 +753,13 @@ public class Worker_Actions extends Thread {
                     return new AuthResponse(false, "Password cannot be empty", null, username);
                 }
     
-                String playerId = workerServer.getReplicatedUsernameToPlayerId().get(username);
+                String playerId = replicatedUsernames.get(username);
     
                 if (playerId == null) {
                     return new AuthResponse(false, "Account does not exist", null, username);
                 }
     
-                Player player = workerServer.getReplicatedPlayersById().get(playerId);
+                Player player = replicatedPlayers.get(playerId);
     
                 if (player == null) {
                     return new AuthResponse(false, "Account data not found", null, username);
@@ -688,7 +820,17 @@ public class Worker_Actions extends Thread {
 
     private Object handleRegister(RegisterRequest request) {
         if(request.getIsReplicate()){
-            synchronized (workerServer.getReplicatedPlayersById()) {
+            int ownerIndex = request.getReplicaOwnerIndex();
+            if (!hasValidReplicaOwner(ownerIndex, "register")) {
+                return new AuthResponse(false, invalidReplicaOwnerResponse(), null, request.getUsername());
+            }
+
+            Map<String, Player> replicatedPlayers = workerServer.getReplicatedPlayersByOwner(ownerIndex);
+            Map<String, String> replicatedUsernames =
+                    workerServer.getReplicatedUsernameToPlayerIdForOwner(ownerIndex);
+            Map<String, Double> replicatedPlayerBalances =
+                    workerServer.getReplicatedPlayerBalancesForOwner(ownerIndex);
+            synchronized (replicatedPlayers) {
                 String username = request.getUsername();
     
                 if (username == null || username.trim().isEmpty()) {
@@ -699,7 +841,7 @@ public class Worker_Actions extends Thread {
                     return new AuthResponse(false, "Password cannot be empty", null, null);
                 }
     
-                if (workerServer.getReplicatedUsernameToPlayerId().containsKey(username)) {
+                if (replicatedUsernames.containsKey(username)) {
                     return new AuthResponse(false, "Username already exists", null, username);
                 }
     
@@ -717,9 +859,9 @@ public class Worker_Actions extends Thread {
                         request.getDateOfBirth()
                 );
     
-                workerServer.getReplicatedPlayersById().put(playerId, player);
-                workerServer.getReplicatedUsernameToPlayerId().put(username, playerId);
-                workerServer.getReplicatedPlayerBalances().put(playerId, 0.0);
+                replicatedPlayers.put(playerId, player);
+                replicatedUsernames.put(username, playerId);
+                replicatedPlayerBalances.put(playerId, 0.0);
     
                 System.out.println("Successor Worker on port " + workerServer.getPort()
                         + " registered player: " + username
@@ -832,9 +974,17 @@ public class Worker_Actions extends Thread {
     // Executes Mines as a one-shot multiplier game. Balance is still updated by Master,
     // matching the normal PlayRequest path and avoiding double balance/stat updates.
     private Object handleMinesPlay(PlayRequest request) {
-        Map<String, Game> targetGames = request.getIsReplicate()
-                ? workerServer.getReplicatedGames()
-                : workerServer.getGames();
+        Map<String, Game> targetGames;
+        if (request.getIsReplicate()) {
+            int ownerIndex = request.getReplicaOwnerIndex();
+            if (!hasValidReplicaOwner(ownerIndex, "mines play")) {
+                return buildMinesResponse(false, invalidReplicaOwnerResponse(), request,
+                        new int[0], new double[0], false, 0.0, 0.0, 0.0);
+            }
+            targetGames = workerServer.getReplicatedGamesForOwner(ownerIndex);
+        } else {
+            targetGames = workerServer.getGames();
+        }
 
         synchronized (targetGames) {
             Game game = findGameByName(targetGames, request.getGameName());
@@ -973,12 +1123,19 @@ public class Worker_Actions extends Thread {
                 Game game = (Game) obj;
 
                 if (game.getIsReplicate()) {
-                    synchronized (workerServer.getReplicatedGames()) {
-                        out = new ObjectOutputStream(connection.getOutputStream());
+                    out = new ObjectOutputStream(connection.getOutputStream());
+                    int ownerIndex = game.getReplicaOwnerIndex();
+                    if (!hasValidReplicaOwner(ownerIndex, "add game")) {
+                        out.writeObject(invalidReplicaOwnerResponse());
+                        out.flush();
+                        return;
+                    }
 
-                        Game storedGame = workerServer.getReplicatedGames().get(game.getGameName());
+                    Map<String, Game> replicatedGames = workerServer.getReplicatedGamesForOwner(ownerIndex);
+                    synchronized (replicatedGames) {
+                        Game storedGame = replicatedGames.get(game.getGameName());
                         if (storedGame == null) {
-                            workerServer.getReplicatedGames().put(game.getGameName(), game);
+                            replicatedGames.put(game.getGameName(), game);
                             workerServer.startRandomProducer(game);
                         } else {
                             updateStoredGame(storedGame, game);
@@ -1085,11 +1242,18 @@ public class Worker_Actions extends Thread {
                 Object balanceResponse;
             
                 if (request.getIsReplicate()) {
-                    synchronized (workerServer.getReplicatedPlayerBalances()) {
-                        if (!workerServer.getReplicatedPlayerBalances().containsKey(request.getPlayerId())) {
+                    int ownerIndex = request.getReplicaOwnerIndex();
+                    if (!hasValidReplicaOwner(ownerIndex, "show balance")) {
+                        balanceResponse = invalidReplicaOwnerResponse();
+                    } else {
+                        Map<String, Double> replicatedPlayerBalances =
+                                workerServer.getReplicatedPlayerBalancesForOwner(ownerIndex);
+                        synchronized (replicatedPlayerBalances) {
+                            if (!replicatedPlayerBalances.containsKey(request.getPlayerId())) {
                             balanceResponse = "REPLICATE_PLAYER_BALANCE_NOT_FOUND";
-                        } else {
-                            balanceResponse = workerServer.getReplicatedPlayerBalances().get(request.getPlayerId());
+                            } else {
+                                balanceResponse = replicatedPlayerBalances.get(request.getPlayerId());
+                            }
                         }
                     }
                 } else {
@@ -1128,17 +1292,24 @@ public class Worker_Actions extends Thread {
                 double newPlayerBalance;
             
                 if (request.getIsReplicate()) {
-                    synchronized (workerServer.getReplicatedPlayerBalances()) {
-                        if (!workerServer.getReplicatedPlayerBalances().containsKey(request.getPlayerId())) {
+                    int ownerIndex = request.getReplicaOwnerIndex();
+                    if (!hasValidReplicaOwner(ownerIndex, "update balance")) {
+                        balanceResponse = invalidReplicaOwnerResponse();
+                    } else {
+                        Map<String, Double> replicatedPlayerBalances =
+                                workerServer.getReplicatedPlayerBalancesForOwner(ownerIndex);
+                        synchronized (replicatedPlayerBalances) {
+                            if (!replicatedPlayerBalances.containsKey(request.getPlayerId())) {
                             balanceResponse = "REPLICATE_PLAYER_BALANCE_NOT_FOUND";
-                        } else {
-                            double oldBalance = workerServer.getReplicatedPlayerBalances().get(request.getPlayerId());
+                            } else {
+                                double oldBalance = replicatedPlayerBalances.get(request.getPlayerId());
             
-                            newPlayerBalance = oldBalance - request.getBetAmount() + request.getPayout();
+                                newPlayerBalance = oldBalance - request.getBetAmount() + request.getPayout();
             
-                            workerServer.getReplicatedPlayerBalances().put(request.getPlayerId(), newPlayerBalance);
+                                replicatedPlayerBalances.put(request.getPlayerId(), newPlayerBalance);
             
-                            balanceResponse = newPlayerBalance;
+                                balanceResponse = newPlayerBalance;
+                            }
                         }
                     }
                 } else {
@@ -1188,29 +1359,35 @@ public class Worker_Actions extends Thread {
                 ReplicateBetRequest request = (ReplicateBetRequest) obj;
             
                 Object response;
+
+                int ownerIndex = request.getReplicaOwnerIndex();
+                if (!hasValidReplicaOwner(ownerIndex, "replicate bet")) {
+                    response = invalidReplicaOwnerResponse();
+                } else {
+                    Map<String, Game> replicatedGames = workerServer.getReplicatedGamesForOwner(ownerIndex);
+                    synchronized (replicatedGames) {
+                        Game game = replicatedGames.get(request.getGameName());
             
-                synchronized (workerServer.getReplicatedGames()) {
-                    Game game = workerServer.getReplicatedGames().get(request.getGameName());
+                        if (game == null) {
+                            response = "REPLICATE_GAME_NOT_FOUND";
+                        } else {
+                            Bet bet = new Bet(
+                                    request.getPlayerId(),
+                                    request.getGameName(),
+                                    request.getAmount(),
+                                    request.getPayout()
+                            );
             
-                    if (game == null) {
-                        response = "REPLICATE_GAME_NOT_FOUND";
-                    } else {
-                        Bet bet = new Bet(
-                                request.getPlayerId(),
-                                request.getGameName(),
-                                request.getAmount(),
-                                request.getPayout()
-                        );
+                            game.getBets().add(bet);
             
-                        game.getBets().add(bet);
+                            System.out.println("Worker on port " + workerServer.getPort()
+                                    + " replicated bet for player " + request.getPlayerId()
+                                    + " on game " + request.getGameName()
+                                    + " amount=" + request.getAmount()
+                                    + " payout=" + request.getPayout());
             
-                        System.out.println("Worker on port " + workerServer.getPort()
-                                + " replicated bet for player " + request.getPlayerId()
-                                + " on game " + request.getGameName()
-                                + " amount=" + request.getAmount()
-                                + " payout=" + request.getPayout());
-            
-                        response = "BET_REPLICATED";
+                            response = "BET_REPLICATED";
+                        }
                     }
                 }
             
@@ -1260,9 +1437,15 @@ public class Worker_Actions extends Thread {
                 double totalProfit=0;
 
                 if(req.getIsReplicate()){
-                    synchronized (workerServer.getReplicatedGames()) {
+                    int ownerIndex = req.getReplicaOwnerIndex();
+                    if (!hasValidReplicaOwner(ownerIndex, "player profit")) {
+                        sendPartialToReducer(new StatsPartialResult(jobId, totalProfit));
+                        return;
+                    }
 
-                        for (Game g: workerServer.getReplicatedGames().values()) {
+                    Map<String, Game> replicatedGames = workerServer.getReplicatedGamesForOwner(ownerIndex);
+                    synchronized (replicatedGames) {
+                        for (Game g: replicatedGames.values()) {
                             for (Bet b : g.getBets()) {
                                 if (b.getPlayerId().equals(playerId)) {
                                     totalProfit += b.getPayout()- b.getAmount();
@@ -1303,8 +1486,15 @@ public class Worker_Actions extends Thread {
                 Map<String, Double> localGameProfits = new HashMap<>();
 
                 if(req.getIsReplicate()){
-                    synchronized (workerServer.getReplicatedGames()) {
-                        for (Game g : workerServer.getReplicatedGames().values()) {
+                    int ownerIndex = req.getReplicaOwnerIndex();
+                    if (!hasValidReplicaOwner(ownerIndex, "game profit")) {
+                        sendPartialToReducer(new GameProfitPartialResult(jobId, localGameProfits));
+                        return;
+                    }
+
+                    Map<String, Game> replicatedGames = workerServer.getReplicatedGamesForOwner(ownerIndex);
+                    synchronized (replicatedGames) {
+                        for (Game g : replicatedGames.values()) {
     
                             if (providerName != null &&
                                     !providerName.equalsIgnoreCase(g.getProviderName())) {

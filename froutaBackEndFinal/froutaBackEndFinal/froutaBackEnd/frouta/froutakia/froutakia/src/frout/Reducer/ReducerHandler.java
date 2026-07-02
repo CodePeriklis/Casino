@@ -97,6 +97,13 @@ class ReducerHandler extends Thread {
             System.out.println("Reducer received unsupported object type.");
 
 
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            try {
+                out = writeReply("REDUCER_ERROR: " + e.getMessage());
+            } catch (IOException ioException) {
+                ioException.printStackTrace();
+            }
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
         } finally {

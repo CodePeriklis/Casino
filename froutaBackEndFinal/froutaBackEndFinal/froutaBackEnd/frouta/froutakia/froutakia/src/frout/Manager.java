@@ -345,7 +345,7 @@ public class Manager  {
     }
 
 
-        public static void main(String[] args) {
+        public static void mainmain(String[] args) {
             Manager app =new Manager();
             app.showMenu();
 

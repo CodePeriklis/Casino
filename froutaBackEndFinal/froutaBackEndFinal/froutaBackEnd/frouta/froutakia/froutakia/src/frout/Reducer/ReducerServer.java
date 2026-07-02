@@ -82,13 +82,25 @@ public class ReducerServer {
     }
 
         //Αν δεν έχουν έρθει όλα τα αποτελέσματα -> ΠΕΡΙΜΕΝΕΙ
-        private void waitForAllWorkers(String jobId, Map<String, Integer> counts, String jobKindLabel) {
+    private void waitForAllWorkers(String jobId, Map<String, Integer> counts, String jobKindLabel) {
+        long deadline = System.currentTimeMillis()
+                + Math.max(1000L, RuntimeConfig.getSocketReadTimeoutMs());
         while (!counts.containsKey(jobId) || counts.get(jobId) < numberOfWorkers) {
+            long remainingMs = deadline - System.currentTimeMillis();
+            if (remainingMs <= 0) {
+                int received = counts.getOrDefault(jobId, 0);
+                throw new IllegalStateException("Timed out waiting for "
+                        + jobKindLabel + " " + jobId
+                        + " partials. Received " + received + "/" + numberOfWorkers);
+            }
+
             try {
                 System.out.println("Waiting for workers to finish " + jobKindLabel + " " + jobId);
-                wait();//Ο MASTER "κοιμάται" μέχρι notifyAll()
+                wait(Math.min(remainingMs, 1000L));
             } catch (InterruptedException e) {
-                e.printStackTrace();
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Interrupted while waiting for "
+                        + jobKindLabel + " " + jobId, e);
             }
         }
     }
@@ -120,7 +132,13 @@ public class ReducerServer {
     // Επιστρέφει το τελικό stats αποτέλεσμα για ένα jobId
     public synchronized double getFinalStatResult(String jobId) {
 
-        waitForAllWorkers(jobId, statCounts, "job");
+        try {
+            waitForAllWorkers(jobId, statCounts, "job");
+        } catch (IllegalStateException e) {
+            statSums.remove(jobId);
+            statCounts.remove(jobId);
+            throw e;
+        }
 
         // Όταν ξυπνήσει, σημαίνει ότι έχουν έρθει όλα
         double result = statSums.get(jobId);
@@ -156,7 +174,13 @@ public class ReducerServer {
 
     // Επιστρέφει το τελικό merged search result για ένα jobId
     public synchronized List<Game> getFinalSearchResult(String jobId) {
-        waitForAllWorkers(jobId, searchCounts, "search job");
+        try {
+            waitForAllWorkers(jobId, searchCounts, "search job");
+        } catch (IllegalStateException e) {
+            searchResults.remove(jobId);
+            searchCounts.remove(jobId);
+            throw e;
+        }
 
         List<Game> finalResult = new ArrayList<>(searchResults.getOrDefault(jobId, new ArrayList<>()));
 
@@ -202,7 +226,13 @@ public class ReducerServer {
 
     // Επιστρέφει το τελικό αποτέλεσμα κερδών ανά game για ένα jobId
     public synchronized GameProfitResult getFinalGameProfitResult(String jobId) {
-        waitForAllWorkers(jobId, gameProfitCounts, "game profit job");
+        try {
+            waitForAllWorkers(jobId, gameProfitCounts, "game profit job");
+        } catch (IllegalStateException e) {
+            gameProfitResults.remove(jobId);
+            gameProfitCounts.remove(jobId);
+            throw e;
+        }
 
         Map<String, Double> finalMap =
                 new LinkedHashMap<>(gameProfitResults.getOrDefault(jobId, new HashMap<>()));

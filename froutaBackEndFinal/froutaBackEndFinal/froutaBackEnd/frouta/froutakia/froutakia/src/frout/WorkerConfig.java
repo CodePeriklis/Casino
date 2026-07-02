@@ -82,6 +82,8 @@ public final class WorkerConfig {
             throw new IOException("No workers defined in config.");
         }
 
+        RuntimeConfig.validateWorkerSuccessorCount(ports.size());
+
         return new WorkerConfig(hosts, ports);
     }
 
