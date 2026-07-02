@@ -1,19 +1,26 @@
 package com.example.myfrouta.manager.ui;
 
+import android.app.AlertDialog;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.text.InputType;
 import android.util.Base64;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -27,18 +34,21 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import frout.Game;
 
-/** Shows every game bundled from the backend /games folder and lets managers add/remove it. */
+/** Shows every game bundled from the backend /games folder and lets managers add/remove/edit it. */
 public class AddGameActivity extends BaseManagerActivity {
 
     private final List<GameCatalogEntry> catalog = new ArrayList<>();
     private final Set<String> activeGameNames = new HashSet<>();
+    private final Map<String, Game> activeGamesByName = new HashMap<>();
 
     private GridLayout gridGameCatalog;
     private TextView tvResult;
@@ -69,9 +79,12 @@ public class AddGameActivity extends BaseManagerActivity {
             }
 
             activeGameNames.clear();
+            activeGamesByName.clear();
             for (Game game : games) {
                 if (game != null && game.getGameName() != null) {
-                    activeGameNames.add(normalize(game.getGameName()));
+                    String key = normalize(game.getGameName());
+                    activeGameNames.add(key);
+                    activeGamesByName.put(key, game);
                 }
             }
             renderCatalog();
@@ -118,6 +131,17 @@ public class AddGameActivity extends BaseManagerActivity {
         iconBox.addView(icon, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
+
+        ImageButton edit = new ImageButton(this);
+        edit.setImageResource(android.R.drawable.ic_menu_edit);
+        edit.setBackgroundResource(R.drawable.bg_edit_symbol);
+        edit.setColorFilter(Color.WHITE);
+        edit.setPadding(dp(8), dp(8), dp(8), dp(8));
+        edit.setContentDescription("Edit " + entry.game.getGameName());
+        edit.setOnClickListener(v -> showEditPanel(entry));
+        FrameLayout.LayoutParams editParams = new FrameLayout.LayoutParams(dp(42), dp(42), Gravity.TOP | Gravity.END);
+        editParams.setMargins(0, dp(7), dp(7), 0);
+        iconBox.addView(edit, editParams);
 
         TextView label = new TextView(this);
         label.setText(entry.game.getGameName());
@@ -177,6 +201,195 @@ public class AddGameActivity extends BaseManagerActivity {
         return button;
     }
 
+    private void showEditPanel(GameCatalogEntry entry) {
+        String gameName = entry.game.getGameName();
+        Game currentGame = currentGameFor(entry);
+
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(4), dp(8), dp(4), 0);
+
+        TextView riskLabel = fieldLabel("Risk");
+        panel.addView(riskLabel);
+
+        RadioGroup riskGroup = new RadioGroup(this);
+        riskGroup.setOrientation(RadioGroup.HORIZONTAL);
+        riskGroup.setGravity(Gravity.CENTER);
+        String currentRisk = normalizeRisk(currentGame.getRiskLevel());
+        addRiskOption(riskGroup, "low", currentRisk);
+        addRiskOption(riskGroup, "medium", currentRisk);
+        addRiskOption(riskGroup, "high", currentRisk);
+        panel.addView(riskGroup);
+
+        TextView minLabel = fieldLabel("Min bet");
+        panel.addView(minLabel);
+        EditText minBet = betField(currentGame.getMinbet());
+        panel.addView(minBet);
+
+        TextView maxLabel = fieldLabel("Max bet");
+        panel.addView(maxLabel);
+        EditText maxBet = betField(currentGame.getMaxbet());
+        panel.addView(maxBet);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Edit " + gameName)
+                .setView(panel)
+                .setPositiveButton("Save", null)
+                .setNegativeButton("Cancel", null)
+                .create();
+
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String key = normalize(gameName);
+            Double newMin = parseBet(minBet);
+            Double newMax = parseBet(maxBet);
+            String newRisk = selectedRisk(riskGroup);
+
+            if (newMin == null || newMax == null) {
+                showResult("Min and max bet must be valid numbers.");
+                return;
+            }
+            if (newMin < 0.1) {
+                showResult("MinBet must be >= 0.1.");
+                return;
+            }
+            if (newMax < newMin) {
+                showResult("MaxBet must be >= MinBet.");
+                return;
+            }
+
+            if (!activeGameNames.contains(key)) {
+                entry.game = copyGameWithSettings(entry.game, newRisk, newMin, newMax);
+                showResult(gameName + " catalog settings saved. Press the check mark to add it.");
+                dialog.dismiss();
+                renderCatalog();
+                return;
+            }
+
+            Game latestGame = currentGameFor(entry);
+            showResult("Saving " + gameName + "...");
+            runAsync(
+                    () -> saveGameSettings(gameName, latestGame, newRisk, newMin, newMax),
+                    (result, error) -> {
+                        if (error != null) {
+                            showResult("Error: " + error.getMessage());
+                            return;
+                        }
+                        showResult(result);
+                        if (!isFailure(result)) {
+                            dialog.dismiss();
+                            refreshActiveGames();
+                        }
+                    });
+        }));
+
+        dialog.show();
+    }
+
+    private TextView fieldLabel(String text) {
+        TextView label = new TextView(this);
+        label.setText(text);
+        label.setTextColor(Color.rgb(31, 41, 55));
+        label.setTextSize(14);
+        label.setTypeface(Typeface.DEFAULT_BOLD);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.setMargins(0, dp(12), 0, dp(4));
+        label.setLayoutParams(params);
+        return label;
+    }
+
+    private EditText betField(double value) {
+        EditText field = new EditText(this);
+        field.setSingleLine(true);
+        field.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        field.setText(formatBet(value));
+        field.setSelectAllOnFocus(true);
+        field.setTextSize(16);
+        return field;
+    }
+
+    private void addRiskOption(RadioGroup group, String risk, String currentRisk) {
+        RadioButton option = new RadioButton(this);
+        option.setId(View.generateViewId());
+        option.setText(capitalize(risk));
+        option.setTag(risk);
+        option.setTextSize(15);
+        option.setPadding(dp(4), 0, dp(8), 0);
+        group.addView(option);
+        if (risk.equals(currentRisk)) {
+            group.check(option.getId());
+        }
+    }
+
+    private String selectedRisk(RadioGroup riskGroup) {
+        int selectedId = riskGroup.getCheckedRadioButtonId();
+        if (selectedId == -1) {
+            return "medium";
+        }
+        View selected = riskGroup.findViewById(selectedId);
+        Object tag = selected == null ? null : selected.getTag();
+        return tag == null ? "medium" : tag.toString();
+    }
+
+    private Game currentGameFor(GameCatalogEntry entry) {
+        Game active = activeGamesByName.get(normalize(entry.game.getGameName()));
+        return active == null ? entry.game : active;
+    }
+
+    private Game copyGameWithSettings(Game source, String risk, double minBet, double maxBet) {
+        return new Game(
+                source.getGameName(),
+                source.getProviderName(),
+                source.getStars(),
+                source.getNoOfVotes(),
+                source.getGameLogo(),
+                minBet,
+                maxBet,
+                risk,
+                source.getHashKey());
+    }
+
+    private String saveGameSettings(String gameName,
+                                    Game currentGame,
+                                    String newRisk,
+                                    double newMinBet,
+                                    double newMaxBet) {
+        boolean riskChanged = !newRisk.equalsIgnoreCase(currentGame.getRiskLevel());
+        boolean minChanged = changed(newMinBet, currentGame.getMinbet());
+        boolean maxChanged = changed(newMaxBet, currentGame.getMaxbet());
+
+        if (!riskChanged && !minChanged && !maxChanged) {
+            return "No changes for " + gameName + ".";
+        }
+
+        List<String> responses = new ArrayList<>();
+        if (riskChanged) {
+            responses.add(managerService.updateRisk(gameName, newRisk));
+        }
+
+        if (minChanged && maxChanged) {
+            if (newMinBet > currentGame.getMaxbet()) {
+                responses.add(managerService.changeMaxBet(gameName, newMaxBet));
+                responses.add(managerService.changeMinBet(gameName, newMinBet));
+            } else {
+                responses.add(managerService.changeMinBet(gameName, newMinBet));
+                responses.add(managerService.changeMaxBet(gameName, newMaxBet));
+            }
+        } else if (minChanged) {
+            responses.add(managerService.changeMinBet(gameName, newMinBet));
+        } else if (maxChanged) {
+            responses.add(managerService.changeMaxBet(gameName, newMaxBet));
+        }
+
+        for (String response : responses) {
+            if (isFailure(response)) {
+                return response;
+            }
+        }
+        return gameName + " settings updated.";
+    }
+
     private void addGame(GameCatalogEntry entry) {
         String gameName = entry.game.getGameName();
         if (activeGameNames.contains(normalize(gameName))) {
@@ -194,7 +407,7 @@ public class AddGameActivity extends BaseManagerActivity {
             String message = formatAddMessage(gameName, result);
             if (isSuccessfulAdd(message)) {
                 activeGameNames.add(normalize(gameName));
-                renderCatalog();
+                refreshActiveGames();
             }
             showResult(message);
         });
@@ -211,6 +424,7 @@ public class AddGameActivity extends BaseManagerActivity {
             String message = formatRemoveMessage(entry.game.getGameName(), result);
             if (isSuccessfulRemove(result)) {
                 activeGameNames.remove(normalize(entry.game.getGameName()));
+                activeGamesByName.remove(normalize(entry.game.getGameName()));
                 renderCatalog();
             }
             showResult(message);
@@ -346,6 +560,18 @@ public class AddGameActivity extends BaseManagerActivity {
         return lower.contains("removed successfully") || lower.contains("removed_on_replica");
     }
 
+    private boolean isFailure(String message) {
+        if (message == null) {
+            return true;
+        }
+        String lower = message.toLowerCase(Locale.US);
+        return lower.contains("no response")
+                || lower.startsWith("failed")
+                || lower.contains("not_found")
+                || lower.contains("must be")
+                || lower.contains("cannot");
+    }
+
     private String formatAddMessage(String gameName, String response) {
         if (response == null) {
             return "No response from Master. Check that the Master is running.";
@@ -369,6 +595,40 @@ public class AddGameActivity extends BaseManagerActivity {
         return response;
     }
 
+    private Double parseBet(EditText field) {
+        try {
+            return Double.parseDouble(field.getText().toString().trim());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private boolean changed(double left, double right) {
+        return Math.abs(left - right) > 0.0001;
+    }
+
+    private String formatBet(double value) {
+        if (Math.abs(value - Math.rint(value)) < 0.0001) {
+            return String.format(Locale.US, "%.0f", value);
+        }
+        return String.format(Locale.US, "%.2f", value);
+    }
+
+    private String normalizeRisk(String value) {
+        String risk = value == null ? "" : value.trim().toLowerCase(Locale.US);
+        if (risk.equals("low") || risk.equals("medium") || risk.equals("high")) {
+            return risk;
+        }
+        return "medium";
+    }
+
+    private String capitalize(String value) {
+        if (value == null || value.isEmpty()) {
+            return "";
+        }
+        return value.substring(0, 1).toUpperCase(Locale.US) + value.substring(1);
+    }
+
     private void showResult(String message) {
         tvResult.setText(message);
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
@@ -383,7 +643,7 @@ public class AddGameActivity extends BaseManagerActivity {
     }
 
     private static class GameCatalogEntry {
-        final Game game;
+        Game game;
         final byte[] imageBytes;
 
         GameCatalogEntry(Game game, byte[] imageBytes) {

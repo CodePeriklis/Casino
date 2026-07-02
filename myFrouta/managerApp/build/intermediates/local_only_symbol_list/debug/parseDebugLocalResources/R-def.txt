@@ -6,6 +6,7 @@ color manager_primary_dark
 color white
 drawable bg_add_game_screen
 drawable bg_add_symbol
+drawable bg_edit_symbol
 drawable bg_game_icon_box
 drawable bg_game_tile
 drawable bg_remove_symbol
@@ -14,7 +15,6 @@ id btnAddGame
 id btnChangeMaxBet
 id btnChangeMinBet
 id btnEnableGame
-id btnManageGames
 id btnPlayerProfit
 id btnProfits
 id btnProviderProfit

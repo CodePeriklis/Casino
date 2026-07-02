@@ -3,6 +3,6 @@
 
     <string name="dashboard_title">Manager Panel</string>
     <string name="manage_games">Manage Games</string>
-    <string name="add_game">Add Game</string>
-    <string name="profits">Profits</string>
+    <string name="add_game">Game Catalog</string>
+    <string name="profits">Statistics</string>
 </resources>
