@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myfrouta.network.PlayerService;
 import com.example.myfrouta.util.Constants;
+import com.example.myfrouta.util.ReviewDialogHelper;
 import com.example.myfrouta.view.PlinkoBoardView;
 
 import java.util.Locale;
@@ -25,6 +26,7 @@ public class PlinkoGameActivity extends AppCompatActivity {
     private PlinkoBoardView plinkoBoardView;
     private TextView tvPlinkoTitle;
     private TextView tvPlinkoSubtitle;
+    private TextView tvPlinkoAvgRating;
     private TextView tvPlinkoBalance;
     private TextView tvPlinkoResult;
     private TextView btnPlinkoBet;
@@ -32,6 +34,7 @@ public class PlinkoGameActivity extends AppCompatActivity {
     private ImageButton btnPlinkoBack;
     private ImageButton btnPlinkoMinus;
     private ImageButton btnPlinkoPlus;
+    private ImageButton btnPlinkoReview;
 
     private PlayerService playerService;
     private String backendGameName;
@@ -43,6 +46,7 @@ public class PlinkoGameActivity extends AppCompatActivity {
     private double maxBet;
     private double currentBet;
     private double currentBalance;
+    private double avgRating;
     private double[] multipliers;
     private int jackpotMultiplier;
     private boolean playing;
@@ -70,6 +74,7 @@ public class PlinkoGameActivity extends AppCompatActivity {
         plinkoBoardView = findViewById(R.id.plinkoBoardView);
         tvPlinkoTitle = findViewById(R.id.tvPlinkoTitle);
         tvPlinkoSubtitle = findViewById(R.id.tvPlinkoSubtitle);
+        tvPlinkoAvgRating = findViewById(R.id.tvPlinkoAvgRating);
         tvPlinkoBalance = findViewById(R.id.tvPlinkoBalance);
         tvPlinkoResult = findViewById(R.id.tvPlinkoResult);
         btnPlinkoBet = findViewById(R.id.btnPlinkoBet);
@@ -77,6 +82,7 @@ public class PlinkoGameActivity extends AppCompatActivity {
         btnPlinkoBack = findViewById(R.id.btnPlinkoBack);
         btnPlinkoMinus = findViewById(R.id.btnPlinkoMinus);
         btnPlinkoPlus = findViewById(R.id.btnPlinkoPlus);
+        btnPlinkoReview = findViewById(R.id.btnPlinkoReview);
     }
 
     private void readIntentExtras() {
@@ -100,6 +106,7 @@ public class PlinkoGameActivity extends AppCompatActivity {
         minBet = intent.getDoubleExtra("minBet", 1.0);
         maxBet = intent.getDoubleExtra("maxBet", 100.0);
         currentBalance = intent.getDoubleExtra("currentBalance", 0.0);
+        avgRating = intent.getDoubleExtra("stars", 0.0);
         jackpotMultiplier = intent.getIntExtra("jackpot", 0);
         multipliers = intent.getDoubleArrayExtra("multipliers");
 
@@ -131,6 +138,7 @@ public class PlinkoGameActivity extends AppCompatActivity {
         // Configure the custom board with the same values the backend uses for payout.
         tvPlinkoTitle.setText("PLINKO");
         tvPlinkoSubtitle.setText(buildSubtitle());
+        updateAvgRatingUI();
         plinkoBoardView.setBoardValues(multipliers, jackpotMultiplier);
         plinkoBoardView.setOnDropFinishedListener(this::showPendingOutcome);
         updateBalanceUI();
@@ -138,9 +146,22 @@ public class PlinkoGameActivity extends AppCompatActivity {
         showResult("Set your bet and drop.");
     }
 
+    private void updateAvgRatingUI() {
+        tvPlinkoAvgRating.setText(String.format(Locale.US, "Average rating: %.1f/5", avgRating));
+    }
+
     private void setupClicks() {
         // Bet step buttons edit the same input field used by the BET action.
         btnPlinkoBack.setOnClickListener(v -> finish());
+
+        btnPlinkoReview.setOnClickListener(v -> {
+            animateButtonPress(v);
+            ReviewDialogHelper.show(this, playerService, backendGameName, displayGameName,
+                    newAverage -> {
+                        avgRating = newAverage;
+                        updateAvgRatingUI();
+                    });
+        });
 
         btnPlinkoMinus.setOnClickListener(v -> {
             animateButtonPress(v);

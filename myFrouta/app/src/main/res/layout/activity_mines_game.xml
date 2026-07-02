@@ -123,6 +123,17 @@
             android:textColor="#D9FFD9"
             android:textSize="12sp" />
 
+        <!-- Average rating, moved here from the game card (below risk/bet subtitle). -->
+        <TextView
+            android:id="@+id/tvMinesAvgRating"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="Average rating: 0.0/5"
+            android:textColor="#A8FF42"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
         <!-- Adds a TextView that displays text on the screen. -->
             <!-- Assigns the view id 'tvMinesBalance' so Java code can find or update it. -->
             <!-- Sets this view's width to 'match_parent'. -->
@@ -344,7 +355,7 @@
             android:id="@+id/minesBottomPanel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="34dp"
+            android:layout_marginBottom="10dp"
             android:clipChildren="false"
             android:clipToPadding="false"
             android:orientation="vertical"
@@ -630,6 +641,22 @@
                 android:textColor="#031208"
                 android:textSize="20sp"
                 android:textStyle="bold" />
+
+            <!-- Review button, moved here from the game card (bottom of the game screen). -->
+            <ImageButton
+                android:id="@+id/btnMinesReview"
+                android:layout_width="150dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:contentDescription="Review"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/review_btn" />
         <!-- Closes the LinearLayout container/element. -->
         </LinearLayout>
     <!-- Closes the LinearLayout container/element. -->

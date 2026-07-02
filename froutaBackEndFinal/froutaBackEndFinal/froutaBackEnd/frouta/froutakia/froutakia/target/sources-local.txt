@@ -26,6 +26,7 @@ C:\Users\panag\Documents\Casino\froutaBackEndFinal\froutaBackEndFinal\froutaBack
 C:\Users\panag\Documents\Casino\froutaBackEndFinal\froutaBackEndFinal\froutaBackEnd\frouta\froutakia\froutakia\src\frout\Requests\GameProfitRequest.java
 C:\Users\panag\Documents\Casino\froutaBackEndFinal\froutaBackEndFinal\froutaBackEnd\frouta\froutakia\froutakia\src\frout\Requests\GetFavoritesRequest.java
 C:\Users\panag\Documents\Casino\froutaBackEndFinal\froutaBackEndFinal\froutaBackEnd\frouta\froutakia\froutakia\src\frout\Requests\LoginRequest.java
+C:\Users\panag\Documents\Casino\froutaBackEndFinal\froutaBackEndFinal\froutaBackEnd\frouta\froutakia\froutakia\src\frout\Requests\ManagerListGameStatusesRequest.java
 C:\Users\panag\Documents\Casino\froutaBackEndFinal\froutaBackEndFinal\froutaBackEnd\frouta\froutakia\froutakia\src\frout\Requests\MinesPlayResponse.java
 C:\Users\panag\Documents\Casino\froutaBackEndFinal\froutaBackEndFinal\froutaBackEnd\frouta\froutakia\froutakia\src\frout\Requests\PlayerProfitRequest.java
 C:\Users\panag\Documents\Casino\froutaBackEndFinal\froutaBackEndFinal\froutaBackEnd\frouta\froutakia\froutakia\src\frout\Requests\PlayRequest.java

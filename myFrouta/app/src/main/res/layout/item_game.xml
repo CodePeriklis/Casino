@@ -176,81 +176,14 @@
         android:layout_height="1dp"
         android:visibility="gone" />
 
-    <!-- Adds an ImageButton for an icon-based user action. -->
-        <!-- Assigns the view id 'btnCardRate' so Java code can find or update it. -->
-        <!-- Sets this view's width to '150dp'. -->
-        <!-- Sets this view's height to '52dp'. -->
-        <!-- Positions this view inside its parent using 'top|end'. -->
-        <!-- Adds '1dp' outside spacing above this view. -->
-        <!-- Adds '1dp' outside spacing at the end side. -->
-        <!-- Allows the ImageView to adjust its bounds to the drawable: 'true'. -->
-        <!-- Sets the background drawable/color to '@android:color/transparent'. -->
-        <!-- Provides accessibility text: 'Review'. -->
-        <!-- Sets the minimum width to '0dp'. -->
-        <!-- Sets the minimum height to '0dp'. -->
-        <!-- Adds '0dp' padding inside all sides of the view. -->
-        <!-- Controls how the image scales inside its bounds: 'fitCenter'. -->
-        <!-- Displays the drawable/image '@drawable/review_btn'. -->
-    <ImageButton
-        android:id="@+id/btnCardRate"
-        android:layout_width="150dp"
-        android:layout_height="52dp"
-        android:layout_gravity="top|end"
-        android:layout_marginTop="1dp"
-        android:layout_marginEnd="1dp"
-        android:adjustViewBounds="true"
-        android:background="@android:color/transparent"
-        android:contentDescription="Review"
-        android:minWidth="0dp"
-        android:minHeight="0dp"
-        android:padding="0dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/review_btn" />
-
-    <!-- Adds a TextView that displays text on the screen. -->
-        <!-- Assigns the view id 'tvAverageRating' so Java code can find or update it. -->
-        <!-- Sets this view's width to '150dp'. -->
-        <!-- Sets this view's height to 'wrap_content'. -->
-        <!-- Positions this view inside its parent using 'top|end'. -->
-        <!-- Adds '50dp' outside spacing above this view. -->
-        <!-- Adds '1dp' outside spacing at the end side. -->
-        <!-- Cuts overflowing text with 'end' behavior. -->
-        <!-- Aligns this view's own content using 'center'. -->
-        <!-- Limits the text to '1' line(s). -->
-        <!-- Sets attribute android:shadowColor to '#99000000'. -->
-        <!-- Sets attribute android:shadowDx to '0'. -->
-        <!-- Sets attribute android:shadowDy to '1'. -->
-        <!-- Sets attribute android:shadowRadius to '4'. -->
-        <!-- Sets the visible text to 'Average rating: 0.0/5'. -->
-        <!-- Sets the text color to '#F5D36A'. -->
-        <!-- Sets the text size to '12sp'. -->
-        <!-- Sets the text style to 'bold'. -->
-    <TextView
-        android:id="@+id/tvAverageRating"
-        android:layout_width="150dp"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top|end"
-        android:layout_marginTop="50dp"
-        android:layout_marginEnd="1dp"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="1"
-        android:shadowColor="#99000000"
-        android:shadowDx="0"
-        android:shadowDy="1"
-        android:shadowRadius="4"
-        android:text="Average rating: 0.0/5"
-        android:textColor="#F5D36A"
-        android:textSize="12sp"
-        android:textStyle="bold" />
-
+    <!-- Favorite toggle, moved to the top-right corner of the card. -->
     <ImageButton
         android:id="@+id/btnFavorite"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:layout_gravity="bottom|end"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="12dp"
         android:layout_marginEnd="12dp"
-        android:layout_marginBottom="12dp"
         android:background="@drawable/btn_ghost"
         android:clickable="true"
         android:contentDescription="Favorite"

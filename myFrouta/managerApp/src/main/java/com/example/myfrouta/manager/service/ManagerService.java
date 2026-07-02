@@ -3,13 +3,16 @@ package com.example.myfrouta.manager.service;
 import com.example.myfrouta.manager.network.SocketClient;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import frout.Game;
 import frout.GameProfitResult;
 import frout.Requests.ChangeBetRequest;
 import frout.Requests.EnableGameRequest;
 import frout.Requests.GameProfitRequest;
+import frout.Requests.ManagerListGameStatusesRequest;
 import frout.Requests.PlayerProfitRequest;
 import frout.Requests.RemoveGameRequest;
 import frout.Requests.SearchRequest;
@@ -49,6 +52,28 @@ public class ManagerService {
             }
         }
         return games;
+    }
+
+    /**
+     * Manager-only status lookup. Sends the local catalog game names and returns a
+     * name -> status map where status is ACTIVE / INACTIVE / NOT_ADDED.
+     * Does not use the player SearchRequest flow.
+     */
+    public Map<String, String> getGameStatuses(List<String> gameNames) {
+        Map<String, String> statuses = new HashMap<>();
+        if (gameNames == null || gameNames.isEmpty()) {
+            return statuses;
+        }
+
+        Object response = client.sendAndReceive(new ManagerListGameStatusesRequest(gameNames));
+        if (response instanceof Map<?, ?>) {
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) response).entrySet()) {
+                if (entry.getKey() instanceof String && entry.getValue() instanceof String) {
+                    statuses.put((String) entry.getKey(), (String) entry.getValue());
+                }
+            }
+        }
+        return statuses;
     }
 
     public String removeGame(String gameName) {

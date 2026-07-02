@@ -139,6 +139,17 @@
             android:textColor="#CFEFFF"
             android:textSize="12sp" />
 
+        <!-- Average rating, moved here from the game card (below risk/bet subtitle). -->
+        <TextView
+            android:id="@+id/tvDiceAvgRating"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="Average rating: 0.0/5"
+            android:textColor="#F5D36A"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
         <!-- Starts a LinearLayout container that arranges child views in one direction. -->
             <!-- Sets this view's width to 'match_parent'. -->
             <!-- Sets this view's height to 'wrap_content'. -->
@@ -374,7 +385,7 @@
                 android:id="@+id/btnDiceRoll"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="6dp"
                 android:background="@drawable/btn_dice_roll"
                 android:clickable="true"
                 android:focusable="true"
@@ -398,12 +409,28 @@
                 android:id="@+id/tvDiceMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="6dp"
                 android:gravity="center"
-                android:minHeight="28dp"
+                android:minHeight="22dp"
                 android:text="Set your bet, then roll."
                 android:textColor="#DDF7FF"
                 android:textSize="13sp" />
+
+            <!-- Review button, moved here from the game card (bottom of the game screen). -->
+            <ImageButton
+                android:id="@+id/btnDiceReview"
+                android:layout_width="150dp"
+                android:layout_height="46dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:adjustViewBounds="true"
+                android:background="@android:color/transparent"
+                android:contentDescription="Review"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/review_btn" />
         <!-- Closes the LinearLayout container/element. -->
         </LinearLayout>
     <!-- Closes the LinearLayout container/element. -->

@@ -24,6 +24,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myfrouta.network.PlayerService;
 import com.example.myfrouta.util.Constants;
+import com.example.myfrouta.util.ReviewDialogHelper;
 
 import java.util.Locale;
 import java.util.Random;
@@ -64,10 +65,12 @@ public class SlotGameActivity extends AppCompatActivity {
     private double maxBet;
     private double currentBet;
     private double currentBalance;
+    private double avgRating;
     private int jackpotMultiplier;
 
     private TextView tvSlotTitle;
     private TextView tvSlotSubtitle;
+    private TextView tvSlotAvgRating;
     private TextView tvSlotBalance;
     private TextView tvSlotBetAmount;
     private TextView tvSlotMessage;
@@ -77,6 +80,7 @@ public class SlotGameActivity extends AppCompatActivity {
     private ImageButton btnSlotPaytable;
     private ImageButton btnSlotMinus;
     private ImageButton btnSlotPlus;
+    private ImageButton btnSlotReview;
     private ImageView reelLeft;
     private ImageView reelCenter;
     private ImageView reelRight;
@@ -129,6 +133,7 @@ public class SlotGameActivity extends AppCompatActivity {
         // Bind the main reel row, preview rows, controls, and status labels.
         tvSlotTitle = findViewById(R.id.tvSlotTitle);
         tvSlotSubtitle = findViewById(R.id.tvSlotSubtitle);
+        tvSlotAvgRating = findViewById(R.id.tvSlotAvgRating);
         tvSlotBalance = findViewById(R.id.tvSlotBalance);
         tvSlotBetAmount = findViewById(R.id.tvSlotBetAmount);
         tvSlotMessage = findViewById(R.id.tvSlotMessage);
@@ -138,6 +143,7 @@ public class SlotGameActivity extends AppCompatActivity {
         btnSlotPaytable = findViewById(R.id.btnSlotPaytable);
         btnSlotMinus = findViewById(R.id.btnSlotMinus);
         btnSlotPlus = findViewById(R.id.btnSlotPlus);
+        btnSlotReview = findViewById(R.id.btnSlotReview);
         reelLeft = findViewById(R.id.reelLeft);
         reelCenter = findViewById(R.id.reelCenter);
         reelRight = findViewById(R.id.reelRight);
@@ -171,6 +177,7 @@ public class SlotGameActivity extends AppCompatActivity {
         maxBet = intent.getDoubleExtra("maxBet", 100.0);
         jackpotMultiplier = intent.getIntExtra("jackpot", 0);
         currentBalance = intent.getDoubleExtra("currentBalance", 0.0);
+        avgRating = intent.getDoubleExtra("stars", 0.0);
         currentBet = initialBet();
     }
 
@@ -192,6 +199,7 @@ public class SlotGameActivity extends AppCompatActivity {
         // Seed the reels with a neutral visible result before any spin happens.
         tvSlotTitle.setText(displayGameName);
         tvSlotSubtitle.setText(buildSubtitle());
+        updateAvgRatingUI();
         updateBalanceUI();
         updateBetUI();
         setReelSymbols(symbolsForMultiplier(1.0));
@@ -199,9 +207,22 @@ public class SlotGameActivity extends AppCompatActivity {
         showMessage("Set your bet and spin.");
     }
 
+    private void updateAvgRatingUI() {
+        tvSlotAvgRating.setText(String.format(Locale.US, "Average rating: %.1f/5", avgRating));
+    }
+
     private void setupClicks() {
         // Bet controls are local convenience controls bounded by minBet/maxBet.
         btnSlotBack.setOnClickListener(v -> finish());
+
+        btnSlotReview.setOnClickListener(v -> {
+            animateButtonPress(v);
+            ReviewDialogHelper.show(this, playerService, backendGameName, displayGameName,
+                    newAverage -> {
+                        avgRating = newAverage;
+                        updateAvgRatingUI();
+                    });
+        });
         btnSlotPaytable.setOnClickListener(v -> {
             animateButtonPress(v);
             showWinningConditionsPopup();

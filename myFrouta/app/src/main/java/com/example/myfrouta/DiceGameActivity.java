@@ -22,6 +22,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.myfrouta.network.PlayerService;
 import com.example.myfrouta.util.Constants;
 import com.example.myfrouta.util.DiceMultiplierUtils;
+import com.example.myfrouta.util.ReviewDialogHelper;
 import com.example.myfrouta.view.DiceFaceView;
 
 import java.util.ArrayList;
@@ -37,6 +38,7 @@ public class DiceGameActivity extends AppCompatActivity {
 
     private TextView tvDiceTitle;
     private TextView tvDiceSubtitle;
+    private TextView tvDiceAvgRating;
     private TextView tvDiceBalance;
     private TextView tvDiceOutcome;
     private TextView tvDiceBetAmount;
@@ -49,6 +51,7 @@ public class DiceGameActivity extends AppCompatActivity {
     private TextView btnDiceRoll;
     private ImageButton btnDiceBack;
     private ImageButton btnDiceTrophy;
+    private ImageButton btnDiceReview;
 
     private PlayerService playerService;
     private final Random visualRandom = new Random();
@@ -64,6 +67,7 @@ public class DiceGameActivity extends AppCompatActivity {
     private double maxBet;
     private double currentBet;
     private double currentBalance;
+    private double avgRating;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,6 +98,7 @@ public class DiceGameActivity extends AppCompatActivity {
     private void bindViews() {
         tvDiceTitle = findViewById(R.id.tvDiceTitle);
         tvDiceSubtitle = findViewById(R.id.tvDiceSubtitle);
+        tvDiceAvgRating = findViewById(R.id.tvDiceAvgRating);
         tvDiceBalance = findViewById(R.id.tvDiceBalance);
         tvDiceOutcome = findViewById(R.id.tvDiceOutcome);
         tvDiceBetAmount = findViewById(R.id.tvDiceBetAmount);
@@ -106,6 +111,7 @@ public class DiceGameActivity extends AppCompatActivity {
         btnDiceRoll = findViewById(R.id.btnDiceRoll);
         btnDiceBack = findViewById(R.id.btnDiceBack);
         btnDiceTrophy = findViewById(R.id.btnDiceTrophy);
+        btnDiceReview = findViewById(R.id.btnDiceReview);
     }
 
     private void readIntentExtras() {
@@ -130,6 +136,7 @@ public class DiceGameActivity extends AppCompatActivity {
         jackpotMultiplier = intent.getIntExtra("jackpot", 0);
         themeIndex = intent.getIntExtra("themeIndex", 0);
         currentBalance = intent.getDoubleExtra("currentBalance", 0.0);
+        avgRating = intent.getDoubleExtra("stars", 0.0);
         currentBet = minBet;
     }
 
@@ -149,6 +156,7 @@ public class DiceGameActivity extends AppCompatActivity {
     private void setupUi() {
         tvDiceTitle.setText(displayGameName);
         tvDiceSubtitle.setText(buildSubtitle());
+        updateAvgRatingUI();
         updateBalanceUI();
         updateBetUI();
         setDiceResult(1, 1, "Ready to roll");
@@ -182,6 +190,19 @@ public class DiceGameActivity extends AppCompatActivity {
             animateButtonPress(v);
             performRoll();
         });
+
+        btnDiceReview.setOnClickListener(v -> {
+            animateButtonPress(v);
+            ReviewDialogHelper.show(this, playerService, backendGameName, displayGameName,
+                    newAverage -> {
+                        avgRating = newAverage;
+                        updateAvgRatingUI();
+                    });
+        });
+    }
+
+    private void updateAvgRatingUI() {
+        tvDiceAvgRating.setText(String.format(Locale.US, "Average rating: %.1f/5", avgRating));
     }
 
     private String buildSubtitle() {

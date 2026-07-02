@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myfrouta.network.PlayerService;
 import com.example.myfrouta.util.Constants;
+import com.example.myfrouta.util.ReviewDialogHelper;
 import com.example.myfrouta.view.WheelView;
 
 import java.util.Locale;
@@ -32,8 +33,8 @@ public class WheelGameActivity extends AppCompatActivity {
             Pattern.compile("New Balance\\s*=\\s*([0-9]+(?:\\.[0-9]+)?)");
 
     private WheelView wheelView;
-    private TextView tvWheelTitle, tvWheelSubtitle, tvWheelBalance, tvWheelBetAmount, tvWheelMessage;
-    private ImageButton btnWheelSpin, btnWheelBack, btnWheelMinus, btnWheelPlus;
+    private TextView tvWheelTitle, tvWheelSubtitle, tvWheelAvgRating, tvWheelBalance, tvWheelBetAmount, tvWheelMessage;
+    private ImageButton btnWheelSpin, btnWheelBack, btnWheelMinus, btnWheelPlus, btnWheelReview;
 
     private PlayerService playerService;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -50,6 +51,7 @@ public class WheelGameActivity extends AppCompatActivity {
     private double maxBet;
     private double currentBet;
     private double currentBalance;
+    private double avgRating;
     private int jackpotMultiplier;
 
     private boolean spinFinished = false;
@@ -80,6 +82,7 @@ public class WheelGameActivity extends AppCompatActivity {
         wheelView = findViewById(R.id.wheelView);
         tvWheelTitle = findViewById(R.id.tvWheelTitle);
         tvWheelSubtitle = findViewById(R.id.tvWheelSubtitle);
+        tvWheelAvgRating = findViewById(R.id.tvWheelAvgRating);
         tvWheelBalance = findViewById(R.id.tvWheelBalance);
         tvWheelBetAmount = findViewById(R.id.tvWheelBetAmount);
         tvWheelMessage = findViewById(R.id.tvWheelMessage);
@@ -88,6 +91,7 @@ public class WheelGameActivity extends AppCompatActivity {
         btnWheelBack = findViewById(R.id.btnWheelBack);
         btnWheelMinus = findViewById(R.id.btnWheelMinus);
         btnWheelPlus = findViewById(R.id.btnWheelPlus);
+        btnWheelReview = findViewById(R.id.btnWheelReview);
     }
 
     private void readIntentExtras() {
@@ -115,6 +119,7 @@ public class WheelGameActivity extends AppCompatActivity {
         minBet = intent.getDoubleExtra("minBet", 1.0);
         maxBet = intent.getDoubleExtra("maxBet", 100.0);
         currentBalance = intent.getDoubleExtra("currentBalance", 0.0);
+        avgRating = intent.getDoubleExtra("stars", 0.0);
         currentBet = minBet;
     }
 
@@ -137,8 +142,13 @@ public class WheelGameActivity extends AppCompatActivity {
         tvWheelTitle.setText(displayGameName);
         wheelView.setWheelValues(wheelMultipliers, jackpotMultiplier);
         tvWheelSubtitle.setText(buildSubtitle());
+        updateAvgRatingUI();
         updateBalanceUI();
         updateBetUI();
+    }
+
+    private void updateAvgRatingUI() {
+        tvWheelAvgRating.setText(String.format(Locale.US, "Average rating: %.1f/5", avgRating));
     }
 
     private void setupClicks() {
@@ -164,6 +174,15 @@ public class WheelGameActivity extends AppCompatActivity {
         btnWheelSpin.setOnClickListener(v -> {
             animateButtonPress(v);
             performSpin();
+        });
+
+        btnWheelReview.setOnClickListener(v -> {
+            animateButtonPress(v);
+            ReviewDialogHelper.show(this, playerService, backendGameName, displayGameName,
+                    newAverage -> {
+                        avgRating = newAverage;
+                        updateAvgRatingUI();
+                    });
         });
     }
 

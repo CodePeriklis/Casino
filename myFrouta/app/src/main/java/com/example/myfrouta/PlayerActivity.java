@@ -473,16 +473,12 @@ public class PlayerActivity extends AppCompatActivity {
 
             TextView tvGameName = card.findViewById(R.id.tvGameName);
             TextView tvProviderName = card.findViewById(R.id.tvProviderName);
-            TextView tvAverageRating = card.findViewById(R.id.tvAverageRating);
             TextView tvGameMeta = card.findViewById(R.id.tvGameMeta);
             TextView tvCardHint = card.findViewById(R.id.tvCardHint);
             ImageView ivGameBanner = card.findViewById(R.id.ivGameBanner);
 
             tvGameName.setText(displayNameFor(game));
             tvProviderName.setText(game.getProviderName());
-            tvAverageRating.setText(String.format(Locale.US,
-                    "Average rating: %.1f/5",
-                    game.getStars()));
             tvGameMeta.setText(String.format(Locale.US,
                     "Risk: %s\nBet: %s",
                     game.getRiskLevel(),
@@ -497,9 +493,8 @@ public class PlayerActivity extends AppCompatActivity {
                 applyFallbackBanner(ivGameBanner, i);
             }
 
-            ImageButton btnReview = card.findViewById(R.id.btnCardRate);
             ImageButton btnFavorite = card.findViewById(R.id.btnFavorite);
-            // Card tap opens the game. Review and favorite have their own button handlers.
+            // Card tap opens the game. Favorite has its own button handler.
 
             int finalI = i;
 
@@ -508,8 +503,6 @@ public class PlayerActivity extends AppCompatActivity {
                 slotGameLauncher.launch(intent);
             });
 
-            // Rating opens a local dialog first, then submits the selected value to the backend.
-            btnReview.setOnClickListener(v -> showReviewDialog(game));
             bindFavoriteButton(btnFavorite, game);
 
 
@@ -625,99 +618,6 @@ public class PlayerActivity extends AppCompatActivity {
         }
     }
 
-    private void showReviewDialog(Game game) {
-        // The dialog gathers a star value locally, then submitReview sends it to the backend.
-        Dialog dialog = new Dialog(this);
-        View content = LayoutInflater.from(this).inflate(R.layout.dialog_review_rating, null);
-
-        TextView tvReviewGameName = content.findViewById(R.id.tvReviewGameName);
-        ImageButton btnCancelReview = content.findViewById(R.id.btnCancelReview);
-        View btnSubmitReview = content.findViewById(R.id.btnSubmitReview);
-        ImageButton[] stars = {
-                content.findViewById(R.id.btnReviewStar1),
-                content.findViewById(R.id.btnReviewStar2),
-                content.findViewById(R.id.btnReviewStar3),
-                content.findViewById(R.id.btnReviewStar4),
-                content.findViewById(R.id.btnReviewStar5)
-        };
-
-        tvReviewGameName.setText(displayNameFor(game));
-        updateReviewStars(stars, 0);
-        final int[] selectedRating = {0};
-
-        for (int index = 0; index < stars.length; index++) {
-            final int rating = index + 1;
-            stars[index].setOnClickListener(v -> {
-                selectedRating[0] = rating;
-                updateReviewStars(stars, rating);
-                v.animate().cancel();
-                v.animate().scaleX(1.16f).scaleY(1.16f).setDuration(80)
-                        .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(110).start())
-                        .start();
-            });
-        }
-
-        btnCancelReview.setOnClickListener(v -> dialog.dismiss());
-        btnSubmitReview.setOnClickListener(v ->
-                submitReview(dialog, game, selectedRating[0], btnSubmitReview));
-
-        dialog.setContentView(content);
-        dialog.show();
-
-        Window window = dialog.getWindow();
-        if (window != null) {
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            int maxWidth = getResources().getDisplayMetrics().widthPixels - dp(32);
-            window.setLayout(Math.min(dp(340), maxWidth), LinearLayout.LayoutParams.WRAP_CONTENT);
-        }
-    }
-
-    private void submitReview(Dialog dialog,
-                              Game game,
-                              int rating,
-                              View submitButton) {
-        // Validate before disabling the button so users can correct the rating immediately.
-        if (rating < 1 || rating > 5) {
-            showToast("Select 1 to 5 stars first.");
-            return;
-        }
-
-        submitButton.setEnabled(false);
-        submitButton.setAlpha(0.55f);
-
-        new Thread(() -> {
-            // Rating writes go through Master and return the new average score.
-            Object response = playerService.rateGameByName(game.getGameName(), rating);
-
-            runOnUiThread(() -> {
-                submitButton.setEnabled(true);
-                submitButton.setAlpha(1f);
-
-                if (response instanceof Double) {
-                    double newAverage = (Double) response;
-                    game.setStars(newAverage);
-                    game.setNoOfVotes(game.getNoOfVotes() + 1);
-                    renderGames();
-                    dialog.dismiss();
-                    showToast(String.format(Locale.US, "Rating submitted: %.1f/5", newAverage));
-                } else {
-                    String message = response == null ? "Could not submit rating." : response.toString();
-                    showToast(message);
-                }
-            });
-        }).start();
-    }
-
-    private void updateReviewStars(ImageButton[] stars, int rating) {
-        // Highlight every star up to the selected rating.
-        for (int index = 0; index < stars.length; index++) {
-            boolean selected = index < rating;
-            stars[index].setAlpha(selected ? 1f : 0.35f);
-            stars[index].setScaleX(selected ? 1.04f : 0.94f);
-            stars[index].setScaleY(selected ? 1.04f : 0.94f);
-        }
-    }
-
     private void showFilterOverlay() {
         filterOverlay.setVisibility(View.VISIBLE);
     }
@@ -753,6 +653,7 @@ public class PlayerActivity extends AppCompatActivity {
         intent.putExtra("themeIndex", themeIndexFor(game, themeFallback % 3));
         intent.putExtra("currentBalance", currentBalance);
         intent.putExtra("PLAYER_ID", currentPlayerId);
+        intent.putExtra("stars", game.getStars());
         return intent;
     }
 

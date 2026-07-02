@@ -86,6 +86,18 @@
             android:textColor="#D9FBFF"
             android:textSize="12sp" />
 
+        <!-- Average rating, moved here from the game card (below risk/bet subtitle). -->
+        <TextView
+            android:id="@+id/tvSlotAvgRating"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:maxLines="1"
+            android:text="Average rating: 0.0/5"
+            android:textColor="#FFC887"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
         <View
             android:layout_width="match_parent"
             android:layout_height="80dp"
@@ -447,5 +459,22 @@
             </FrameLayout>
         </FrameLayout>
     </LinearLayout>
+
+    <!-- Review button, moved here from the game card. Pinned to the screen bottom so it does
+         not disturb the translation-tuned reel/lever layout above. -->
+    <ImageButton
+        android:id="@+id/btnSlotReview"
+        android:layout_width="150dp"
+        android:layout_height="46dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="14dp"
+        android:adjustViewBounds="true"
+        android:background="@android:color/transparent"
+        android:contentDescription="Review"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:padding="0dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/review_btn" />
 
 </FrameLayout>

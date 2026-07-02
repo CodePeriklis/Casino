@@ -176,7 +176,43 @@ public class Master_Actions extends Thread {
                 out.flush();
                 return;
             }
-            
+
+
+            // -------------------- CASE 0B: MANAGER GAME STATUSES --------------------
+            // Manager-only. Games are sharded across workers, so ask every worker for the
+            // status of the requested names and merge: a real ACTIVE/INACTIVE answer from the
+            // owning worker wins over the NOT_ADDED that non-owning workers report.
+            if (req instanceof ManagerListGameStatusesRequest) {
+                ManagerListGameStatusesRequest statusReq = (ManagerListGameStatusesRequest) req;
+
+                java.util.Map<String, String> merged = new java.util.HashMap<>();
+                for (String name : statusReq.getGameNames()) {
+                    merged.put(name, "NOT_ADDED");
+                }
+
+                int numberOfWorkers = MasterServer.getNumberOfWorkers();
+                for (int i = 0; i < numberOfWorkers; i++) {
+                    Object workerResponse = sendToWorkerAtIndex(i, statusReq,
+                            "Master forwarding manager game-status request to worker ");
+
+                    if (workerResponse instanceof java.util.Map<?, ?>) {
+                        for (java.util.Map.Entry<?, ?> entry : ((java.util.Map<?, ?>) workerResponse).entrySet()) {
+                            if (entry.getKey() instanceof String && entry.getValue() instanceof String) {
+                                String name = (String) entry.getKey();
+                                String status = (String) entry.getValue();
+                                if (!"NOT_ADDED".equals(status)) {
+                                    merged.put(name, status);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                out.writeObject(merged);
+                out.flush();
+                return;
+            }
+
 
             // -------------------- CASE 1: REGISTER PLAYER --------------------
             if (req instanceof RegisterRequest) {

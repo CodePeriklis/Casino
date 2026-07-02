@@ -20,6 +20,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myfrouta.network.PlayerService;
 import com.example.myfrouta.util.Constants;
+import com.example.myfrouta.util.ReviewDialogHelper;
 
 import java.util.Locale;
 
@@ -39,17 +40,20 @@ public class MinesGameActivity extends AppCompatActivity {
     private double minBet;
     private double maxBet;
     private double currentBalance;
+    private double avgRating;
     private int boxesToOpen = 3;
     private boolean loading = false;
 
     private TextView tvMinesTitle;
     private TextView tvMinesSubtitle;
+    private TextView tvMinesAvgRating;
     private TextView tvMinesBalance;
     private TextView tvMinesBoxesValue;
     private TextView tvMinesResultTitle;
     private TextView tvMinesResultDetails;
     private EditText etMinesBet;
     private Button btnMinesBet;
+    private ImageButton btnMinesReview;
     private ImageButton btnMinesBack;
     private View resultPanel;
 
@@ -81,12 +85,14 @@ public class MinesGameActivity extends AppCompatActivity {
         // Bind the static controls and the ten board tiles from XML.
         tvMinesTitle = findViewById(R.id.tvMinesTitle);
         tvMinesSubtitle = findViewById(R.id.tvMinesSubtitle);
+        tvMinesAvgRating = findViewById(R.id.tvMinesAvgRating);
         tvMinesBalance = findViewById(R.id.tvMinesBalance);
         tvMinesBoxesValue = findViewById(R.id.tvMinesBoxesValue);
         tvMinesResultTitle = findViewById(R.id.tvMinesResultTitle);
         tvMinesResultDetails = findViewById(R.id.tvMinesResultDetails);
         etMinesBet = findViewById(R.id.etMinesBet);
         btnMinesBet = findViewById(R.id.btnMinesBet);
+        btnMinesReview = findViewById(R.id.btnMinesReview);
         btnMinesBack = findViewById(R.id.btnMinesBack);
         resultPanel = findViewById(R.id.minesResultPanel);
 
@@ -131,6 +137,7 @@ public class MinesGameActivity extends AppCompatActivity {
         minBet = intent.getDoubleExtra("minBet", 1.0);
         maxBet = intent.getDoubleExtra("maxBet", 100.0);
         currentBalance = intent.getDoubleExtra("currentBalance", 0.0);
+        avgRating = intent.getDoubleExtra("stars", 0.0);
     }
 
     private void setupPlayerService() {
@@ -159,14 +166,28 @@ public class MinesGameActivity extends AppCompatActivity {
 
         tvMinesTitle.setText(displayGameName);
         tvMinesSubtitle.setText(buildSubtitle());
+        updateAvgRatingUI();
         etMinesBet.setText(formatMoney(Math.max(1.0, minBet)));
         updateBoxesUI();
         updateBalanceUI();
     }
 
+    private void updateAvgRatingUI() {
+        tvMinesAvgRating.setText(String.format(Locale.US, "Average rating: %.1f/5", avgRating));
+    }
+
     private void setupClicks() {
         // Stepper buttons change only the requested boxes count; backend decides the result.
         btnMinesBack.setOnClickListener(v -> finish());
+
+        btnMinesReview.setOnClickListener(v -> {
+            animatePress(v);
+            ReviewDialogHelper.show(this, playerService, backendGameName, displayGameName,
+                    newAverage -> {
+                        avgRating = newAverage;
+                        updateAvgRatingUI();
+                    });
+        });
 
         findViewById(R.id.btnMinesBoxesMinus).setOnClickListener(v -> {
             animatePress(v);

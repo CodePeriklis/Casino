@@ -54,6 +54,8 @@ public class AddGameActivity extends BaseManagerActivity {
     private final List<GameCatalogEntry> catalog = new ArrayList<>();
     private final Set<String> activeGameNames = new HashSet<>();
     private final Map<String, Game> activeGamesByName = new HashMap<>();
+    // Game name -> ACTIVE / INACTIVE / NOT_ADDED, from the manager-only status request.
+    private final Map<String, String> statusByName = new HashMap<>();
 
     private GridLayout gridGameCatalog;
     private TextView tvResult;
@@ -74,7 +76,40 @@ public class AddGameActivity extends BaseManagerActivity {
         } else {
             showResult("Loaded " + catalog.size() + " game files.");
             refreshActiveGames();
+            refreshStatuses();
         }
+    }
+
+    /** Asks the backend for the ACTIVE / INACTIVE / NOT_ADDED status of every catalog game. */
+    private void refreshStatuses() {
+        List<String> names = new ArrayList<>();
+        for (GameCatalogEntry entry : catalog) {
+            names.add(entry.game.getGameName());
+        }
+        if (names.isEmpty()) {
+            return;
+        }
+
+        runAsync(() -> managerService.getGameStatuses(names), (result, error) -> {
+            if (error != null || result == null) {
+                return;
+            }
+            statusByName.clear();
+            statusByName.putAll(result);
+            renderCatalog();
+        });
+    }
+
+    /** Display text for the status label above a tile. */
+    private String statusFor(GameCatalogEntry entry) {
+        String status = statusByName.get(entry.game.getGameName());
+        if ("ACTIVE".equals(status)) {
+            return "ACTIVE";
+        }
+        if ("INACTIVE".equals(status)) {
+            return "INACTIVE";
+        }
+        return "NOT ADDED";
     }
 
     private void refreshActiveGames() {
@@ -116,6 +151,8 @@ public class AddGameActivity extends BaseManagerActivity {
         tileParams.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
         tileParams.setMargins(dp(6), dp(6), dp(6), dp(12));
         tile.setLayoutParams(tileParams);
+
+        tile.addView(createStatusLabel(statusFor(entry)));
 
         FrameLayout iconBox = new FrameLayout(this);
         iconBox.setBackgroundResource(R.drawable.bg_game_icon_box);
@@ -186,6 +223,34 @@ public class AddGameActivity extends BaseManagerActivity {
         tile.addView(actions);
         tile.setAlpha(activeGameNames.contains(normalize(entry.game.getGameName())) ? 1.0f : 0.88f);
         return tile;
+    }
+
+    private TextView createStatusLabel(String status) {
+        TextView label = new TextView(this);
+        label.setText(status);
+        label.setAllCaps(true);
+        label.setTextSize(11);
+        label.setTypeface(Typeface.DEFAULT_BOLD);
+        label.setTextColor(Color.WHITE);
+        label.setGravity(Gravity.CENTER);
+        label.setPadding(dp(6), dp(3), dp(6), dp(3));
+
+        int color;
+        if ("ACTIVE".equals(status)) {
+            color = Color.rgb(22, 163, 74);      // green
+        } else if ("INACTIVE".equals(status)) {
+            color = Color.rgb(220, 38, 38);      // red
+        } else {
+            color = Color.rgb(107, 114, 128);    // gray = not added
+        }
+        label.setBackgroundColor(color);
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.setMargins(0, 0, 0, dp(6));
+        label.setLayoutParams(params);
+        return label;
     }
 
     private Button createSymbolButton(String text, int backgroundRes) {
@@ -484,6 +549,7 @@ public class AddGameActivity extends BaseManagerActivity {
             if (isSuccessfulAdd(message)) {
                 activeGameNames.add(normalize(gameName));
                 refreshActiveGames();
+                refreshStatuses();
             }
             showResult(message);
         });
@@ -502,6 +568,7 @@ public class AddGameActivity extends BaseManagerActivity {
                 activeGameNames.remove(normalize(entry.game.getGameName()));
                 activeGamesByName.remove(normalize(entry.game.getGameName()));
                 renderCatalog();
+                refreshStatuses();
             }
             showResult(message);
         });
