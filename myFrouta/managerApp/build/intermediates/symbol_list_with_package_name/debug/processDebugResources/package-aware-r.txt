@@ -3545,11 +3545,17 @@ drawable avd_hide_password
 drawable avd_show_password
 drawable bg_add_game_screen
 drawable bg_add_symbol
+drawable bg_edit_dialog_glass
 drawable bg_edit_symbol
 drawable bg_game_icon_box
 drawable bg_game_tile
+drawable bg_glass_secondary_button
+drawable bg_manager_accent_button
+drawable bg_manager_input
+drawable bg_manager_primary_button
 drawable bg_remove_symbol
 drawable bg_result_panel
+drawable bg_stats_card
 drawable btn_checkbox_checked_mtrl
 drawable btn_checkbox_checked_to_unchecked_mtrl_animation
 drawable btn_checkbox_unchecked_mtrl

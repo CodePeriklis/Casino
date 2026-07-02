@@ -2,16 +2,21 @@ package com.example.myfrouta.manager.ui;
 
 import android.app.AlertDialog;
 import android.content.res.AssetManager;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.util.Base64;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -207,7 +212,18 @@ public class AddGameActivity extends BaseManagerActivity {
 
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(4), dp(8), dp(4), 0);
+        panel.setPadding(dp(20), dp(18), dp(20), dp(18));
+        panel.setBackgroundResource(R.drawable.bg_edit_dialog_glass);
+
+        TextView title = new TextView(this);
+        title.setText("Edit " + gameName);
+        title.setTextColor(Color.rgb(17, 24, 39));
+        title.setTextSize(22);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setGravity(Gravity.CENTER);
+        panel.addView(title, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView riskLabel = fieldLabel("Risk");
         panel.addView(riskLabel);
@@ -231,14 +247,27 @@ public class AddGameActivity extends BaseManagerActivity {
         EditText maxBet = betField(currentGame.getMaxbet());
         panel.addView(maxBet);
 
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams actionsParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        actionsParams.setMargins(0, dp(18), 0, 0);
+        actions.setLayoutParams(actionsParams);
+
+        Button cancel = dialogButton("Cancel", false);
+        Button save = dialogButton("Save", true);
+        actions.addView(cancel);
+        actions.addView(save);
+        panel.addView(actions);
+
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("Edit " + gameName)
                 .setView(panel)
-                .setPositiveButton("Save", null)
-                .setNegativeButton("Cancel", null)
                 .create();
 
-        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        save.setOnClickListener(v -> {
             String key = normalize(gameName);
             Double newMin = parseBet(minBet);
             Double newMax = parseBet(maxBet);
@@ -280,15 +309,52 @@ public class AddGameActivity extends BaseManagerActivity {
                             refreshActiveGames();
                         }
                     });
-        }));
+        });
 
+        dialog.setOnShowListener(d -> applyGlassDialogWindow(dialog));
         dialog.show();
+    }
+
+    private Button dialogButton(String text, boolean primary) {
+        Button button = new Button(this);
+        button.setText(text);
+        button.setAllCaps(false);
+        button.setTextSize(15);
+        button.setTypeface(Typeface.DEFAULT_BOLD);
+        button.setTextColor(primary ? Color.WHITE : Color.rgb(17, 24, 39));
+        button.setBackgroundResource(primary
+                ? R.drawable.bg_manager_primary_button
+                : R.drawable.bg_glass_secondary_button);
+        button.setMinHeight(0);
+        button.setMinWidth(0);
+        button.setPadding(0, 0, 0, 0);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        params.setMargins(dp(5), 0, dp(5), 0);
+        button.setLayoutParams(params);
+        return button;
+    }
+
+    private void applyGlassDialogWindow(AlertDialog dialog) {
+        Window window = dialog.getWindow();
+        if (window == null) {
+            return;
+        }
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        WindowManager.LayoutParams attrs = window.getAttributes();
+        attrs.dimAmount = 0.48f;
+        attrs.width = (int) (getResources().getDisplayMetrics().widthPixels * 0.9f);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            attrs.setBlurBehindRadius(dp(48));
+            window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+        }
+        window.setAttributes(attrs);
+        window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
     }
 
     private TextView fieldLabel(String text) {
         TextView label = new TextView(this);
         label.setText(text);
-        label.setTextColor(Color.rgb(31, 41, 55));
+        label.setTextColor(Color.rgb(17, 24, 39));
         label.setTextSize(14);
         label.setTypeface(Typeface.DEFAULT_BOLD);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -305,7 +371,11 @@ public class AddGameActivity extends BaseManagerActivity {
         field.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
         field.setText(formatBet(value));
         field.setSelectAllOnFocus(true);
+        field.setTextColor(Color.rgb(17, 24, 39));
         field.setTextSize(16);
+        field.setMinHeight(dp(48));
+        field.setBackgroundResource(R.drawable.bg_manager_input);
+        field.setPadding(dp(12), 0, dp(12), 0);
         return field;
     }
 
@@ -315,7 +385,13 @@ public class AddGameActivity extends BaseManagerActivity {
         option.setText(capitalize(risk));
         option.setTag(risk);
         option.setTextSize(15);
+        option.setTextColor(Color.rgb(17, 24, 39));
         option.setPadding(dp(4), 0, dp(8), 0);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            int[][] states = new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}};
+            int[] colors = new int[]{Color.rgb(246, 200, 95), Color.rgb(75, 85, 99)};
+            option.setButtonTintList(new ColorStateList(states, colors));
+        }
         group.addView(option);
         if (risk.equals(currentRisk)) {
             group.check(option.getId());
