@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="manager_primary">#FF1565C0</color>
+    <color name="manager_primary_dark">#FF0D47A1</color>
+    <color name="white">#FFFFFFFF</color>
+    <string name="add_game">Game Catalog</string>
+    <string name="app_name">Frouta Manager</string>
+    <string name="dashboard_title">Manager Panel</string>
+    <string name="manage_games">Manage Games</string>
+    <string name="profits">Statistics</string>
+    <style name="Theme.MyFroutaManager" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/manager_primary</item>
+        <item name="colorPrimaryDark">@color/manager_primary_dark</item>
+    </style>
+</resources>
