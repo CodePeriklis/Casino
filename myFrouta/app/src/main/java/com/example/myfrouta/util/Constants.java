@@ -17,7 +17,7 @@ public final class Constants {
     public static final String EMULATOR_HOST = "10.0.2.2";
 
     // Laptop LAN fallback for real devices on the same Wi-Fi.
-    public static final String LAPTOP_LAN_HOST = "192.168.1.8";
+    public static final String LAPTOP_LAN_HOST = "192.168.1.237";
 
     public static final String MASTER_HOST = USB_REVERSE_HOST;
 
