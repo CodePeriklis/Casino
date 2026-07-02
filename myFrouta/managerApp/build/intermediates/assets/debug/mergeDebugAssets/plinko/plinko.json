@@ -1,0 +1,11 @@
+{
+  "GameName": "plinko",
+  "ProviderName": "FroutaProvider",
+  "Stars": 3,
+  "NoOfVotes": 40,
+  "GameLogo": "logo.png",
+  "MinBet": 1.0,
+  "MaxBet": 50.0,
+  "RiskLevel": "medium",
+  "HashKey": "plinkoSecret"
+}

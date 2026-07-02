@@ -2,6 +2,9 @@ package com.example.myfrouta.manager.service;
 
 import com.example.myfrouta.manager.network.SocketClient;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import frout.Game;
 import frout.GameProfitResult;
 import frout.Requests.ChangeBetRequest;
@@ -9,6 +12,7 @@ import frout.Requests.EnableGameRequest;
 import frout.Requests.GameProfitRequest;
 import frout.Requests.PlayerProfitRequest;
 import frout.Requests.RemoveGameRequest;
+import frout.Requests.SearchRequest;
 import frout.Requests.UpdateRiskRequest;
 
 /**
@@ -30,6 +34,22 @@ public class ManagerService {
     }
 
     // -------------------- Manage games --------------------
+
+    public List<Game> listActiveGames() {
+        Object response = client.sendAndReceive(new SearchRequest("manager", null, null, null, null));
+        List<Game> games = new ArrayList<>();
+
+        if (!(response instanceof List<?>)) {
+            return games;
+        }
+
+        for (Object obj : (List<?>) response) {
+            if (obj instanceof Game) {
+                games.add((Game) obj);
+            }
+        }
+        return games;
+    }
 
     public String removeGame(String gameName) {
         if (isBlank(gameName)) {

@@ -298,6 +298,7 @@ public class Master_Actions extends Thread {
                             g,
                             "Master forwarding game '" + g.getGameName() + "' to successor worker ",
                             response -> "GAME_REPLICATED".equals(response)
+                                    || "GAME_REPLICATE_ALREADY_EXISTS".equals(response)
                     );
 
                     if (replicated) {
@@ -314,7 +315,7 @@ public class Master_Actions extends Thread {
                     }
 
                 } else if ("GAME_ALREADY_EXISTS".equals(workerResponse)) {
-                    out.writeObject("GAME_ALREADY_EXISTS");
+                    out.writeObject("Game " + g.getGameName() + " already exists.");
 
                 } else {
                     System.out.println("Primary worker unavailable while adding game "
@@ -325,10 +326,13 @@ public class Master_Actions extends Thread {
                             g,
                             "Master forwarding game '" + g.getGameName() + "' to successor worker ",
                             response -> "GAME_REPLICATED".equals(response)
+                                    || "GAME_REPLICATE_ALREADY_EXISTS".equals(response)
                     );
 
                     if ("GAME_REPLICATED".equals(replicaResponse)) {
                         out.writeObject("GAME_ADDED_ON_REPLICA_PRIMARY_UNAVAILABLE");
+                    } else if ("GAME_REPLICATE_ALREADY_EXISTS".equals(replicaResponse)) {
+                        out.writeObject("Game " + g.getGameName() + " already exists.");
                     } else {
                         out.writeObject("FAILED_TO_ADD_GAME: primaryResponse="
                                 + workerResponse + ", replicaResponse=" + replicaResponse);

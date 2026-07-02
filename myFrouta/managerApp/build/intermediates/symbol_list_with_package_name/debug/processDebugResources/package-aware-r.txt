@@ -3543,6 +3543,12 @@ drawable abc_textfield_search_material
 drawable abc_vector_test
 drawable avd_hide_password
 drawable avd_show_password
+drawable bg_add_game_screen
+drawable bg_add_symbol
+drawable bg_game_icon_box
+drawable bg_game_tile
+drawable bg_remove_symbol
+drawable bg_result_panel
 drawable btn_checkbox_checked_mtrl
 drawable btn_checkbox_checked_to_unchecked_mtrl_animation
 drawable btn_checkbox_unchecked_mtrl
@@ -3767,7 +3773,6 @@ id btnPlayerProfit
 id btnProfits
 id btnProviderProfit
 id btnRemoveGame
-id btnSubmitGame
 id btnUpdateRisk
 id buttonPanel
 id cache_measures
@@ -3852,15 +3857,6 @@ id enterAlways
 id enterAlwaysCollapsed
 id entireSpace
 id escape
-id etAddHashKey
-id etAddLogo
-id etAddMaxBet
-id etAddMinBet
-id etAddName
-id etAddProvider
-id etAddRisk
-id etAddStars
-id etAddVotes
 id etGameName
 id etMaxBet
 id etMinBet
@@ -3892,6 +3888,7 @@ id ghost_view_holder
 id gone
 id graph
 id graph_wrap
+id gridGameCatalog
 id group_divider
 id grouping
 id groups

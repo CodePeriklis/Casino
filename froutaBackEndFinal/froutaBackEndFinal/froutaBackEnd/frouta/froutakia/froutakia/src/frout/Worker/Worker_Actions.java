@@ -20,7 +20,7 @@ import frout.Config.RuntimeConfig;
 public class Worker_Actions extends Thread {
 
     private final Socket connection;
-    private WorkerServer workerServer; // Αναφορά στον WorkerServer για πρόσβαση στο HashMap
+    private WorkerServer workerServer; // Ξ‘Ξ½Ξ±Ο†ΞΏΟΞ¬ ΟƒΟ„ΞΏΞ½ WorkerServer Ξ³ΞΉΞ± Ο€ΟΟΟƒΞ²Ξ±ΟƒΞ· ΟƒΟ„ΞΏ HashMap
 
     public Worker_Actions(Socket connection, WorkerServer workerserver) {
         this.connection = connection;
@@ -61,10 +61,10 @@ public class Worker_Actions extends Thread {
     private Object handleRecover(RecoveryRequest request) {
         /*
             GET_REPLICA_OF_OWNER:
-            Μας ρωτάει ο Master ως successor του recovering worker.
+            ΞΞ±Ο‚ ΟΟ‰Ο„Ξ¬ΞµΞΉ ΞΏ Master Ο‰Ο‚ successor Ο„ΞΏΟ… recovering worker.
 
-            Άρα πρέπει να δώσουμε τα replicated data που κρατάμε.
-            Αυτά θα μπουν στον recovering worker ως primary data.
+            Ξ†ΟΞ± Ο€ΟΞ­Ο€ΞµΞΉ Ξ½Ξ± Ξ΄ΟΟƒΞΏΟ…ΞΌΞµ Ο„Ξ± replicated data Ο€ΞΏΟ… ΞΊΟΞ±Ο„Ξ¬ΞΌΞµ.
+            Ξ‘Ο…Ο„Ξ¬ ΞΈΞ± ΞΌΟ€ΞΏΟ…Ξ½ ΟƒΟ„ΞΏΞ½ recovering worker Ο‰Ο‚ primary data.
         */
         int ownerIndex = request.getOwnerIndex() >= 0
                 ? request.getOwnerIndex()
@@ -103,8 +103,8 @@ public class Worker_Actions extends Thread {
             GET_PRIMARY_SNAPSHOT:
             The Master asks this worker for its current primary snapshot.
 
-            Άρα πρέπει να δώσουμε τα primary data μας.
-            Αυτά θα μπουν στον recovering worker ως replicated data.
+            Ξ†ΟΞ± Ο€ΟΞ­Ο€ΞµΞΉ Ξ½Ξ± Ξ΄ΟΟƒΞΏΟ…ΞΌΞµ Ο„Ξ± primary data ΞΌΞ±Ο‚.
+            Ξ‘Ο…Ο„Ξ¬ ΞΈΞ± ΞΌΟ€ΞΏΟ…Ξ½ ΟƒΟ„ΞΏΞ½ recovering worker Ο‰Ο‚ replicated data.
         */
         if (request.getMode() == RecoveryRequest.Mode.GET_PRIMARY_SNAPSHOT) {
             synchronized (workerServer.getGames()) {
@@ -158,7 +158,7 @@ public class Worker_Actions extends Thread {
         return request;
     }
 
-    // Απενεργοποιεί ένα game ώστε να μην εμφανίζεται πλέον στον παίκτη
+    // Ξ‘Ο€ΞµΞ½ΞµΟΞ³ΞΏΟ€ΞΏΞΉΞµΞ― Ξ­Ξ½Ξ± game ΟΟƒΟ„Ξµ Ξ½Ξ± ΞΌΞ·Ξ½ ΞµΞΌΟ†Ξ±Ξ½Ξ―Ξ¶ΞµΟ„Ξ±ΞΉ Ο€Ξ»Ξ­ΞΏΞ½ ΟƒΟ„ΞΏΞ½ Ο€Ξ±Ξ―ΞΊΟ„Ξ·
     private Object handleRemove(RemoveGameRequest request) {
 
         if (request.getIsReplicate()) {
@@ -203,7 +203,7 @@ public class Worker_Actions extends Thread {
 
 
 
-    // Ενεργοποιεί ξανά ένα game που είχε αφαιρεθεί
+    // Ξ•Ξ½ΞµΟΞ³ΞΏΟ€ΞΏΞΉΞµΞ― ΞΎΞ±Ξ½Ξ¬ Ξ­Ξ½Ξ± game Ο€ΞΏΟ… ΞµΞ―Ο‡Ξµ Ξ±Ο†Ξ±ΞΉΟΞµΞΈΞµΞ―
     private Object handleEnablement(EnableGameRequest request) {
 
         if (request.getIsReplicate()) {
@@ -248,7 +248,7 @@ public class Worker_Actions extends Thread {
         }
     }
 
-    // Ενεργοποιεί ξανά ένα game που είχε αφαιρεθεί
+    // Ξ•Ξ½ΞµΟΞ³ΞΏΟ€ΞΏΞΉΞµΞ― ΞΎΞ±Ξ½Ξ¬ Ξ­Ξ½Ξ± game Ο€ΞΏΟ… ΞµΞ―Ο‡Ξµ Ξ±Ο†Ξ±ΞΉΟΞµΞΈΞµΞ―
     private Object updateRisk(UpdateRiskRequest request) {
 
         if (request.getIsReplicate()) {
@@ -319,7 +319,7 @@ public class Worker_Actions extends Thread {
     }
 
 
-    // Προσθέτει tokens στο balance ενός παίκτη που ανήκει σε αυτόν τον worker
+    // Ξ ΟΞΏΟƒΞΈΞ­Ο„ΞµΞΉ tokens ΟƒΟ„ΞΏ balance ΞµΞ½ΟΟ‚ Ο€Ξ±Ξ―ΞΊΟ„Ξ· Ο€ΞΏΟ… Ξ±Ξ½Ξ®ΞΊΞµΞΉ ΟƒΞµ Ξ±Ο…Ο„ΟΞ½ Ο„ΞΏΞ½ worker
     private Object handleAddBalance(AddBalanceRequest request) {
 
         if (request.getIsReplicate()) {
@@ -366,8 +366,8 @@ public class Worker_Actions extends Thread {
         }
     }
 
-    // Εκτελεί ένα bet, υπολογίζει payout και αποθηκεύει το bet στο game
-    // Εκτελεί ένα bet, υπολογίζει payout και αποθηκεύει το bet στο σωστό game map
+    // Ξ•ΞΊΟ„ΞµΞ»ΞµΞ― Ξ­Ξ½Ξ± bet, Ο…Ο€ΞΏΞ»ΞΏΞ³Ξ―Ξ¶ΞµΞΉ payout ΞΊΞ±ΞΉ Ξ±Ο€ΞΏΞΈΞ·ΞΊΞµΟΞµΞΉ Ο„ΞΏ bet ΟƒΟ„ΞΏ game
+    // Ξ•ΞΊΟ„ΞµΞ»ΞµΞ― Ξ­Ξ½Ξ± bet, Ο…Ο€ΞΏΞ»ΞΏΞ³Ξ―Ξ¶ΞµΞΉ payout ΞΊΞ±ΞΉ Ξ±Ο€ΞΏΞΈΞ·ΞΊΞµΟΞµΞΉ Ο„ΞΏ bet ΟƒΟ„ΞΏ ΟƒΟ‰ΟƒΟ„Ο game map
     // Updates one player's favorite game names on either the primary or replica player map.
     private Object handleFavoriteGame(FavoriteGameRequest request) {
         Map<String, Player> targetPlayers;
@@ -531,7 +531,7 @@ public class Worker_Actions extends Thread {
         }
     }
 
-    // Φιλτράρει τα games του worker με βάση τα criteria του search request
+    // Ξ¦ΞΉΞ»Ο„ΟΞ¬ΟΞµΞΉ Ο„Ξ± games Ο„ΞΏΟ… worker ΞΌΞµ Ξ²Ξ¬ΟƒΞ· Ο„Ξ± criteria Ο„ΞΏΟ… search request
     private Object handleSearch(SearchRequest request) {
         List<Game> filteredGames = new ArrayList<>();
 
@@ -611,7 +611,7 @@ public class Worker_Actions extends Thread {
         return filteredGames;
     }
 
-    // Προσθέτει rating σε game και επιστρέφει το νέο average
+    // Ξ ΟΞΏΟƒΞΈΞ­Ο„ΞµΞΉ rating ΟƒΞµ game ΞΊΞ±ΞΉ ΞµΟ€ΞΉΟƒΟ„ΟΞ­Ο†ΞµΞΉ Ο„ΞΏ Ξ½Ξ­ΞΏ average
     private Object handleRateGame(RateRequest request) {
 
         if (request.getIsReplicate()) {
@@ -661,7 +661,7 @@ public class Worker_Actions extends Thread {
         }
     }
 
-    // Αλλάζει το minBet ή το maxBet ενός game
+    // Ξ‘Ξ»Ξ»Ξ¬Ξ¶ΞµΞΉ Ο„ΞΏ minBet Ξ® Ο„ΞΏ maxBet ΞµΞ½ΟΟ‚ game
     private Object updateBet(ChangeBetRequest request) {
 
         if (request.getIsReplicate()) {
@@ -708,8 +708,8 @@ public class Worker_Actions extends Thread {
                 return "GAME_NOT_FOUND";
             }
 
-            //ΞΕΧΩΡΙΖΟΥΜΕ ΤΙΣ 2 ΠΕΡΙΠΤΩΣΕΙΣ ΑΝΑΛΟΓΑ ΜΕ ΠΟΙΟ ΟΡΙΣΜΑ ΕΙΝΑΙ 0
-            if (request.getMaxBet()==0) { //τότε αλλάζουμε το minBet. ΟΜΩΣ ΑΝΑΛΟΓΑ ΜΕ ΤΟ MIBET ΑΛΛΑΖΕΙ ΚΑΙ ΤΟ BETCATEGORY
+            //ΞΞ•Ξ§Ξ©Ξ΅Ξ™Ξ–ΞΞ¥ΞΞ• Ξ¤Ξ™Ξ£ 2 Ξ Ξ•Ξ΅Ξ™Ξ Ξ¤Ξ©Ξ£Ξ•Ξ™Ξ£ Ξ‘ΞΞ‘Ξ›ΞΞ“Ξ‘ ΞΞ• Ξ ΞΞ™Ξ ΞΞ΅Ξ™Ξ£ΞΞ‘ Ξ•Ξ™ΞΞ‘Ξ™ 0
+            if (request.getMaxBet()==0) { //Ο„ΟΟ„Ξµ Ξ±Ξ»Ξ»Ξ¬Ξ¶ΞΏΟ…ΞΌΞµ Ο„ΞΏ minBet. ΞΞΞ©Ξ£ Ξ‘ΞΞ‘Ξ›ΞΞ“Ξ‘ ΞΞ• Ξ¤Ξ MIBET Ξ‘Ξ›Ξ›Ξ‘Ξ–Ξ•Ξ™ ΞΞ‘Ξ™ Ξ¤Ξ BETCATEGORY
                 game.setMinbet(request.getMinBet());
                 if (game.getMinbet()>=5) {
                     game.setBetCategory("$$$");
@@ -719,7 +719,7 @@ public class Worker_Actions extends Thread {
                     game.setBetCategory("$");
                 }
                 System.out.println("Worker in port "+workerServer.getPort()+" changed the minbet of "+game.getGameName()+" to "+game.getMinbet());
-            } else { //Τότε αλλάζουμε το maxBet
+            } else { //Ξ¤ΟΟ„Ξµ Ξ±Ξ»Ξ»Ξ¬Ξ¶ΞΏΟ…ΞΌΞµ Ο„ΞΏ maxBet
                 if (game.getMinbet()>request.getMaxBet()) {
                     return "MaxBet must be >= MinBet ";
                 }
@@ -1094,7 +1094,7 @@ public class Worker_Actions extends Thread {
     }
 
     
-    // Διαχειρίζεται όλα τα εισερχόμενα requests προς τον worker
+    // Ξ”ΞΉΞ±Ο‡ΞµΞΉΟΞ―Ξ¶ΞµΟ„Ξ±ΞΉ ΟΞ»Ξ± Ο„Ξ± ΞµΞΉΟƒΞµΟΟ‡ΟΞΌΞµΞ½Ξ± requests Ο€ΟΞΏΟ‚ Ο„ΞΏΞ½ worker
     @Override
     public void run() {
         ObjectInputStream in = null;
@@ -1103,7 +1103,7 @@ public class Worker_Actions extends Thread {
         try {
             in = new ObjectInputStream(connection.getInputStream());
 
-            // Διαβάζει το αντικείμενο που στέλνει ο Master
+            // Ξ”ΞΉΞ±Ξ²Ξ¬Ξ¶ΞµΞΉ Ο„ΞΏ Ξ±Ξ½Ο„ΞΉΞΊΞµΞ―ΞΌΞµΞ½ΞΏ Ο€ΞΏΟ… ΟƒΟ„Ξ­Ξ»Ξ½ΞµΞΉ ΞΏ Master
             Object obj = in.readObject();
 
             // -------- RECOVERY --------
@@ -1137,14 +1137,21 @@ public class Worker_Actions extends Thread {
                         if (storedGame == null) {
                             replicatedGames.put(game.getGameName(), game);
                             workerServer.startRandomProducer(game);
+                            System.out.println("Worker on port " + workerServer.getPort()
+                                    + " stored replicated game: " + game.getGameName());
+                            out.writeObject("GAME_REPLICATED");
+                        } else if (storedGame.isAvailable()) {
+                            System.out.println("Worker on port " + workerServer.getPort()
+                                    + " ignored replicated add because game already exists: "
+                                    + game.getGameName());
+                            out.writeObject("GAME_REPLICATE_ALREADY_EXISTS");
                         } else {
                             updateStoredGame(storedGame, game);
+                            System.out.println("Worker on port " + workerServer.getPort()
+                                    + " re-enabled replicated game: " + game.getGameName());
+                            out.writeObject("GAME_REPLICATED");
                         }
                 
-                        System.out.println("Worker on port " + workerServer.getPort()
-                                + " stored replicated game: " + game.getGameName());
-                
-                        out.writeObject("GAME_REPLICATED");
                         out.flush();
                         return;
                     }
@@ -1155,10 +1162,17 @@ public class Worker_Actions extends Thread {
 
                     Game storedGame = workerServer.getGames().get(game.getGameName());
                     if (storedGame != null) {
-                        updateStoredGame(storedGame, game);
-                        System.out.println("Worker on port " + workerServer.getPort()
-                                + " updated game: " + game.getGameName());
-                        out.writeObject("GAME_UPDATED");
+                        if (storedGame.isAvailable()) {
+                            System.out.println("Worker on port " + workerServer.getPort()
+                                    + " ignored add because game already exists: "
+                                    + game.getGameName());
+                            out.writeObject("GAME_ALREADY_EXISTS");
+                        } else {
+                            updateStoredGame(storedGame, game);
+                            System.out.println("Worker on port " + workerServer.getPort()
+                                    + " re-enabled game: " + game.getGameName());
+                            out.writeObject("GAME_UPDATED");
+                        }
                     } else {
                         workerServer.getGames().put(game.getGameName(), game);
                         workerServer.startRandomProducer(game);
@@ -1343,8 +1357,8 @@ public class Worker_Actions extends Thread {
                 out.writeObject(true);
                 out.flush();
                 
-                @SuppressWarnings("unchecked") //Generated by IDE, χωρίς αυτό μου κάνει παρατήρηση ότι το response
-                                               // είναι unchecked cast από Object σε List<Game>
+                @SuppressWarnings("unchecked") //Generated by IDE, Ο‡Ο‰ΟΞ―Ο‚ Ξ±Ο…Ο„Ο ΞΌΞΏΟ… ΞΊΞ¬Ξ½ΞµΞΉ Ο€Ξ±ΟΞ±Ο„Ξ®ΟΞ·ΟƒΞ· ΟΟ„ΞΉ Ο„ΞΏ response
+                                               // ΞµΞ―Ξ½Ξ±ΞΉ unchecked cast Ξ±Ο€Ο Object ΟƒΞµ List<Game>
                 List<Game> response = (List<Game>) handleSearch(request);
                 
 
@@ -1610,7 +1624,7 @@ public class Worker_Actions extends Thread {
 
 
 
-    // Στέλνει partial result στον reducer
+    // Ξ£Ο„Ξ­Ξ»Ξ½ΞµΞΉ partial result ΟƒΟ„ΞΏΞ½ reducer
     private void sendPartialToReducer(Object partialObject) {
         new Client(
                 RuntimeConfig.getReducerHost(),

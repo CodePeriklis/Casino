@@ -1,0 +1,11 @@
+{
+  "GameName": "fruit",
+  "ProviderName": "FroutaCasino",
+  "Stars": 4,
+  "NoOfVotes": 5,
+  "GameLogo": "logo.png",
+  "MinBet": 1.0,
+  "MaxBet": 10.0,
+  "RiskLevel": "low",
+  "HashKey": "fruit"
+}

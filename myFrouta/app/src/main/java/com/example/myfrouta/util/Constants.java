@@ -1,69 +1,49 @@
 package com.example.myfrouta.util;
 
-
 // Central place for app-wide network defaults and fallback identifiers.
 public final class Constants {
 
-    // Utility class: prevent accidental instances.
     private Constants() {
     }
 
-    /*
-     * Βάλε εδώ την IP του υπολογιστή που τρέχει τον Master.
-     *
-     * Αν τρέχεις Android Emulator και ο Master τρέχει στο ίδιο PC:
-     * MASTER_HOST = "10.0.2.2"
-     *
-     * Αν τρέχεις σε πραγματικό κινητό:
-     * MASTER_HOST = "192.168.x.x"
-     * Το δικό μου IP για να συνδέω το κινητό: 192.168.1.2
-     */
-    // Production: εδώ θα μπει το Virtual IP του HAProxy/Keepalived layer.
-    public static final String MASTER_HOST = "192.168.1.8";
     public static final int MASTER_PORT = 4321;
-
-    public static final String[] MASTER_HOST_CANDIDATES = {
-            MASTER_HOST
-    };
-
     public static final int MASTER_CONNECT_TIMEOUT_MS = 1500;
 
+    // Real phone over USB: run `adb reverse tcp:4321 tcp:4321`, then the app reaches
+    // the laptop Master through the phone's localhost.
+    public static final String USB_REVERSE_HOST = "127.0.0.1";
+
+    // Android emulator reaches the host machine through this special alias.
+    public static final String EMULATOR_HOST = "10.0.2.2";
+
+    // Laptop LAN fallback for real devices on the same Wi-Fi.
+    public static final String LAPTOP_LAN_HOST = "192.168.1.8";
+
+    public static final String MASTER_HOST = USB_REVERSE_HOST;
+
+    public static final String[] MASTER_HOST_CANDIDATES = {
+            USB_REVERSE_HOST,
+            LAPTOP_LAN_HOST,
+            EMULATOR_HOST
+    };
+
     public static String[] getMasterHostCandidates(String preferredHost) {
-        // If no explicit host is selected, use the standard candidate order.
         if (preferredHost == null || preferredHost.trim().isEmpty()) {
             return MASTER_HOST_CANDIDATES;
         }
 
-        // Put the selected host first so every socket request does not wait on wrong fallbacks.
         String preferred = preferredHost.trim();
-        if (MASTER_HOST.equals(preferred)) {
+        if (USB_REVERSE_HOST.equals(preferred)) {
             return MASTER_HOST_CANDIDATES;
         }
-        if ("10.0.2.2".equals(preferred)) {
-            return new String[] {
-                    "10.0.2.2",
-                    MASTER_HOST,
-                    "127.0.0.1"
-            };
+        if (LAPTOP_LAN_HOST.equals(preferred)) {
+            return new String[] {LAPTOP_LAN_HOST, USB_REVERSE_HOST, EMULATOR_HOST};
         }
-        if ("127.0.0.1".equals(preferred)) {
-            return new String[] {
-                    "127.0.0.1",
-                    MASTER_HOST,
-                    "10.0.2.2"
-            };
+        if (EMULATOR_HOST.equals(preferred)) {
+            return new String[] {EMULATOR_HOST, USB_REVERSE_HOST, LAPTOP_LAN_HOST};
         }
-        return new String[] {
-                preferred,
-                MASTER_HOST,
-                "10.0.2.2",
-                "127.0.0.1"
-        };
+        return new String[] {preferred, USB_REVERSE_HOST, LAPTOP_LAN_HOST, EMULATOR_HOST};
     }
 
-    /*
-     * Dummy player για την πρώτη έκδοση του Android app.
-     * Αργότερα μπορείς να το αντικαταστήσεις με login/registration.
-     */
     public static final String DEFAULT_PLAYER_ID = "p1";
 }

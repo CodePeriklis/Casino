@@ -6,20 +6,26 @@ public final class Constants {
     private Constants() {
     }
 
-    /*
-     * Βάλε εδώ την IP του υπολογιστή που τρέχει τον Master.
-     *
-     * Android Emulator + Master στο ίδιο PC : "10.0.2.2"
-     * Πραγματικό κινητό                      : "192.168.x.x"
-     */
-    public static final String MASTER_HOST = "192.168.1.2";
-    public static final String[] MASTER_HOST_CANDIDATES = {
-            MASTER_HOST,     // The host selected for this run should be tried first.
-            "10.0.2.2",      // Android emulator -> host machine.
-            "127.0.0.1"      // Real device over USB with `adb reverse tcp:4321 tcp:4321`.
-    };
     public static final int MASTER_PORT = 4321;
     public static final int MASTER_CONNECT_TIMEOUT_MS = 1500;
+
+    // Real phone over USB: run `adb reverse tcp:4321 tcp:4321`, then the app reaches
+    // the laptop Master through the phone's localhost.
+    public static final String USB_REVERSE_HOST = "127.0.0.1";
+
+    // Android emulator reaches the host machine through this special alias.
+    public static final String EMULATOR_HOST = "10.0.2.2";
+
+    // Laptop LAN fallback for real devices on the same Wi-Fi.
+    public static final String LAPTOP_LAN_HOST = "192.168.1.8";
+
+    public static final String MASTER_HOST = USB_REVERSE_HOST;
+
+    public static final String[] MASTER_HOST_CANDIDATES = {
+            USB_REVERSE_HOST,
+            LAPTOP_LAN_HOST,
+            EMULATOR_HOST
+    };
 
     public static String[] getMasterHostCandidates(String preferredHost) {
         if (preferredHost == null || preferredHost.trim().isEmpty()) {
@@ -27,15 +33,15 @@ public final class Constants {
         }
 
         String preferred = preferredHost.trim();
-        if (MASTER_HOST.equals(preferred)) {
+        if (USB_REVERSE_HOST.equals(preferred)) {
             return MASTER_HOST_CANDIDATES;
         }
-        if ("10.0.2.2".equals(preferred)) {
-            return new String[] {"10.0.2.2", MASTER_HOST, "127.0.0.1"};
+        if (LAPTOP_LAN_HOST.equals(preferred)) {
+            return new String[] {LAPTOP_LAN_HOST, USB_REVERSE_HOST, EMULATOR_HOST};
         }
-        if ("127.0.0.1".equals(preferred)) {
-            return new String[] {"127.0.0.1", MASTER_HOST, "10.0.2.2"};
+        if (EMULATOR_HOST.equals(preferred)) {
+            return new String[] {EMULATOR_HOST, USB_REVERSE_HOST, LAPTOP_LAN_HOST};
         }
-        return new String[] {preferred, MASTER_HOST, "10.0.2.2", "127.0.0.1"};
+        return new String[] {preferred, USB_REVERSE_HOST, LAPTOP_LAN_HOST, EMULATOR_HOST};
     }
 }

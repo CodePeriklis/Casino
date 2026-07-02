@@ -1,18 +1,46 @@
 [
     {
-        "merged": "com.example.myfrouta.manager.managerApp-debug-36:/layout_activity_profit.xml.flat",
-        "source": "com.example.myfrouta.manager.managerApp-main-38:/layout/activity_profit.xml"
+        "merged": "C:\\Users\\user\\.gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\layout_activity_manage_games.xml.flat",
+        "source": "C:\\Users\\user\\.gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\layout\\activity_manage_games.xml"
     },
     {
-        "merged": "com.example.myfrouta.manager.managerApp-debug-36:/layout_activity_add_game.xml.flat",
-        "source": "com.example.myfrouta.manager.managerApp-main-38:/layout/activity_add_game.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_add_symbol.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_add_symbol.xml"
     },
     {
-        "merged": "com.example.myfrouta.manager.managerApp-debug-36:/layout_activity_manager_dashboard.xml.flat",
-        "source": "com.example.myfrouta.manager.managerApp-main-38:/layout/activity_manager_dashboard.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/layout_activity_add_game.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/layout/activity_add_game.xml"
     },
     {
-        "merged": "com.example.myfrouta.manager.managerApp-debug-36:/layout_activity_manage_games.xml.flat",
-        "source": "com.example.myfrouta.manager.managerApp-main-38:/layout/activity_manage_games.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_game_icon_box.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_game_icon_box.xml"
+    },
+    {
+        "merged": "C:\\Users\\user\\.gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\layout_activity_add_game.xml.flat",
+        "source": "C:\\Users\\user\\.gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\layout\\activity_add_game.xml"
+    },
+    {
+        "merged": "C:\\Users\\user\\.gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\layout_activity_profit.xml.flat",
+        "source": "C:\\Users\\user\\.gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\layout\\activity_profit.xml"
+    },
+    {
+        "merged": "C:\\Users\\user\\.gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\layout_activity_manager_dashboard.xml.flat",
+        "source": "C:\\Users\\user\\.gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\layout\\activity_manager_dashboard.xml"
+    },
+    {
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_add_game_screen.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_add_game_screen.xml"
+    },
+    {
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_result_panel.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_result_panel.xml"
+    },
+    {
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_remove_symbol.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_remove_symbol.xml"
+    },
+    {
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_game_tile.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_game_tile.xml"
     }
 ]

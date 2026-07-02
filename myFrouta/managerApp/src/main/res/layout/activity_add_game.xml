@@ -2,99 +2,46 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_add_game_screen"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/add_game"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="16dp" />
-
-        <EditText
-            android:id="@+id/etAddName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Game name"
-            android:inputType="text" />
-
-        <EditText
-            android:id="@+id/etAddProvider"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Provider name"
-            android:inputType="text" />
-
-        <EditText
-            android:id="@+id/etAddStars"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Stars (e.g. 4.5)"
-            android:inputType="numberDecimal" />
-
-        <EditText
-            android:id="@+id/etAddVotes"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Number of votes"
-            android:inputType="number" />
-
-        <EditText
-            android:id="@+id/etAddMinBet"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Min bet"
-            android:inputType="numberDecimal" />
-
-        <EditText
-            android:id="@+id/etAddMaxBet"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Max bet"
-            android:inputType="numberDecimal" />
-
-        <EditText
-            android:id="@+id/etAddRisk"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Risk (low / medium / high)"
-            android:inputType="text" />
-
-        <EditText
-            android:id="@+id/etAddLogo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Logo / image (name or url)"
-            android:inputType="text" />
-
-        <EditText
-            android:id="@+id/etAddHashKey"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Hash key"
-            android:inputType="text" />
-
-        <Button
-            android:id="@+id/btnSubmitGame"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/add_game" />
+            android:gravity="center"
+            android:text="Game Catalog"
+            android:textColor="#111827"
+            android:textSize="26sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvAddResult"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_result_panel"
+            android:gravity="center"
+            android:minHeight="48dp"
+            android:padding="10dp"
+            android:text=""
+            android:textColor="#1F2937"
             android:textIsSelectable="true"
-            android:text="" />
+            android:textSize="14sp" />
+
+        <GridLayout
+            android:id="@+id/gridGameCatalog"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:alignmentMode="alignMargins"
+            android:columnCount="2"
+            android:useDefaultMargins="false" />
 
     </LinearLayout>
 </ScrollView>
