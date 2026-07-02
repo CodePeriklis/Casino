@@ -7,8 +7,7 @@
 - [x] Backup Master -- 1 day --
 - [ ] Log Out -- 30min --
 - [x] Add Game to Favorites -- 0.5 day --
-- [ ] LeaderBoard -- 0.5 day --
-- [ ] Manager DashBoard -- 3 days --
+- [x] Manager DashBoard -- 3 days --
 - [ ] Transaction System (deposit, withdraw...) -- 3 days --
 - [ ] Clean up directory (it is too long)
 
