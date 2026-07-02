@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
+import java.util.Set;
 
 public class Game implements Serializable {
 
@@ -53,6 +55,7 @@ public class Game implements Serializable {
 
     // όλα τα bets που έγιναν σε αυτό το game
     private List<Bet> bets = new ArrayList<>();
+    private Set<String> reviewedPlayerIds = new HashSet<>();
 
     public Game(String gameName, String providerName, double stars, int noOfVotes,
                 String gameLogo, double minbet, double maxbet, String riskLevel, String hashKey) {
@@ -109,6 +112,10 @@ public class Game implements Serializable {
 
         if (bets == null) {
             bets = new ArrayList<>();
+        }
+
+        if (reviewedPlayerIds == null) {
+            reviewedPlayerIds = new HashSet<>();
         }
 
         if (betCategory == null) {
@@ -244,10 +251,34 @@ public class Game implements Serializable {
     }
 
     public synchronized void addRating(double stars) {
+        applyRating(stars);
+    }
+
+    public synchronized boolean addRating(String playerId, double stars) {
+        String normalizedPlayerId = normalizePlayerId(playerId);
+        if (normalizedPlayerId == null || reviewedPlayerIds.contains(normalizedPlayerId)) {
+            return false;
+        }
+
+        reviewedPlayerIds.add(normalizedPlayerId);
+        applyRating(stars);
+        return true;
+    }
+
+    private void applyRating(double stars) {
         double total = this.stars * this.noOfVotes;
         total += stars;
         this.noOfVotes += 1;
         this.stars = total / this.noOfVotes;
+    }
+
+    private String normalizePlayerId(String playerId) {
+        if (playerId == null) {
+            return null;
+        }
+
+        String trimmed = playerId.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
 

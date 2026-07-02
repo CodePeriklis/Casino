@@ -1003,15 +1003,20 @@ public class Master_Actions extends Thread {
                             rateReq,
                             "Master forwarding rate request for '" + rateReq.getGameName()
                                     + "' to successor worker ",
-                            response -> response instanceof Double
+                            response -> response instanceof Double || "ALREADY_RATED".equals(response)
                     );
 
                     if (replicaResponse instanceof Double) {
                         out.writeObject(replicaResponse);
+                    } else if ("ALREADY_RATED".equals(replicaResponse)) {
+                        out.writeObject("ALREADY_RATED");
                     } else {
                         out.writeObject("FAILED_TO_RATE_GAME: primaryResponse=null, replicaResponse="
                                 + replicaResponse);
                     }
+
+                } else if ("ALREADY_RATED".equals(workerResponse)) {
+                    out.writeObject("ALREADY_RATED");
 
                 } else if ("Game not found".equals(workerResponse) || "GAME_NOT_FOUND".equals(workerResponse)) {
                     out.writeObject("GAME_NOT_FOUND");

@@ -628,7 +628,9 @@ public class Worker_Actions extends Thread {
                     return "REPLICATE_GAME_NOT_FOUND";
                 }
 
-                gameToRate.addRating(request.getRating());
+                if (!gameToRate.addRating(request.getPlayerId(), request.getRating())) {
+                    return "ALREADY_RATED";
+                }
                 double newAverage = gameToRate.getStars();
 
                 System.out.println("Worker on port " + workerServer.getPort()
@@ -648,7 +650,9 @@ public class Worker_Actions extends Thread {
                 return "GAME_NOT_FOUND";
             }
 
-            gameToRate.addRating(request.getRating());
+            if (!gameToRate.addRating(request.getPlayerId(), request.getRating())) {
+                return "ALREADY_RATED";
+            }
             double newAverage = gameToRate.getStars();
 
             System.out.println("Worker on port " + workerServer.getPort()

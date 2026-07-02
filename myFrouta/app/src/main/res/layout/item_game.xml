@@ -151,6 +151,23 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <!-- Average rating shown on the card as well (below risk/bet). -->
+        <TextView
+            android:id="@+id/tvAverageRating"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:shadowColor="#99000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="4"
+            android:text="Average rating: 0.0/5"
+            android:textColor="#F5D36A"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
     <!-- Closes the LinearLayout container/element. -->
     </LinearLayout>
 

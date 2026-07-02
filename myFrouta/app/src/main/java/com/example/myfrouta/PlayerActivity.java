@@ -368,9 +368,9 @@ public class PlayerActivity extends AppCompatActivity {
         ImageButton btnCancel = content.findViewById(R.id.btnCancelAddBalance);
         ImageButton btnConfirm = content.findViewById(R.id.btnConfirmAddBalance);
 
-        btnQuick5.setOnClickListener(v -> setDialogAmount(etAmount, 5.0));
-        btnQuick10.setOnClickListener(v -> setDialogAmount(etAmount, 10.0));
-        btnQuick20.setOnClickListener(v -> setDialogAmount(etAmount, 20.0));
+        btnQuick5.setOnClickListener(v -> addDialogAmount(etAmount, 5.0));
+        btnQuick10.setOnClickListener(v -> addDialogAmount(etAmount, 10.0));
+        btnQuick20.setOnClickListener(v -> addDialogAmount(etAmount, 20.0));
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnConfirm.setOnClickListener(v -> {
@@ -405,8 +405,24 @@ public class PlayerActivity extends AppCompatActivity {
         }
     }
 
-    private void setDialogAmount(EditText target, double amount) {
-        target.setText(String.format(Locale.US, "%.0f", amount));
+    private void addDialogAmount(EditText target, double delta) {
+        // Quick buttons accumulate: e.g. 20 then 5 becomes 25.
+        double current = 0.0;
+        String raw = target.getText() == null ? "" : target.getText().toString().trim();
+        if (!raw.isEmpty()) {
+            try {
+                current = Double.parseDouble(raw);
+            } catch (NumberFormatException ignored) {
+                current = 0.0;
+            }
+        }
+
+        double total = current + delta;
+        String text = (Math.abs(total - Math.rint(total)) < 0.001)
+                ? String.format(Locale.US, "%.0f", total)
+                : String.format(Locale.US, "%.2f", total);
+
+        target.setText(text);
         target.setSelection(target.getText().length());
     }
 
@@ -473,12 +489,16 @@ public class PlayerActivity extends AppCompatActivity {
 
             TextView tvGameName = card.findViewById(R.id.tvGameName);
             TextView tvProviderName = card.findViewById(R.id.tvProviderName);
+            TextView tvAverageRating = card.findViewById(R.id.tvAverageRating);
             TextView tvGameMeta = card.findViewById(R.id.tvGameMeta);
             TextView tvCardHint = card.findViewById(R.id.tvCardHint);
             ImageView ivGameBanner = card.findViewById(R.id.ivGameBanner);
 
             tvGameName.setText(displayNameFor(game));
             tvProviderName.setText(game.getProviderName());
+            tvAverageRating.setText(String.format(Locale.US,
+                    "Average rating: %.1f/5",
+                    game.getStars()));
             tvGameMeta.setText(String.format(Locale.US,
                     "Risk: %s\nBet: %s",
                     game.getRiskLevel(),
