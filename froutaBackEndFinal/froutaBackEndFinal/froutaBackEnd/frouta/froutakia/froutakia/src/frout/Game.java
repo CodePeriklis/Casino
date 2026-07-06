@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 
@@ -56,6 +58,8 @@ public class Game implements Serializable {
     // όλα τα bets που έγιναν σε αυτό το game
     private List<Bet> bets = new ArrayList<>();
     private Set<String> reviewedPlayerIds = new HashSet<>();
+    // Remembers each player's own submitted rating so the review dialog can pre-fill the stars.
+    private Map<String, Integer> playerRatings = new HashMap<>();
 
     public Game(String gameName, String providerName, double stars, int noOfVotes,
                 String gameLogo, double minbet, double maxbet, String riskLevel, String hashKey) {
@@ -116,6 +120,10 @@ public class Game implements Serializable {
 
         if (reviewedPlayerIds == null) {
             reviewedPlayerIds = new HashSet<>();
+        }
+
+        if (playerRatings == null) {
+            playerRatings = new HashMap<>();
         }
 
         if (betCategory == null) {
@@ -256,13 +264,41 @@ public class Game implements Serializable {
 
     public synchronized boolean addRating(String playerId, double stars) {
         String normalizedPlayerId = normalizePlayerId(playerId);
-        if (normalizedPlayerId == null || reviewedPlayerIds.contains(normalizedPlayerId)) {
+        if (normalizedPlayerId == null) {
             return false;
         }
 
+        if (reviewedPlayerIds.contains(normalizedPlayerId)) {
+            // The player is changing an existing review: swap old rating for the new one
+            // without adding a new vote, so it counts as one review, not two.
+            Integer previous = playerRatings.get(normalizedPlayerId);
+            double oldContribution = (previous != null) ? previous : stars;
+
+            if (noOfVotes > 0) {
+                double total = this.stars * this.noOfVotes;
+                total = total - oldContribution + stars;
+                this.stars = total / this.noOfVotes;
+            }
+
+            playerRatings.put(normalizedPlayerId, (int) stars);
+            return true;
+        }
+
+        // First-time review from this player.
         reviewedPlayerIds.add(normalizedPlayerId);
+        playerRatings.put(normalizedPlayerId, (int) stars);
         applyRating(stars);
         return true;
+    }
+
+    /** Returns the player's own submitted rating (1..5), or 0 if they have not rated this game. */
+    public synchronized int getPlayerRating(String playerId) {
+        String normalizedPlayerId = normalizePlayerId(playerId);
+        if (normalizedPlayerId == null || playerRatings == null) {
+            return 0;
+        }
+        Integer rating = playerRatings.get(normalizedPlayerId);
+        return rating == null ? 0 : rating;
     }
 
     private void applyRating(double stars) {

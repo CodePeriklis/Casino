@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.example.myfrouta.manager.managerApp-mergeDebugResources-34:/values-w400dp-port-v13/values-w400dp-port-v13.xml",
+            "outputFile": "com.example.myfrouta.manager.managerApp-mergeDebugResources-2:/values-w400dp-port-v13/values-w400dp-port-v13.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\panag\\.gradle\\caches\\8.13\\transforms\\4f99619f4af31225f78637f8dc4a0119\\transformed\\material-1.13.0\\res\\values-w400dp-port-v13\\values-w400dp-port-v13.xml",
+                    "source": "D:\\Gradle\\caches\\8.13\\transforms\\4f99619f4af31225f78637f8dc4a0119\\transformed\\material-1.13.0\\res\\values-w400dp-port-v13\\values-w400dp-port-v13.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9",
                         "startColumns": "4,4,4,4,4,4,4,4",

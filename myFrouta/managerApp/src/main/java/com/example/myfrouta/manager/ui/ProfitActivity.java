@@ -36,6 +36,8 @@ public class ProfitActivity extends BaseManagerActivity {
 
         btnPlayerProfit.setOnClickListener(v -> onPlayerProfit());
         btnProviderProfit.setOnClickListener(v -> onProviderProfit());
+
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
     }
 
     private void onPlayerProfit() {

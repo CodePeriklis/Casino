@@ -921,6 +921,8 @@ public class SlotGameActivity extends AppCompatActivity {
         // Return the updated balance so PlayerActivity can refresh its header.
         Intent data = new Intent();
         data.putExtra("updatedBalance", currentBalance);
+        data.putExtra("ratedGameName", backendGameName);
+        data.putExtra("newAverageRating", avgRating);
         setResult(RESULT_OK, data);
         super.finish();
     }

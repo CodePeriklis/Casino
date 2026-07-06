@@ -1,4 +1,4 @@
-#Thu Jul 02 20:37:22 EEST 2026
+#Mon Jul 06 21:48:24 EEST 2026
 base.0=C\:\\Users\\panag\\Documents\\Casino\\myFrouta\\managerApp\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes.dex
 base.1=C\:\\Users\\panag\\Documents\\Casino\\myFrouta\\managerApp\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\0\\classes.dex
 base.2=C\:\\Users\\panag\\Documents\\Casino\\myFrouta\\managerApp\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\11\\classes.dex

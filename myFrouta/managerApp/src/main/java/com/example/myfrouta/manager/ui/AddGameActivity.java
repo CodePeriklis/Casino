@@ -67,6 +67,7 @@ public class AddGameActivity extends BaseManagerActivity {
 
         gridGameCatalog = findViewById(R.id.gridGameCatalog);
         tvResult = findViewById(R.id.tvAddResult);
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
         catalog.addAll(loadGameCatalog());
         renderCatalog();
@@ -174,17 +175,6 @@ public class AddGameActivity extends BaseManagerActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
-        ImageButton edit = new ImageButton(this);
-        edit.setImageResource(android.R.drawable.ic_menu_edit);
-        edit.setBackgroundResource(R.drawable.bg_edit_symbol);
-        edit.setColorFilter(Color.WHITE);
-        edit.setPadding(dp(8), dp(8), dp(8), dp(8));
-        edit.setContentDescription("Edit " + entry.game.getGameName());
-        edit.setOnClickListener(v -> showEditPanel(entry));
-        FrameLayout.LayoutParams editParams = new FrameLayout.LayoutParams(dp(42), dp(42), Gravity.TOP | Gravity.END);
-        editParams.setMargins(0, dp(7), dp(7), 0);
-        iconBox.addView(edit, editParams);
-
         TextView label = new TextView(this);
         label.setText(entry.game.getGameName());
         label.setTextColor(Color.WHITE);
@@ -210,15 +200,31 @@ public class AddGameActivity extends BaseManagerActivity {
         actionsParams.setMargins(0, dp(8), 0, 0);
         actions.setLayoutParams(actionsParams);
 
-        Button remove = createSymbolButton("X", R.drawable.bg_remove_symbol);
-        remove.setContentDescription("Remove " + entry.game.getGameName());
-        remove.setOnClickListener(v -> removeGame(entry));
-        actions.addView(remove);
+        // Left slot: ONLY close if the game is active; otherwise ONLY check.
+        // Check adds a not-added game, or re-enables a disabled (inactive) one.
+        String status = statusFor(entry);
+        if ("ACTIVE".equals(status)) {
+            ImageButton remove = createSymbolButton(R.drawable.close);
+            remove.setContentDescription("Remove " + entry.game.getGameName());
+            remove.setOnClickListener(v -> removeGame(entry));
+            actions.addView(remove);
+        } else if ("INACTIVE".equals(status)) {
+            ImageButton enable = createSymbolButton(R.drawable.check);
+            enable.setContentDescription("Enable " + entry.game.getGameName());
+            enable.setOnClickListener(v -> enableGame(entry));
+            actions.addView(enable);
+        } else {
+            ImageButton add = createSymbolButton(R.drawable.check);
+            add.setContentDescription("Add " + entry.game.getGameName());
+            add.setOnClickListener(v -> addGame(entry));
+            actions.addView(add);
+        }
 
-        Button add = createSymbolButton("\u2713", R.drawable.bg_add_symbol);
-        add.setContentDescription("Add " + entry.game.getGameName());
-        add.setOnClickListener(v -> addGame(entry));
-        actions.addView(add);
+        // Right slot: edit pencil, always shown.
+        ImageButton edit = createSymbolButton(R.drawable.pencil);
+        edit.setContentDescription("Edit " + entry.game.getGameName());
+        edit.setOnClickListener(v -> showEditPanel(entry));
+        actions.addView(edit);
 
         tile.addView(actions);
         tile.setAlpha(activeGameNames.contains(normalize(entry.game.getGameName())) ? 1.0f : 0.88f);
@@ -253,17 +259,15 @@ public class AddGameActivity extends BaseManagerActivity {
         return label;
     }
 
-    private Button createSymbolButton(String text, int backgroundRes) {
-        Button button = new Button(this);
-        button.setText(text);
-        button.setTextSize(20);
-        button.setTypeface(Typeface.DEFAULT_BOLD);
-        button.setTextColor(Color.WHITE);
-        button.setAllCaps(false);
-        button.setMinWidth(0);
-        button.setMinHeight(0);
-        button.setPadding(0, 0, 0, 0);
-        button.setBackgroundResource(backgroundRes);
+    private ImageButton createSymbolButton(int imageRes) {
+        ImageButton button = new ImageButton(this);
+        button.setImageResource(imageRes);
+        button.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        button.setAdjustViewBounds(true);
+        button.setBackgroundColor(Color.TRANSPARENT);
+        button.setMinimumWidth(0);
+        button.setMinimumHeight(0);
+        button.setPadding(dp(4), dp(4), dp(4), dp(4));
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(46), 1f);
         params.setMargins(dp(5), 0, dp(5), 0);
@@ -552,6 +556,21 @@ public class AddGameActivity extends BaseManagerActivity {
                 refreshStatuses();
             }
             showResult(message);
+        });
+    }
+
+    private void enableGame(GameCatalogEntry entry) {
+        String gameName = entry.game.getGameName();
+        showResult("Enabling " + gameName + "...");
+        runAsync(() -> managerService.enableGame(gameName), (result, error) -> {
+            if (error != null) {
+                showResult("Error: " + error.getMessage());
+                return;
+            }
+            // Refresh so the tile flips back to ACTIVE (shows the close button).
+            refreshActiveGames();
+            refreshStatuses();
+            showResult(result);
         });
     }
 

@@ -481,6 +481,8 @@ public class PlinkoGameActivity extends AppCompatActivity {
         // Return the latest balance to PlayerActivity so the dashboard stays current.
         Intent data = new Intent();
         data.putExtra("updatedBalance", currentBalance);
+        data.putExtra("ratedGameName", backendGameName);
+        data.putExtra("newAverageRating", avgRating);
         setResult(RESULT_OK, data);
         super.finish();
     }

@@ -79,6 +79,21 @@ public final class ReviewDialogHelper {
         dialog.setContentView(content);
         dialog.show();
 
+        // Pre-fill the stars with the player's previous rating (if any), fetched in the background
+        // so the dialog opens instantly. If nothing was rated before, the stars stay at 0.
+        new Thread(() -> {
+            int previous = playerService.getPlayerRating(backendGameName);
+            if (previous >= 1 && previous <= 5) {
+                activity.runOnUiThread(() -> {
+                    // Only apply if the user has not already tapped a star while it was loading.
+                    if (selectedRating[0] == 0) {
+                        selectedRating[0] = previous;
+                        updateReviewStars(stars, previous);
+                    }
+                });
+            }
+        }).start();
+
         Window window = dialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));

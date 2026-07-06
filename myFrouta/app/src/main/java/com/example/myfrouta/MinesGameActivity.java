@@ -530,6 +530,8 @@ public class MinesGameActivity extends AppCompatActivity {
         // Return the latest Mines balance to PlayerActivity, matching the other game screens.
         Intent data = new Intent();
         data.putExtra("updatedBalance", currentBalance);
+        data.putExtra("ratedGameName", backendGameName);
+        data.putExtra("newAverageRating", avgRating);
         setResult(RESULT_OK, data);
         super.finish();
     }

@@ -1028,6 +1028,40 @@ public class Master_Actions extends Thread {
                 out.flush();
                 return;
             }
+
+            // -------------------- CASE 10B: GET PLAYER'S OWN RATING --------------------
+            if (req instanceof GetPlayerRatingRequest) {
+                GetPlayerRatingRequest ratingReq = (GetPlayerRatingRequest) req;
+
+                ratingReq.setIsReplicate(false);
+                int primaryIndex = getPrimaryWorkerIndex(ratingReq.getGameName());
+                Object workerResponse = forwardGetPlayerRatingToWorker(ratingReq);
+
+                if (workerResponse instanceof Integer) {
+                    out.writeObject(workerResponse);
+
+                } else if (workerResponse == null) {
+                    // Primary game worker unavailable: try the configured successor replicas.
+                    Object replicaResponse = sendToAllSuccessorsReturnFirstValid(
+                            primaryIndex,
+                            ratingReq,
+                            "Master forwarding get-player-rating request for '"
+                                    + ratingReq.getGameName() + "' to successor worker ",
+                            response -> response instanceof Integer
+                    );
+
+                    out.writeObject(replicaResponse instanceof Integer
+                            ? replicaResponse
+                            : Integer.valueOf(0));
+
+                } else {
+                    // GAME_NOT_FOUND or any other non-numeric answer -> treat as "no previous rating".
+                    out.writeObject(Integer.valueOf(0));
+                }
+
+                out.flush();
+                return;
+            }
             //// -------------------- CASE 11: SHOW_PROFIT_PER_PLAYER --------------------
 
             if (req instanceof PlayerProfitRequest) {
@@ -2039,6 +2073,12 @@ public class Master_Actions extends Thread {
         String gameName = request.getGameName();
         return sendToRoutedWorker(gameName, request,
                 "Master forwarding rate request for '" + gameName + "' to worker ");
+    }
+
+    private Object forwardGetPlayerRatingToWorker(GetPlayerRatingRequest request) {
+        String gameName = request.getGameName();
+        return sendToRoutedWorker(gameName, request,
+                "Master forwarding get-player-rating request for '" + gameName + "' to worker ");
     }
 
     // Στέλνει risk update request στον worker ή successor worker του συγκεκριμένου game

@@ -256,12 +256,38 @@ public class PlayerActivity extends AppCompatActivity {
         slotGameLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
-                    if (result.getData() != null && result.getData().hasExtra("updatedBalance")) {
+                    if (result.getData() == null) {
+                        return;
+                    }
+
+                    if (result.getData().hasExtra("updatedBalance")) {
                         currentBalance = result.getData().getDoubleExtra("updatedBalance", currentBalance);
                         updateBalanceUI();
                     }
+
+                    // If the player rated the game inside the game screen, refresh the card's average.
+                    String ratedGameName = result.getData().getStringExtra("ratedGameName");
+                    if (ratedGameName != null) {
+                        double newAverage = result.getData().getDoubleExtra("newAverageRating", -1.0);
+                        if (newAverage >= 0) {
+                            updateCachedGameRating(ratedGameName, newAverage);
+                        }
+                    }
                 }
         );
+    }
+
+    private void updateCachedGameRating(String gameName, double newAverage) {
+        boolean changed = false;
+        for (Game game : gameList) {
+            if (game != null && gameName.equals(game.getGameName())) {
+                game.setStars(newAverage);
+                changed = true;
+            }
+        }
+        if (changed) {
+            renderGames();
+        }
     }
 
     private void loadInitialDashboardData() {

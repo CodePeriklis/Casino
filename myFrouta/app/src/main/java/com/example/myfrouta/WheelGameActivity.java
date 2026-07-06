@@ -513,6 +513,8 @@ public class WheelGameActivity extends AppCompatActivity {
         // Return the latest balance to PlayerActivity so the list screen stays in sync.
         Intent data = new Intent();
         data.putExtra("updatedBalance", currentBalance);
+        data.putExtra("ratedGameName", backendGameName);
+        data.putExtra("newAverageRating", avgRating);
         setResult(RESULT_OK, data);
         super.finish();
     }

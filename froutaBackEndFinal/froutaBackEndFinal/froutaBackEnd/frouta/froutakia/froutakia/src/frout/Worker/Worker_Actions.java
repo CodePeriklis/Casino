@@ -665,6 +665,34 @@ public class Worker_Actions extends Thread {
         }
     }
 
+    // Επιστρέφει τη βαθμολογία που έχει δώσει ο συγκεκριμένος παίκτης στο game (0 αν δεν έχει βαθμολογήσει)
+    private Object handleGetPlayerRating(GetPlayerRatingRequest request) {
+
+        if (request.getIsReplicate()) {
+            int ownerIndex = request.getReplicaOwnerIndex();
+            if (!hasValidReplicaOwner(ownerIndex, "get player rating")) {
+                return invalidReplicaOwnerResponse();
+            }
+
+            Map<String, Game> replicatedGames = workerServer.getReplicatedGamesForOwner(ownerIndex);
+            synchronized (replicatedGames) {
+                Game game = replicatedGames.get(request.getGameName());
+                if (game == null) {
+                    return "REPLICATE_GAME_NOT_FOUND";
+                }
+                return game.getPlayerRating(request.getPlayerId());
+            }
+        }
+
+        synchronized (workerServer.getGames()) {
+            Game game = workerServer.getGames().get(request.getGameName());
+            if (game == null) {
+                return "GAME_NOT_FOUND";
+            }
+            return game.getPlayerRating(request.getPlayerId());
+        }
+    }
+
     // Αλλάζει το minBet ή το maxBet ενός game
     private Object updateBet(ChangeBetRequest request) {
 
@@ -1434,6 +1462,18 @@ public class Worker_Actions extends Thread {
                 RateRequest request = (RateRequest) obj;
 
                 Object response = handleRateGame(request);
+
+                out = new ObjectOutputStream(connection.getOutputStream());
+                out.writeObject(response);
+                out.flush();
+                return;
+            }
+
+            // -------- GET PLAYER'S OWN RATING (for pre-filling the review dialog) --------
+            if (obj instanceof GetPlayerRatingRequest) {
+                GetPlayerRatingRequest request = (GetPlayerRatingRequest) obj;
+
+                Object response = handleGetPlayerRating(request);
 
                 out = new ObjectOutputStream(connection.getOutputStream());
                 out.writeObject(response);

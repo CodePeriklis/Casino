@@ -7,6 +7,7 @@ import frout.Requests.AddBalanceRequest;
 import frout.Requests.FavoriteGameRequest;
 import frout.Requests.GetFavoritesRequest;
 import frout.Requests.PlayRequest;
+import frout.Requests.GetPlayerRatingRequest;
 import frout.Requests.RateRequest;
 import frout.Requests.SearchRequest;
 import frout.Requests.ShowBalanceRequest;
@@ -130,6 +131,27 @@ public class PlayerService {
 
         RateRequest request = new RateRequest(playerId, gameName.trim(), rating);
         return sendRequestToMaster(request);
+    }
+
+    /**
+     * Returns the player's own previous rating for a game (1..5), or 0 if they have not
+     * rated it yet or the server is unreachable. Used to pre-fill the review dialog stars.
+     */
+    public int getPlayerRating(String gameName) {
+        if (gameName == null || gameName.trim().isEmpty()) {
+            return 0;
+        }
+
+        Object response = sendRequestToMaster(
+                new GetPlayerRatingRequest(playerId, gameName.trim()));
+
+        if (response instanceof Integer) {
+            return (Integer) response;
+        }
+        if (response instanceof Number) {
+            return ((Number) response).intValue();
+        }
+        return 0;
     }
 
 

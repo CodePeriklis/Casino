@@ -17,7 +17,12 @@ drawable bg_manager_primary_button
 drawable bg_remove_symbol
 drawable bg_result_panel
 drawable bg_stats_card
+drawable check
+drawable close
+drawable ic_left
+drawable pencil
 id btnAddGame
+id btnBack
 id btnChangeMaxBet
 id btnChangeMinBet
 id btnEnableGame

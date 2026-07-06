@@ -668,6 +668,8 @@ public class DiceGameActivity extends AppCompatActivity {
     private void finishWithResult() {
         Intent data = new Intent();
         data.putExtra("updatedBalance", currentBalance);
+        data.putExtra("ratedGameName", backendGameName);
+        data.putExtra("newAverageRating", avgRating);
         setResult(RESULT_OK, data);
     }
 
