@@ -3,9 +3,9 @@
 ### To-do
 
 - [ ] Cleanup xml -> REACT -- 1/2 days --
-- [ ] Backup Workers ( στο config να βάζεις πόσα backups θέλεις να υπάρχουν ) -- 2/3 days --
+- [x] Backup Workers ( στο config να βάζεις πόσα backups θέλεις να υπάρχουν ) -- 2/3 days --
 - [x] Backup Master -- 1 day --
-- [ ] Log Out -- 30min --
+- [x] Log Out -- 30min --
 - [x] Add Game to Favorites -- 0.5 day --
 - [x] Manager DashBoard -- 3 days --
 - [ ] Transaction System (deposit, withdraw...) -- 3 days --
