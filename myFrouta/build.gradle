@@ -1,3 +1,71 @@
 plugins {
     alias(libs.plugins.android.application) apply false
 }
+
+import java.util.Properties
+
+def adbExecutable = {
+    def localProperties = new Properties()
+    def localPropertiesFile = rootProject.file("local.properties")
+    if (localPropertiesFile.exists()) {
+        localPropertiesFile.withInputStream { localProperties.load(it) }
+    }
+
+    def sdkDir = localProperties.getProperty("sdk.dir")
+    if (sdkDir == null || sdkDir.trim().isEmpty()) {
+        sdkDir = System.getenv("ANDROID_HOME")
+    }
+    if (sdkDir == null || sdkDir.trim().isEmpty()) {
+        sdkDir = System.getenv("ANDROID_SDK_ROOT")
+    }
+    if (sdkDir == null || sdkDir.trim().isEmpty()) {
+        return null
+    }
+
+    def adbName = org.gradle.internal.os.OperatingSystem.current().isWindows() ? "adb.exe" : "adb"
+    return new File(sdkDir, "platform-tools/${adbName}")
+}
+
+tasks.register("setupUsbMasterReverse") {
+    group = "android"
+    description = "Keeps Android USB reverse forwarding ready for the local Master entry port."
+
+    doLast {
+        def adb = adbExecutable()
+        if (adb == null || !adb.exists()) {
+            logger.lifecycle("ADB not found; skipping USB reverse setup.")
+            return
+        }
+
+        def devicesOutput = new ByteArrayOutputStream()
+        exec {
+            executable adb
+            args "devices"
+            standardOutput = devicesOutput
+            errorOutput = new ByteArrayOutputStream()
+            ignoreExitValue = true
+        }
+
+        def hasDevice = devicesOutput.toString()
+                .readLines()
+                .any { it.trim().endsWith("\tdevice") }
+        if (!hasDevice) {
+            logger.lifecycle("No connected Android device; skipping USB reverse setup.")
+            return
+        }
+
+        exec {
+            executable adb
+            args "reverse", "tcp:4321", "tcp:4321"
+        }
+        logger.lifecycle("Configured adb reverse tcp:4321 tcp:4321.")
+    }
+}
+
+subprojects { subproject ->
+    subproject.plugins.withId("com.android.application") {
+        subproject.tasks.matching { it.name == "preDebugBuild" || it.name == "installDebug" }.configureEach {
+            dependsOn(rootProject.tasks.named("setupUsbMasterReverse"))
+        }
+    }
+}
