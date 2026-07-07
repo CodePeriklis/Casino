@@ -4,7 +4,7 @@
             "outputFile": "com.example.myfrouta.manager.managerApp-mergeDebugResources-2:/values-land/values-land.xml",
             "map": [
                 {
-                    "source": "D:\\Gradle\\caches\\8.13\\transforms\\4f99619f4af31225f78637f8dc4a0119\\transformed\\material-1.13.0\\res\\values-land\\values-land.xml",
+                    "source": "C:\\Users\\user\\.gradle\\caches\\8.13\\transforms\\4f99619f4af31225f78637f8dc4a0119\\transformed\\material-1.13.0\\res\\values-land\\values-land.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,22,31,36",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -23,7 +23,7 @@
                     }
                 },
                 {
-                    "source": "D:\\Gradle\\caches\\8.13\\transforms\\cb5a880b24cccda0dfbdc5d16f38d8fa\\transformed\\appcompat-1.7.1\\res\\values-land\\values-land.xml",
+                    "source": "C:\\Users\\user\\.gradle\\caches\\8.13\\transforms\\cb5a880b24cccda0dfbdc5d16f38d8fa\\transformed\\appcompat-1.7.1\\res\\values-land\\values-land.xml",
                     "from": {
                         "startLines": "2,3,4",
                         "startColumns": "4,4,4",

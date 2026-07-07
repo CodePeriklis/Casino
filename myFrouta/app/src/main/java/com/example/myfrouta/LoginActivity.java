@@ -11,6 +11,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myfrouta.network.AuthService;
+import com.example.myfrouta.util.SessionManager;
+
 
 import frout.Requests.AuthResponse;
 
@@ -75,7 +77,12 @@ public class LoginActivity extends AppCompatActivity {
                     Toast.makeText(this, finalResponse.getMessage(), Toast.LENGTH_SHORT).show();
 
                     if (finalResponse.isSuccess()) {
-                        // Pass the authenticated player identity to the player dashboard.
+                        SessionManager.saveSession(
+                                LoginActivity.this,
+                                finalResponse.getPlayerId(),
+                                finalResponse.getUsername()
+                        );
+
                         Intent intent = new Intent(LoginActivity.this, PlayerActivity.class);
                         intent.putExtra("PLAYER_ID", finalResponse.getPlayerId());
                         intent.putExtra("USERNAME", finalResponse.getUsername());

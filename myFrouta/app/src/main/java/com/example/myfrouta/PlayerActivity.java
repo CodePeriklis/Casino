@@ -28,6 +28,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myfrouta.network.PlayerService;
 import com.example.myfrouta.util.Constants;
+import com.example.myfrouta.util.SessionManager;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -52,7 +53,7 @@ public class PlayerActivity extends AppCompatActivity {
     private EditText etFilterProvider, etFilterStars;
 
     private View btnAddBalanceTop, btnApplyFilters, btnCloseFilters;
-    private ImageButton btnOpenFilters;
+    private ImageButton btnOpenFilters, btnLogout;
 
     private LinearLayout llGamesContainer;
     private View filterOverlay, filterPanel;
@@ -116,6 +117,7 @@ public class PlayerActivity extends AppCompatActivity {
 
         btnAddBalanceTop.setOnClickListener(v -> showAddBalanceDialog());
         btnOpenFilters.setOnClickListener(v -> showFilterOverlay());
+        btnLogout.setOnClickListener(v -> logout());
         btnCloseFilters.setOnClickListener(v -> hideFilterOverlay());
         filterOverlay.setOnClickListener(v -> hideFilterOverlay());
         filterPanel.setOnClickListener(v -> { });
@@ -136,6 +138,7 @@ public class PlayerActivity extends AppCompatActivity {
         tvStatus = findViewById(R.id.tvStatus);
 
         btnOpenFilters = findViewById(R.id.btnOpenFilters);
+        btnLogout = findViewById(R.id.btnLogout);
 
         filterOverlay = findViewById(R.id.filterOverlay);
         filterPanel = findViewById(R.id.filterPanel);
@@ -815,8 +818,19 @@ public class PlayerActivity extends AppCompatActivity {
         btnAddBalanceTop.setEnabled(!busy);
         btnApplyFilters.setEnabled(!busy);
         btnOpenFilters.setEnabled(!busy);
+        btnLogout.setEnabled(!busy);
 
         if (busy && message != null) tvStatus.setText(message);
+    }
+
+    private void logout() {
+        SessionManager.clearSession(this);
+
+        Intent intent = new Intent(PlayerActivity.this, LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        overridePendingTransition(0, 0);
+        finish();
     }
 
     private void extractAndApplyBalanceIfPresent(Object response) {

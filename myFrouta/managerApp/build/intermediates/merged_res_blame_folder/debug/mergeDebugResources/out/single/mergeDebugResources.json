@@ -1,94 +1,90 @@
 [
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_bg_stats_card.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\bg_stats_card.xml"
-    },
-    {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_bg_add_symbol.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\bg_add_symbol.xml"
-    },
-    {
         "merged": "com.example.myfrouta.manager.managerApp-debug-4:/layout_activity_add_game.xml.flat",
         "source": "com.example.myfrouta.manager.managerApp-main-6:/layout/activity_add_game.xml"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_bg_manager_input.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\bg_manager_input.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_game_icon_box.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_game_icon_box.xml"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_bg_manager_primary_button.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\bg_manager_primary_button.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_manager_primary_button.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_manager_primary_button.xml"
     },
     {
         "merged": "com.example.myfrouta.manager.managerApp-debug-4:/layout_activity_profit.xml.flat",
         "source": "com.example.myfrouta.manager.managerApp-main-6:/layout/activity_profit.xml"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\layout_activity_add_game.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\layout\\activity_add_game.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_ic_left.png.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/ic_left.png"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_bg_edit_dialog_glass.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\bg_edit_dialog_glass.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_glass_secondary_button.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_glass_secondary_button.xml"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_close.png.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\close.png"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_check.png.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/check.png"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\layout_activity_manager_dashboard.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\layout\\activity_manager_dashboard.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_edit_dialog_glass.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_edit_dialog_glass.xml"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_check.png.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\check.png"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_result_panel.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_result_panel.xml"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_bg_result_panel.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\bg_result_panel.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_remove_symbol.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_remove_symbol.xml"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_bg_game_icon_box.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\bg_game_icon_box.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_game_tile.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_game_tile.xml"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_ic_left.png.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\ic_left.png"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_add_symbol.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_add_symbol.xml"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_bg_manager_accent_button.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\bg_manager_accent_button.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_stats_card.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_stats_card.xml"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\layout_activity_profit.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\layout\\activity_profit.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/layout_activity_manager_dashboard.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/layout/activity_manager_dashboard.xml"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\layout_activity_manage_games.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\layout\\activity_manage_games.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/layout_activity_manage_games.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/layout/activity_manage_games.xml"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_bg_edit_symbol.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\bg_edit_symbol.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_logout_icon.png.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/logout_icon.png"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_bg_remove_symbol.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\bg_remove_symbol.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_close.png.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/close.png"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_bg_glass_secondary_button.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\bg_glass_secondary_button.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_edit_symbol.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_edit_symbol.xml"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_bg_add_game_screen.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\bg_add_game_screen.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_add_game_screen.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_add_game_screen.xml"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_pencil.png.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\pencil.png"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_pencil.png.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/pencil.png"
     },
     {
-        "merged": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-debug-4:\\drawable_bg_game_tile.xml.flat",
-        "source": "D:\\Gradle\\daemon\\8.13\\com.example.myfrouta.manager.managerApp-main-6:\\drawable\\bg_game_tile.xml"
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_manager_accent_button.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_manager_accent_button.xml"
+    },
+    {
+        "merged": "com.example.myfrouta.manager.managerApp-debug-4:/drawable_bg_manager_input.xml.flat",
+        "source": "com.example.myfrouta.manager.managerApp-main-6:/drawable/bg_manager_input.xml"
     }
 ]

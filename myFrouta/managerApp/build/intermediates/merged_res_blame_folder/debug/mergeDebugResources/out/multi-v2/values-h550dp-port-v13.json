@@ -4,7 +4,7 @@
             "outputFile": "com.example.myfrouta.manager.managerApp-mergeDebugResources-2:/values-h550dp-port-v13/values-h550dp-port-v13.xml",
             "map": [
                 {
-                    "source": "D:\\Gradle\\caches\\8.13\\transforms\\4f99619f4af31225f78637f8dc4a0119\\transformed\\material-1.13.0\\res\\values-h550dp-port-v13\\values-h550dp-port-v13.xml",
+                    "source": "C:\\Users\\user\\.gradle\\caches\\8.13\\transforms\\4f99619f4af31225f78637f8dc4a0119\\transformed\\material-1.13.0\\res\\values-h550dp-port-v13\\values-h550dp-port-v13.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",

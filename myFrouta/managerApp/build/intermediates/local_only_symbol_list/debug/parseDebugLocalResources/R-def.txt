@@ -20,12 +20,14 @@ drawable bg_stats_card
 drawable check
 drawable close
 drawable ic_left
+drawable logout_icon
 drawable pencil
 id btnAddGame
 id btnBack
 id btnChangeMaxBet
 id btnChangeMinBet
 id btnEnableGame
+id btnManagerLogout
 id btnPlayerProfit
 id btnProfits
 id btnProviderProfit
